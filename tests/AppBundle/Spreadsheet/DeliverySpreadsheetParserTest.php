@@ -97,7 +97,6 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->assertEquals($delivery->getPickup()->getAddress()->getStreetAddress(), 'INVALID ADDRESS');
         $this->assertEquals($delivery->getPickup()->getAddress()->getGeo()->getLatitude(), 48.8534);
         $this->assertEquals($delivery->getPickup()->getAddress()->getGeo()->getLongitude(), 2.3488);
-        $this->assertContains('review-needed', $delivery->getPickup()->getTags());
         $this->assertContains('my-task-tag', $delivery->getPickup()->getTags());
         $this->assertContains('my-other-task-tag', $delivery->getPickup()->getTags());
 
@@ -105,15 +104,46 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->assertEquals('street address', $delivery->getDropoff()->getAddress()->getStreetAddress());
     }
 
-    public function testWithAddressThatThrows()
+    /**
+     * Found out once the file is geocoded, hours into a large one: the row is kept for a
+     * dispatcher to fix its address from an incident, as with transporters, rather than
+     * failing the file or being left out of it
+     */
+    public function testAddressThatCantBeGeocodedIsKeptForReview()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_invalid_address.csv');
+        $parseResult = $this->parser->parse($filename);
+
+        $this->assertFalse($parseResult->hasErrors());
+
+        $data = $parseResult->getData();
+        $row = array_shift($data);
+
+        /** @var Delivery */
+        $delivery = $row['delivery'];
+        $this->assertEquals('INVALID ADDRESS', $delivery->getPickup()->getAddress()->getStreetAddress());
+        $this->assertEquals(48.8534, $delivery->getPickup()->getAddress()->getGeo()->getLatitude());
+        $this->assertNotContains('review-needed', $delivery->getPickup()->getTags());
+
+        $this->assertSame([[$delivery->getPickup(), 'THIS ADDRESS IS INVALID']], $row['addressReviews']);
+    }
+
+    public function testAddressThatThrowsIsKeptForReview()
     {
         $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_address_that_throws.csv');
         $parseResult = $this->parser->parse($filename);
-        $data = $parseResult->getErrors();
 
-        $error = array_shift($data);
+        $this->assertFalse($parseResult->hasErrors());
 
-        $this->assertEquals('dropoff.address: Impossible de géocoder l\'adresse THIS ADDRESS WILL THROW', $error[0]);
+        $data = $parseResult->getData();
+        $row = array_shift($data);
+
+        /** @var Delivery */
+        $delivery = $row['delivery'];
+        $this->assertEquals('INVALID ADDRESS', $delivery->getDropoff()->getAddress()->getStreetAddress());
+        $this->assertEquals('street address', $delivery->getPickup()->getAddress()->getStreetAddress());
+
+        $this->assertSame([[$delivery->getDropoff(), 'THIS ADDRESS WILL THROW']], $row['addressReviews']);
     }
 
     public function testWithAddressThatThrowsAndCreateDeliveryAnyway()
@@ -254,8 +284,8 @@ class DeliverySpreadsheetParserTest extends TestCase
             }
         ]);
 
-        // One row, which fails on its invalid pickup address
-        $this->assertEquals([[1, 1, 1]], $calls);
+        // One row, kept with its pickup address to review: not in error
+        $this->assertEquals([[1, 1, 0]], $calls);
     }
 
     public function testWhatTheProgressCallbackThrowsStopsTheParsing()

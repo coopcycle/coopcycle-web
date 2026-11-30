@@ -1564,6 +1564,8 @@ deliveries.imports.see_errored_file: Detalles de los errores
 deliveries.imports.error.interrupted: "La importación se interrumpió por un error inesperado, y no se importó ninguna entrega. Por favor, vuelve a importar el fichero."
 deliveries.imports.error.stalled: "La importación se detuvo porque no avanzaba desde hacía un tiempo anormalmente largo, probablemente porque el worker que la procesaba desapareció. No se importó ninguna entrega, por favor, vuelve a importar el fichero."
 deliveries.imports.error.rolled_back: "Guardar las entregas falló en esta línea, y no se importó ninguna. Por favor, vuelve a importar el fichero."
+deliveries.imports.address_review.title: "Dirección a revisar: %address%"
+deliveries.imports.address_review.not_found: "Ningún resultado para la dirección «%address%», en la línea %row% del fichero importado %filename%."
 business.account.settings.link: Asociar a mi cuenta
 form.business_restaurant_group.restaurants_with_menu: Restaurantes con menú
 form.business_restaurant_group.restaurant: Restaurante

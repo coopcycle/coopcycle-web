@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\Service;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Delivery\ImportQueue as DeliveryImportQueue;
+use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\TourRepository;
 use AppBundle\Exception\DeliveryImportRolledBackException;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\DeliveryImporter;
 use AppBundle\Service\DeliveryCreatedNotifier;
 use AppBundle\Service\DeliveryManager;
@@ -85,6 +88,8 @@ class DeliveryImporterFunctionalTest extends KernelTestCase
             self::getContainer()->get(TranslatorInterface::class),
             self::getContainer()->get(LiveUpdatesSuspension::class),
             self::getContainer()->get('doctrine'),
+            self::getContainer()->get(CreateIncident::class),
+            self::getContainer()->get(TransactionalMessages::class),
         );
     }
 
@@ -128,6 +133,47 @@ class DeliveryImporterFunctionalTest extends KernelTestCase
                 'errors' => [self::getContainer()->get(TranslatorInterface::class)->trans('deliveries.imports.error.rolled_back')],
             ]
         ], $queue->getErrors());
+    }
+
+    /**
+     * Saved with the deliveries, in the same transaction, for a dispatcher to fix the address from it
+     */
+    public function testAddressToReviewIsReportedAsAnIncident(): void
+    {
+        $delivery = $this->createDelivery('2026-10-01');
+
+        $result = new SpreadsheetParseResult();
+        $result->setData([
+            2 => [
+                'delivery' => $delivery,
+                'tourName' => null,
+                'addressReviews' => [[$delivery->getDropoff(), 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']],
+            ],
+        ]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $order = $this->prophesize(OrderInterface::class)->reveal();
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+        $deliveryOrderManager->createOrder(Argument::is($delivery), Argument::any())->willReturn($order);
+
+        $importer = $this->createImporter($parser->reveal(), $deliveryOrderManager->reveal());
+
+        $this->assertSame(1, $importer->import(self::FILENAME));
+
+        $this->entityManager->clear();
+
+        /** @var Incident[] $incidents */
+        $incidents = $this->entityManager->getRepository(Incident::class)->findAll();
+        $this->assertCount(1, $incidents);
+        $this->assertSame('ADDRESS_REVIEW_NEEDED', $incidents[0]->getFailureReasonCode());
+        $this->assertSame($delivery->getDropoff()->getId(), $incidents[0]->getTask()->getId());
+        $this->assertSame([['imported_address' => 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']], $incidents[0]->getMetadata());
+
+        /** @var DeliveryImportQueue $queue */
+        $queue = $this->entityManager->getRepository(DeliveryImportQueue::class)->findOneByFilename(self::FILENAME);
+        $this->assertEquals(DeliveryImportQueue::STATUS_COMPLETED, $queue->getStatus());
     }
 
     public function testImportIsRolledBackWhenARowFails(): void

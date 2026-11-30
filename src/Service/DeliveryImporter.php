@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace AppBundle\Service;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Delivery\ImportQueue as DeliveryImportQueue;
+use AppBundle\Entity\Incident\Incident;
+use AppBundle\Entity\Task;
 use AppBundle\Entity\Tour;
 use AppBundle\Entity\TourRepository;
 use AppBundle\Exception\DeliveryImportCancelledException;
 use AppBundle\Exception\DeliveryImportRolledBackException;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Spreadsheet\DeliverySpreadsheetParser;
 use AppBundle\Spreadsheet\SpreadsheetParseResult;
 use Doctrine\ORM\EntityManagerInterface;
@@ -49,6 +53,9 @@ class DeliveryImporter
         private LiveUpdatesSuspension $liveUpdatesSuspension,
         // To get a working entity manager back once a failed flush has closed it
         private ManagerRegistry $doctrine,
+        private CreateIncident $createIncident,
+        // The live updates, webhooks and notifications about the deliveries, once they are committed
+        private TransactionalMessages $transactionalMessages,
         )
     {
     }
@@ -56,8 +63,10 @@ class DeliveryImporter
     /**
      * @param array<string,mixed> $options Given to the spreadsheet parser
      *
-     * @return int The number of deliveries saved. Rows that fail validation are left out,
-     *             the others are saved, and the import is marked as failed.
+     * @return int The number of deliveries saved: all the rows of the file, or none of them,
+     *             the import then marked as failed with the errors of its rows. An address
+     *             that can't be geocoded is not one: the row is saved with a placeholder,
+     *             and an ADDRESS_REVIEW_NEEDED incident for a dispatcher to fix it.
      *
      * @throws DeliveryImportRolledBackException Saving them failed, none of them was saved
      */
@@ -138,6 +147,22 @@ class DeliveryImporter
             return 0;
         }
 
+        // A row left out would be imported again with the others once fixed, and created twice:
+        // a file is imported whole, or not at all
+        if ($result->hasErrors() || $this->hasInvalidDeliveries($result)) {
+            $this->logger->info(
+                sprintf('Not importing deliveries from %s, %d rows are in error', $filename, count($result->getErrors())),
+                ['store_id' => $store->getId()]
+            );
+
+            if (!is_null($queue->getTotalRows())) {
+                $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
+            }
+            $this->statusManager->failed($queue, $result->getNormalizedErrors());
+
+            return 0;
+        }
+
         // A single recap notification once the import is committed, rather than one per delivery
         $this->deliveryCreatedNotifier->startBatch();
 
@@ -155,12 +180,17 @@ class DeliveryImporter
         try {
             // A live update per task and per tour is a dozen calls to Centrifugo per line,
             // while the transaction is open: the board reloads once, when it's saved
-            // Not an arrow function, which would get a copy of $rowNumber
-            $deliveries = $this->liveUpdatesSuspension->during(function () use ($queue, $result, &$rowNumber) {
-                return $this->saveDeliveries($queue, $result, $rowNumber);
-            });
+            // Not an arrow function, which would get a copy of $rowNumber.
+            // The messages about the incidents of the addresses to review are held until it's committed.
+            $deliveries = $this->transactionalMessages->run(function () use ($queue, $result, &$rowNumber) {
+                $deliveries = $this->liveUpdatesSuspension->during(function () use ($queue, $result, &$rowNumber) {
+                    return $this->saveDeliveries($queue, $result, $rowNumber);
+                });
 
-            $this->entityManager->commit();
+                $this->entityManager->commit();
+
+                return $deliveries;
+            });
         } catch (\Throwable $e) {
             $this->logger->error(
                 sprintf('Importing deliveries from %s failed on row %s, nothing was imported: %s', $filename, $rowNumber ?? '?', $e->getMessage()),
@@ -184,24 +214,36 @@ class DeliveryImporter
             $this->statusManager->saved($queue, $dates);
         }
 
-        // Rows can still fail validation once read, count them too
-        if (!is_null($queue->getTotalRows())) {
-            $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
-        }
-
-        if ($result->hasErrors()) {
-            $this->statusManager->failed($queue, $result->getNormalizedErrors());
-        } else {
-            $this->statusManager->completed($queue);
-        }
+        $this->statusManager->completed($queue);
 
         return count($deliveries);
     }
 
     /**
+     * Checked on every row before any is saved, for the errors of all of them to be listed
+     *
+     * @return bool whether a row failed validation, its errors added to the result
+     */
+    private function hasInvalidDeliveries(SpreadsheetParseResult $result): bool
+    {
+        foreach ($result->getData() as $rowNumber => $deliveryImportData) {
+            foreach ($this->validator->validate($deliveryImportData['delivery']) as $violation) {
+                if ($violation->getInvalidValue() instanceof \Stringable) {
+                    $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
+                } else {
+                    $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
+                }
+                $result->addErrorToRow($rowNumber, $errorMessage);
+            }
+        }
+
+        return $result->hasErrors();
+    }
+
+    /**
      * @param ?int $rowNumber set to the row being saved, for the error to point at if it fails
      *
-     * @return Delivery[] the deliveries saved, without those of the rows that failed validation
+     * @return Delivery[] the deliveries saved, one per row
      */
     private function saveDeliveries(DeliveryImportQueue $queue, SpreadsheetParseResult $result, ?int &$rowNumber): array
     {
@@ -212,21 +254,6 @@ class DeliveryImporter
         foreach ($result->getData() as $rowNumber => $deliveryImportData) {
 
             $delivery = $deliveryImportData['delivery'];
-
-            // Validate data
-            $violations = $this->validator->validate($delivery);
-            if (count($violations) > 0) {
-                foreach ($violations as $violation) {
-                    if ($violation->getInvalidValue() instanceof \Stringable) {
-                        $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
-                    } else {
-                        $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
-                    }
-                    $result->addErrorToRow($rowNumber, $errorMessage);
-                }
-
-                continue;
-            }
 
             $this->deliveryManager->setDefaults($delivery);
 
@@ -263,10 +290,41 @@ class DeliveryImporter
             // the next row, a failure would point at that row
             $this->entityManager->flush();
 
+            foreach ($deliveryImportData['addressReviews'] ?? [] as [$task, $streetAddress]) {
+                $this->reportAddressReview($queue, $rowNumber, $task, $streetAddress);
+            }
+
             $saved[] = $delivery;
         }
 
         return $saved;
+    }
+
+    /**
+     * As AppBundle\Transporter\ImportFromPoint does for a transporter's: the task is saved
+     * with a placeholder, for a dispatcher to fix it from the incident.
+     *
+     * TODO: Close the incident once the task address is fixed, as for transporters.
+     */
+    private function reportAddressReview(DeliveryImportQueue $queue, int $rowNumber, Task $task, string $streetAddress): void
+    {
+        $incident = new Incident();
+        $incident->setTask($task);
+        $incident->setFailureReasonCode('ADDRESS_REVIEW_NEEDED');
+        $incident->setPriority(Incident::PRIORITY_HIGH);
+        $incident->setTitle($this->translator->trans('deliveries.imports.address_review.title', [
+            '%address%' => $streetAddress,
+        ]));
+        $incident->setDescription($this->translator->trans('deliveries.imports.address_review.not_found', [
+            '%address%' => $streetAddress,
+            // The rows are counted from the first under the header, the file's lines from the header
+            '%row%' => $rowNumber + 1,
+            '%filename%' => $queue->getFilename(),
+        ]));
+        // To start from on the incident page, as the address sent by a transporter
+        $incident->setMetadata([['imported_address' => $streetAddress]]);
+
+        ($this->createIncident)($incident, null);
     }
 
     /**

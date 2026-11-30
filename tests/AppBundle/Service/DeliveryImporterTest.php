@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\Service;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Delivery\ImportQueue as DeliveryImportQueue;
+use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Store;
 use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\TourRepository;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\DeliveryImporter;
 use AppBundle\Service\DeliveryCreatedNotifier;
 use AppBundle\Service\DeliveryImportStatusManager;
@@ -27,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;
+use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -127,7 +131,9 @@ class DeliveryImporterTest extends TestCase
             $this->prophesize(DeliveryCreatedNotifier::class)->reveal(),
             $this->prophesize(TranslatorInterface::class)->reveal(),
             $this->liveUpdatesSuspension,
-            $this->prophesize(ManagerRegistry::class)->reveal()
+            $this->prophesize(ManagerRegistry::class)->reveal(),
+            $this->prophesize(CreateIncident::class)->reveal(),
+            new TransactionalMessages(new NullLogger())
         );
 
         $this->assertSame(1, $importer->import('deliveries.csv'));
@@ -207,25 +213,36 @@ class DeliveryImporterTest extends TestCase
         return $statusManager;
     }
 
-    private function createImporter($entityManager, $parser, $statusManager): DeliveryImporter
+    private function createImporter($entityManager, $parser, $statusManager, $validator = null, $deliveryOrderManager = null, $createIncident = null): DeliveryImporter
     {
         $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
         $filesystem->write('deliveries.csv', 'pickup.address,dropoff.address');
+
+        if (is_null($validator)) {
+            $validator = $this->prophesize(ValidatorInterface::class);
+            $validator->validate(Argument::any())->willReturn(new ConstraintViolationList());
+        }
+
+        // The keys of the messages, to tell them apart
+        $translator = $this->prophesize(TranslatorInterface::class);
+        $translator->trans(Argument::cetera())->will(fn (array $args) => $args[0]);
 
         return new DeliveryImporter(
             $entityManager->reveal(),
             $filesystem,
             $parser->reveal(),
-            $this->prophesize(ValidatorInterface::class)->reveal(),
-            $this->prophesize(DeliveryOrderManager::class)->reveal(),
+            $validator->reveal(),
+            ($deliveryOrderManager ?? $this->prophesize(DeliveryOrderManager::class))->reveal(),
             $statusManager->reveal(),
             $this->prophesize(DeliveryManager::class)->reveal(),
             new NullLogger(),
             $this->prophesize(TourRepository::class)->reveal(),
             $this->prophesize(DeliveryCreatedNotifier::class)->reveal(),
-            $this->prophesize(TranslatorInterface::class)->reveal(),
+            $translator->reveal(),
             $this->liveUpdatesSuspension,
-            $this->prophesize(ManagerRegistry::class)->reveal()
+            $this->prophesize(ManagerRegistry::class)->reveal(),
+            ($createIncident ?? $this->prophesize(CreateIncident::class))->reveal(),
+            new TransactionalMessages(new NullLogger())
         );
     }
 
@@ -355,6 +372,135 @@ class DeliveryImporterTest extends TestCase
         $statusManager->progress(Argument::cetera())->shouldHaveBeenCalledTimes(4);
 
         $statusManager->completed($queue)->shouldHaveBeenCalled();
+    }
+
+    /**
+     * A row failing a check made before geocoding rejects the whole file
+     */
+    public function testFileRejectedBeforeGeocodingSavesNothing(): void
+    {
+        $queue = $this->createQueue(new Store(), 42);
+
+        $entityManager = $this->createEntityManager($queue);
+
+        // A line describing each column, under the header of the file
+        $result = new SpreadsheetParseResult();
+        $result->addErrorToRow(1, 'Rango de tiempo "Data i franja de recollida" en pickup.timeslot no es válido');
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        $importer = $this->createImporter($entityManager, $parser, $statusManager);
+
+        $this->assertSame(0, $importer->import('deliveries.csv'));
+
+        $entityManager->beginTransaction()->shouldNotHaveBeenCalled();
+        $statusManager->failed($queue, $result->getNormalizedErrors())->shouldHaveBeenCalledOnce();
+        $statusManager->completed(Argument::cetera())->shouldNotHaveBeenCalled();
+    }
+
+    /**
+     * The rows failing validation were left out, and the others saved: importing them again
+     * once fixed, along with the others of the file or not, was bound to go wrong
+     */
+    public function testRowFailingValidationFailsTheWholeFile(): void
+    {
+        $store = new Store();
+        $queue = $this->createQueue($store, 42);
+
+        $entityManager = $this->createEntityManager($queue);
+
+        $valid = Delivery::create();
+        $invalid = Delivery::create();
+
+        $result = new SpreadsheetParseResult();
+        $result->addData(1, ['delivery' => $valid, 'tourName' => null, 'addressReviews' => []]);
+        $result->addData(2, ['delivery' => $invalid, 'tourName' => null, 'addressReviews' => []]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $validator = $this->prophesize(ValidatorInterface::class);
+        // By identity: two new deliveries are equal, and Prophecy merges expectations with equal arguments
+        $validator->validate(Argument::that(fn ($d) => $d === $valid))->willReturn(new ConstraintViolationList());
+        $validator->validate(Argument::that(fn ($d) => $d === $invalid))->willReturn(new ConstraintViolationList([
+            new ConstraintViolation('This value should not be blank.', null, [], $invalid, 'pickup.address', null),
+        ]));
+
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        $importer = $this->createImporter($entityManager, $parser, $statusManager, $validator, $deliveryOrderManager);
+
+        $this->assertSame(0, $importer->import('deliveries.csv'));
+
+        $this->assertNotContains($valid, $store->getDeliveries());
+        $entityManager->persist(Argument::any())->shouldNotHaveBeenCalled();
+        $deliveryOrderManager->createOrder(Argument::cetera())->shouldNotHaveBeenCalled();
+
+        $statusManager->failed($queue, [
+            ['row' => 2, 'errors' => ['pickup.address This value should not be blank.']],
+        ])->shouldHaveBeenCalledOnce();
+        $statusManager->completed(Argument::cetera())->shouldNotHaveBeenCalled();
+    }
+
+    /**
+     * As for a transporter's: the task is saved with a placeholder, and the dispatcher fixes it
+     * from the incident, rather than the row being left out or the import failing hours in
+     */
+    public function testAddressThatCantBeGeocodedIsSavedWithAnIncident(): void
+    {
+        $store = new Store();
+        $queue = $this->createQueue($store, 42);
+
+        $entityManager = $this->createEntityManager($queue);
+
+        $delivery = Delivery::create();
+        $delivery->setPickupRange(new \DateTime('2026-12-02 09:00'), new \DateTime('2026-12-02 10:00'));
+        $delivery->setDropoffRange(new \DateTime('2026-12-02 10:00'), new \DateTime('2026-12-02 12:00'));
+
+        $result = new SpreadsheetParseResult();
+        $result->addData(2, [
+            'delivery' => $delivery,
+            'tourName' => null,
+            'addressReviews' => [[$delivery->getDropoff(), 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']],
+        ]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+        $deliveryOrderManager->createOrder($delivery, Argument::cetera())->willReturn(new Order());
+
+        $incidents = [];
+        $createIncident = $this->prophesize(CreateIncident::class);
+        $createIncident->__invoke(Argument::type(Incident::class), null)->will(function (array $args) use (&$incidents) {
+            $incidents[] = $args[0];
+
+            return $args[0];
+        });
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        $importer = $this->createImporter($entityManager, $parser, $statusManager, null, $deliveryOrderManager, $createIncident);
+
+        $this->assertSame(1, $importer->import('deliveries.csv'));
+
+        $this->assertContains($delivery, $store->getDeliveries());
+        $statusManager->completed($queue)->shouldHaveBeenCalled();
+
+        $this->assertCount(1, $incidents);
+        /** @var Incident $incident */
+        $incident = $incidents[0];
+        $this->assertSame($delivery->getDropoff(), $incident->getTask());
+        $this->assertSame('ADDRESS_REVIEW_NEEDED', $incident->getFailureReasonCode());
+        $this->assertSame(Incident::PRIORITY_HIGH, $incident->getPriority());
+        $this->assertSame('deliveries.imports.address_review.title', $incident->getTitle());
+        // To start from on the incident page
+        $this->assertSame([['imported_address' => 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']], $incident->getMetadata());
     }
 
     /**
