@@ -830,6 +830,7 @@
         "INCIDENTS_PRICE_NOT_RECALCULATED": "no recalculado",
         "INCIDENTS_CURRENT_ADDRESS": "Dirección actual",
         "INCIDENTS_TRANSPORTER_ADDRESS": "Enviada por el transportista",
+        "INCIDENTS_IMPORTED_ADDRESS": "En el fichero importado",
         "INCIDENTS_NEW_ADDRESS": "Nueva dirección",
         "INCIDENTS_ACCEPTED_PRICE_CHANGE": "Cambio de precio aceptado: {{diff}}",
         "INCIDENTS_REJECTED_PRICE_CHANGE": "Cambio de precio rechazado: {{diff}}",
