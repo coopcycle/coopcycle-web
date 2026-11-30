@@ -22,20 +22,12 @@ class ImportQueueRedownload
     {
         $file = new FlysystemFile($data->getFilename(), $this->deliveryImportsFilesystem);
 
-        $errors = $data->getErrors();
-
+        // The whole file: it is imported whole or not at all, a failed import saved none of its rows
         $rawData = $this->spreadsheetParser->toRawData($file);
-
-        $rowsWithErrors = array_map(fn ($error) => $error['row'], $errors);
-
-        $records = array_filter($rawData, function($value, $key) use ($rowsWithErrors) {
-            return in_array($key, $rowsWithErrors);
-        }, ARRAY_FILTER_USE_BOTH);
 
         $csv = Writer::createFromString();
 
-        $csv->insertOne($rawData[0]);
-        $csv->insertAll($records);
+        $csv->insertAll($rawData);
 
         $response = new Response($csv->toString());
         $response->headers->add(['Content-Type' => 'text/csv']);
@@ -43,5 +35,3 @@ class ImportQueueRedownload
         return $response;
     }
 }
-
-
