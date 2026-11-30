@@ -207,16 +207,38 @@ class DeliveryImporter
             );
         }
 
-        $this->deliveryCreatedNotifier->endBatch();
+        // Committed: the import is over, whatever fails from now on
+        $this->afterCommit($queue, 'marking the import as completed', function () use ($queue) {
+            $this->statusManager->completed($queue);
+        });
 
-        $dates = $this->datesOf($deliveries);
-        if (!empty($dates)) {
-            $this->statusManager->saved($queue, $dates);
-        }
+        $this->afterCommit($queue, 'telling about the deliveries', function () use ($queue, $deliveries) {
+            $this->deliveryCreatedNotifier->endBatch();
 
-        $this->statusManager->completed($queue);
+            $dates = $this->datesOf($deliveries);
+            if (!empty($dates)) {
+                $this->statusManager->saved($queue, $dates);
+            }
+        });
 
         return count($deliveries);
+    }
+
+    /**
+     * Runs a step once the deliveries are committed. An error is logged rather than thrown:
+     * failing the message would have it retried, and the import put back in line for it
+     * (see DeliveryImportFailureSubscriber), the whole file imported a second time.
+     */
+    private function afterCommit(DeliveryImportQueue $queue, string $step, callable $callback): void
+    {
+        try {
+            $callback();
+        } catch (\Throwable $e) {
+            $this->logger->error(
+                sprintf('The deliveries from %s are imported, but %s failed: %s', $queue->getFilename(), $step, $e->getMessage()),
+                ['store_id' => $queue->getStore()->getId()]
+            );
+        }
     }
 
     /**

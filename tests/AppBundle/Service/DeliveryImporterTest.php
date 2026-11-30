@@ -213,7 +213,7 @@ class DeliveryImporterTest extends TestCase
         return $statusManager;
     }
 
-    private function createImporter($entityManager, $parser, $statusManager, $validator = null, $deliveryOrderManager = null, $createIncident = null): DeliveryImporter
+    private function createImporter($entityManager, $parser, $statusManager, $validator = null, $deliveryOrderManager = null, $createIncident = null, $deliveryCreatedNotifier = null): DeliveryImporter
     {
         $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
         $filesystem->write('deliveries.csv', 'pickup.address,dropoff.address');
@@ -237,7 +237,7 @@ class DeliveryImporterTest extends TestCase
             $this->prophesize(DeliveryManager::class)->reveal(),
             new NullLogger(),
             $this->prophesize(TourRepository::class)->reveal(),
-            $this->prophesize(DeliveryCreatedNotifier::class)->reveal(),
+            ($deliveryCreatedNotifier ?? $this->prophesize(DeliveryCreatedNotifier::class))->reveal(),
             $translator->reveal(),
             $this->liveUpdatesSuspension,
             $this->prophesize(ManagerRegistry::class)->reveal(),
@@ -501,6 +501,74 @@ class DeliveryImporterTest extends TestCase
         $this->assertSame('deliveries.imports.address_review.title', $incident->getTitle());
         // To start from on the incident page
         $this->assertSame([['imported_address' => 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']], $incident->getMetadata());
+    }
+
+    /**
+     * An error once the deliveries are committed failed the message: retried, with the
+     * import put back in line for it, the whole file was imported a second time
+     */
+    public function testFailingToMarkTheImportAsCompletedDoesNotFailIt(): void
+    {
+        $store = new Store();
+        $queue = $this->createQueue($store, 42);
+
+        $delivery = Delivery::create();
+        $delivery->setPickupRange(new \DateTime('2026-12-02 09:00'), new \DateTime('2026-12-02 10:00'));
+        $delivery->setDropoffRange(new \DateTime('2026-12-02 10:00'), new \DateTime('2026-12-02 12:00'));
+
+        $result = new SpreadsheetParseResult();
+        $result->addData(1, ['delivery' => $delivery, 'tourName' => null, 'addressReviews' => []]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+        $deliveryOrderManager->createOrder($delivery, Argument::cetera())->willReturn(new Order());
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+        $statusManager->completed($queue)->willThrow(new \RuntimeException('Connection refused'));
+
+        $deliveryCreatedNotifier = $this->prophesize(DeliveryCreatedNotifier::class);
+
+        $importer = $this->createImporter($this->createEntityManager($queue), $parser, $statusManager, null, $deliveryOrderManager, null, $deliveryCreatedNotifier);
+
+        $this->assertSame(1, $importer->import('deliveries.csv'));
+
+        // Told about all the same
+        $deliveryCreatedNotifier->endBatch()->shouldHaveBeenCalledOnce();
+        $statusManager->saved($queue, ['2026-12-02'])->shouldHaveBeenCalledOnce();
+    }
+
+    public function testFailingToTellAboutTheDeliveriesDoesNotFailTheImport(): void
+    {
+        $store = new Store();
+        $queue = $this->createQueue($store, 42);
+
+        $delivery = Delivery::create();
+        $delivery->setPickupRange(new \DateTime('2026-12-02 09:00'), new \DateTime('2026-12-02 10:00'));
+        $delivery->setDropoffRange(new \DateTime('2026-12-02 10:00'), new \DateTime('2026-12-02 12:00'));
+
+        $result = new SpreadsheetParseResult();
+        $result->addData(1, ['delivery' => $delivery, 'tourName' => null, 'addressReviews' => []]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+        $deliveryOrderManager->createOrder($delivery, Argument::cetera())->willReturn(new Order());
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        // The recap is sent through the async transport
+        $deliveryCreatedNotifier = $this->prophesize(DeliveryCreatedNotifier::class);
+        $deliveryCreatedNotifier->startBatch()->will(function () {});
+        $deliveryCreatedNotifier->endBatch()->willThrow(new \RuntimeException('Redis is unreachable'));
+
+        $importer = $this->createImporter($this->createEntityManager($queue), $parser, $statusManager, null, $deliveryOrderManager, null, $deliveryCreatedNotifier);
+
+        $this->assertSame(1, $importer->import('deliveries.csv'));
+
+        $statusManager->completed($queue)->shouldHaveBeenCalledOnce();
     }
 
     /**
