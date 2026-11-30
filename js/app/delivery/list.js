@@ -196,9 +196,12 @@ function _importProgressText({ status, startedAt, totalRows, processedRows, erro
     return _t('DELIVERY_IMPORT_WAITING_FOR_MAPPING')
   }
 
-  // Unknown until a worker has read the file
+  // A file is imported whole or not at all: its rows in error are not the only ones to import again
+  const nothingImported = status === 'failed' ? [ _t('DELIVERY_IMPORT_NOTHING_IMPORTED') ] : []
+
+  // Unknown until a worker has read the file, which a file rejected before geocoding never reports
   if (!totalRows) {
-    return ''
+    return nothingImported.join(' · ')
   }
 
   const parts = [
@@ -226,7 +229,7 @@ function _importProgressText({ status, startedAt, totalRows, processedRows, erro
     }))
   }
 
-  return parts.concat(_deliveriesCancellationText(cancellation)).join(' · ')
+  return parts.concat(nothingImported, _deliveriesCancellationText(cancellation)).join(' · ')
 }
 
 function _deliveriesCancellationText({ deliveriesCancellation, deliveriesToCancel, cancelledDeliveries, skippedDeliveries }) {
