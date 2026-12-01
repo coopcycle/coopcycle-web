@@ -187,6 +187,41 @@ class AddTaskListItemsFunctionalTest extends ApiTestCase
         $this->assertSame([], $second['items']);
     }
 
+    /**
+     * A task named more than once in a single request, before it is on the
+     * list. Only the first mention may create an item.
+     */
+    public function testNamingANewTaskTwiceInOneRequestFilesItOnce()
+    {
+        [ $admin, $courier ] = $this->bootstrapUsers();
+
+        $date = new \DateTime('today');
+
+        $pickup = $this->createTask($date, 1);
+        $dropoff = $this->createTask($date, 2);
+        $this->entityManager->flush();
+
+        $iris = ['/api/tasks/'.$pickup->getId(), '/api/tasks/'.$dropoff->getId()];
+
+        $this->entityManager->clear();
+
+        $client = $this->client($admin);
+
+        $client->request('POST', '/api/task_lists', ['json' => [
+            'courier' => '/api/users/'.$courier->getId(),
+            'date' => $date->format('Y-m-d'),
+        ]]);
+        $this->assertResponseIsSuccessful();
+        $taskListId = (int) basename(json_decode($client->getResponse()->getContent(), true)['@id']);
+
+        $client->request('POST', sprintf('/api/task_lists/%d/items', $taskListId), [
+            'json' => ['items' => array_merge($iris, $iris)],
+        ]);
+        $this->assertResponseStatusCodeSame(201);
+
+        $this->assertSame($iris, $this->readItemIris($taskListId));
+    }
+
     public function testTheItemsAlreadyOnTheListAreLeftAlone()
     {
         [ $admin, $courier ] = $this->bootstrapUsers();

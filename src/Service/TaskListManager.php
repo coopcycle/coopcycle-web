@@ -155,6 +155,10 @@ class TaskListManager {
      */
     public function addItems(TaskList $taskList, array $itemIris, ?int $position = null): void
     {
+        // An item named twice is only looked up among the items already on the
+        // list, so a task that is not on it yet would be filed once per mention.
+        $itemIris = array_values(array_unique($itemIris));
+
         $itemIris = $this->rejectItemsFromOtherDays($taskList, $itemIris);
 
         if (0 === count($itemIris)) {
