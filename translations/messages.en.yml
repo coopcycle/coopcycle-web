@@ -1612,6 +1612,8 @@ import.mapping.maps_to: Holds
 import.mapping.row: "Row %number%"
 import.mapping.ignore: "— do not import this column —"
 import.mapping.column.unnamed: "Column %number% (no header)"
+import.mapping.check_failed: "Nothing was imported, the rows below are in error. If a column is matched to the wrong field, match it again and import. Otherwise fix these rows in the file, then import the whole file again."
+import.mapping.check_truncated: "Only the first %count% rows in error are listed."
 import.unsuccessful.rows: "There were errors and deliveries could not be created for rows: %rows%."
 security.login.remember_me: Remember me
 stores.filters.input.placeholder: "Search by address, name or #id"

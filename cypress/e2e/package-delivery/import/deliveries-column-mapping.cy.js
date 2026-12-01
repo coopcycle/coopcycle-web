@@ -88,6 +88,32 @@ context('Import deliveries with a column mapping (role: admin)', () => {
       .should('not.exist')
   })
 
+  it('shows the rows in error before queueing the file', function () {
+    uploadFile('fixtures/csv/deliveries-custom-headers.csv')
+
+    cy.get('[data-column-mapping-choice="1"]').select('pickup.address')
+    cy.get('[data-column-mapping-choice="3"]').select('dropoff.address')
+
+    // The driver's name taken for the dropoff time slot
+    cy.get('[data-column-mapping-choice="4"]').select('')
+    cy.get('[data-column-mapping-choice="6"]').select('dropoff.timeslot')
+
+    cy.get('form[data-column-mapping] button[type=submit]:not([name])').click()
+
+    // Nothing is queued, and the mapping can still be fixed
+    cy.urlmatch(/\/admin\/deliveries\/imports\/\d+\/mapping$/)
+    cy.get('[data-column-mapping-check-errors] > ul > li').should('have.length', 2)
+    cy.get('[data-column-mapping-check-errors]').should('contain', 'Jean')
+
+    cy.get('[data-column-mapping-choice="6"]').select('')
+    cy.get('[data-column-mapping-choice="4"]').select('dropoff.timeslot')
+
+    cy.get('form[data-column-mapping] button[type=submit]:not([name])').click()
+
+    cy.urlmatch(/\/admin\/deliveries$/)
+    cy.urlmatch('section=imports', 'include', 'search')
+  })
+
   it('drops an import whose columns are never matched', function () {
     uploadFile('fixtures/csv/deliveries-custom-headers.csv')
 

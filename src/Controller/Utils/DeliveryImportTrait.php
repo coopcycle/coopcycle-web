@@ -10,6 +10,7 @@ use AppBundle\Service\DeliveryImportStatusManager;
 use AppBundle\Spreadsheet\Column\ColumnDetector;
 use AppBundle\Spreadsheet\Column\ColumnMapping;
 use AppBundle\Spreadsheet\DeliverySpreadsheetParser;
+use AppBundle\Spreadsheet\SpreadsheetParseResult;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Hashids\Hashids;
@@ -36,6 +37,12 @@ trait DeliveryImportTrait
      * Dropping an uploaded file is a form of its own, next to the mapping one
      */
     const CANCEL_IMPORT_TOKEN_ID = 'delivery_import_cancel';
+
+    /**
+     * Above that many rows, a file is checked by the worker alone: the whole file is loaded
+     * to check it, and on the web request a large one could run out of time or memory
+     */
+    const CHECK_ON_CONFIRM_MAX_ROWS = 1000;
 
     /**
      * Keeps an uploaded file and sends its uploader off to map its columns.
@@ -203,21 +210,29 @@ trait DeliveryImportTrait
 
             $mapping = ColumnMapping::fromArray($form->getData());
 
-            // A compare-and-set: submitted twice, the file is still handed over once
-            if ($statusManager->queued($queue, $mapping->toArray())) {
+            $checkResult = $this->checkBeforeQueueing($filesystem, $queue, $parser, $mapping, $logger);
 
-                $messageBus->dispatch(
-                    new ImportDeliveries($queue->getFilename()),
-                    [ new DelayStamp(5000) ]
-                );
+            // Nothing is queued: the dispatcher fixes the mapping, or the file and imports it again
+            if (!is_null($checkResult) && $checkResult->hasErrors()) {
+                $checkErrors = $checkResult->getSortedErrors();
+            } else {
 
-                $this->addFlash(
-                    'notice',
-                    $this->translator->trans('deliveries.importing', ['%filename%' => $queue->getFilename()])
-                );
+                // A compare-and-set: submitted twice, the file is still handed over once
+                if ($statusManager->queued($queue, $mapping->toArray())) {
+
+                    $messageBus->dispatch(
+                        new ImportDeliveries($queue->getFilename()),
+                        [ new DelayStamp(5000) ]
+                    );
+
+                    $this->addFlash(
+                        'notice',
+                        $this->translator->trans('deliveries.importing', ['%filename%' => $queue->getFilename()])
+                    );
+                }
+
+                return $this->redirectToRoute($routeTo, ['section' => 'imports']);
             }
-
-            return $this->redirectToRoute($routeTo, ['section' => 'imports']);
         }
 
         return $this->render('delivery/import_mapping.html.twig', [
@@ -225,9 +240,54 @@ trait DeliveryImportTrait
             'import_queue' => $queue,
             'form' => $form->createView(),
             'preview' => $preview,
+            'check_errors' => $checkErrors ?? [],
             'cancel_url' => $this->generateUrl($routeTo, ['section' => 'imports']),
             'cancel_token_id' => self::CANCEL_IMPORT_TOKEN_ID,
         ]);
+    }
+
+    /**
+     * The checks the worker makes before geocoding, made when the mapping is confirmed: the
+     * dispatcher sees the rows in error right away, while a wrong mapping can still be fixed,
+     * rather than in the list of imports once the worker has rejected the file.
+     *
+     * The worker still makes them, for the files it gets otherwise. It is left to it when the
+     * file is too large to be read here, or can't be.
+     */
+    private function checkBeforeQueueing(
+        Filesystem $filesystem,
+        DeliveryImportQueue $queue,
+        DeliverySpreadsheetParser $parser,
+        ColumnMapping $mapping,
+        LoggerInterface $logger,
+    ): ?SpreadsheetParseResult
+    {
+        $tempnam = null;
+
+        try {
+            $tempnam = $this->toTempFile($filesystem, $queue);
+
+            // The header row on top of the rows
+            if ($parser->countRows($tempnam) > self::CHECK_ON_CONFIRM_MAX_ROWS + 1) {
+                return null;
+            }
+
+            return $parser->parse($tempnam, [
+                'column_mapping' => $mapping,
+                'check_only' => true,
+            ]);
+        } catch (\Exception $e) {
+            $logger->error('Could not check a delivery import file before queueing it', [
+                'exception' => $e,
+                'filename' => $queue->getFilename(),
+            ]);
+
+            return null;
+        } finally {
+            if (!is_null($tempnam) && file_exists($tempnam)) {
+                unlink($tempnam);
+            }
+        }
     }
 
     /**

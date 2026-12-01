@@ -1726,6 +1726,8 @@ import.mapping.maps_to: Contient
 import.mapping.row: "Ligne %number%"
 import.mapping.ignore: "— ne pas importer cette colonne —"
 import.mapping.column.unnamed: "Colonne %number% (sans en-tête)"
+import.mapping.check_failed: "Rien n'a été importé, les lignes ci-dessous sont en erreur. Si une colonne est associée au mauvais champ, corrigez-la et importez. Sinon, corrigez ces lignes dans le fichier, puis importez à nouveau tout le fichier."
+import.mapping.check_truncated: "Seules les %count% premières lignes en erreur sont listées."
 import.unsuccessful.rows: "Il y a eu des erreurs et les livraisons n'ont pas pu être créées pour les lignes : %rows%"
 adminDashboard.incidents.title: "Incidents"
 adminDashboard.incidents.help: "Gérer les incidents."
