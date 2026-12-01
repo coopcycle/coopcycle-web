@@ -37,6 +37,7 @@ class GeocoderTest extends TestCase
             '', '',
             'fr', 'fr',
             1, $this->rateLimiterStore->reveal(),
+            $this->rateLimiterStore->reveal(),
             'test',
         );
         $this->geocoder->setGeocoder($this->innerGeocoder->reveal());
