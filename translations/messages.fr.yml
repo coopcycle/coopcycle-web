@@ -1573,6 +1573,7 @@ deliveries.imports.error.stalled: "L'import a été arrêté car il n'avançait 
 deliveries.imports.error.rolled_back: "L'enregistrement des livraisons a échoué sur cette ligne, et aucune n'a été importée. Merci d'importer à nouveau le fichier."
 deliveries.imports.address_review.title: "Adresse à vérifier : %address%"
 deliveries.imports.address_review.not_found: "Aucun résultat pour l'adresse « %address% », ligne %row% du fichier importé %filename%."
+deliveries.imports.too_many_rows: "Ce fichier a plus de %max% lignes, le maximum pour un seul import. Rien n'a été importé : merci de le découper en plusieurs fichiers, et de les importer un par un."
 adminDashboard.business_restaurant_groups.title: Groupes de restaurants d'entreprise
 registration.flow.finish: "Terminer mon inscription"
 form.settings.company_legal_name.label: "Nom légal de l'entreprise"

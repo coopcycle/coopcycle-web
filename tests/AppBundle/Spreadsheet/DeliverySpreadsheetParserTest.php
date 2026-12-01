@@ -528,4 +528,52 @@ class DeliverySpreadsheetParserTest extends TestCase
 
         $this->assertEmpty(array_diff($exampleColumns, $this->parser->getColumnKeys()));
     }
+
+    /**
+     * Exported spreadsheets often go on with empty rows, which the import leaves out
+     */
+    public function testCountDataRowsLeavesOutTheEmptyRows()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_empty_lines.csv');
+
+        // Nearly 200 lines, 3 of which hold a delivery
+        $this->assertGreaterThan(100, $this->parser->countRows($filename));
+        $this->assertSame(3, $this->parser->countDataRows($filename, 1000));
+
+        // No further than needed to tell there are too many
+        $this->assertSame(2, $this->parser->countDataRows($filename, 1));
+    }
+
+    public function testCountDataRowsGoesThroughTheFileAChunkAtATime()
+    {
+        $rows = DeliverySpreadsheetParser::COUNT_CHUNK_ROWS * 2 + 10;
+
+        $lines = ['pickup.address,dropoff.address'];
+        for ($i = 1; $i <= $rows; $i++) {
+            $lines[] = sprintf('"%d rue de Rivoli Paris","%d rue de la Paix Paris"', $i, $i);
+            // Empty rows in between, across the chunks
+            if (0 === $i % 300) {
+                $lines[] = ',';
+            }
+        }
+
+        $filename = tempnam(sys_get_temp_dir(), 'coopcycle_count_rows');
+        rename($filename, $filename .= '.csv');
+        file_put_contents($filename, implode("\n", $lines) . "\n");
+
+        try {
+            $this->assertSame($rows, $this->parser->countDataRows($filename, $rows));
+            $this->assertSame(DeliverySpreadsheetParser::COUNT_CHUNK_ROWS + 1, $this->parser->countDataRows($filename, DeliverySpreadsheetParser::COUNT_CHUNK_ROWS));
+        } finally {
+            unlink($filename);
+        }
+    }
+
+    public function testCountDataRowsCountsTheFirstSheetOnly()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_two_sheets.xlsx');
+
+        // As parse() reads it
+        $this->assertSame(count($this->parser->parse($filename)->getData()), $this->parser->countDataRows($filename, 1000));
+    }
 }

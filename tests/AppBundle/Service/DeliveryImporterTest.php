@@ -94,7 +94,7 @@ class DeliveryImporterTest extends TestCase
         $result = new SpreadsheetParseResult();
         $result->addData(2, ['delivery' => $delivery, 'tourName' => null]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $validator = $this->prophesize(ValidatorInterface::class);
@@ -213,6 +213,17 @@ class DeliveryImporterTest extends TestCase
         return $statusManager;
     }
 
+    /**
+     * @param int $rows the rows of the file that hold a value, the header row aside
+     */
+    private function createParser(int $rows = 1)
+    {
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->countDataRows(Argument::type('string'), DeliveryImporter::MAX_ROWS)->willReturn($rows);
+
+        return $parser;
+    }
+
     private function createImporter($entityManager, $parser, $statusManager, $validator = null, $deliveryOrderManager = null, $createIncident = null, $deliveryCreatedNotifier = null): DeliveryImporter
     {
         $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
@@ -259,7 +270,7 @@ class DeliveryImporterTest extends TestCase
         ] as $status) {
             $queue = $this->createQueue(new Store(), 42, $status);
 
-            $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+            $parser = $this->createParser();
             $statusManager = $this->prophesize(DeliveryImportStatusManager::class);
 
             $importer = $this->createImporter($this->createEntityManager($queue), $parser, $statusManager);
@@ -279,7 +290,7 @@ class DeliveryImporterTest extends TestCase
         $entityManager = $this->createEntityManager($queue);
 
         // The dispatcher cancels it while the 10th row is read
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->will(function (array $args) {
             for ($row = 1; $row <= 20; $row++) {
                 $args[1]['on_row']($row, 20, 0);
@@ -323,7 +334,7 @@ class DeliveryImporterTest extends TestCase
         $result = new SpreadsheetParseResult();
         $result->addData(1, ['delivery' => $delivery, 'tourName' => null]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->will(function (array $args) use ($result) {
             $args[1]['on_row'](1, 1, 0);
 
@@ -351,7 +362,7 @@ class DeliveryImporterTest extends TestCase
 
         $entityManager = $this->createEntityManager($queue);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->will(function (array $args) {
             for ($row = 1; $row <= 25; $row++) {
                 $args[1]['on_row']($row, 25, 0);
@@ -387,7 +398,7 @@ class DeliveryImporterTest extends TestCase
         $result = new SpreadsheetParseResult();
         $result->addErrorToRow(1, 'Rango de tiempo "Data i franja de recollida" en pickup.timeslot no es válido');
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $statusManager = $this->createStatusManager($queue, true, false);
@@ -419,7 +430,7 @@ class DeliveryImporterTest extends TestCase
         $result->addData(1, ['delivery' => $valid, 'tourName' => null, 'addressReviews' => []]);
         $result->addData(2, ['delivery' => $invalid, 'tourName' => null, 'addressReviews' => []]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $validator = $this->prophesize(ValidatorInterface::class);
@@ -469,7 +480,7 @@ class DeliveryImporterTest extends TestCase
             'addressReviews' => [[$delivery->getDropoff(), 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']],
         ]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
@@ -519,7 +530,7 @@ class DeliveryImporterTest extends TestCase
         $result = new SpreadsheetParseResult();
         $result->addData(1, ['delivery' => $delivery, 'tourName' => null, 'addressReviews' => []]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
@@ -551,7 +562,7 @@ class DeliveryImporterTest extends TestCase
         $result = new SpreadsheetParseResult();
         $result->addData(1, ['delivery' => $delivery, 'tourName' => null, 'addressReviews' => []]);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
@@ -579,7 +590,7 @@ class DeliveryImporterTest extends TestCase
         $queue = $this->createQueue(new Store(), 42);
         $queue->setColumnMapping([0 => 'pickup.address', 2 => 'dropoff.address']);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn(new SpreadsheetParseResult());
 
         $importer = $this->createImporter(
@@ -603,7 +614,7 @@ class DeliveryImporterTest extends TestCase
     {
         $queue = $this->createQueue(new Store(), 42);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn(new SpreadsheetParseResult());
 
         $importer = $this->createImporter(
@@ -625,7 +636,7 @@ class DeliveryImporterTest extends TestCase
         $queue = $this->createQueue(new Store(), 42);
         $queue->setColumnMapping([0 => 'pickup.address']);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $parser->parse(Argument::type('string'), Argument::any())->willReturn(new SpreadsheetParseResult());
 
         $importer = $this->createImporter(
@@ -648,7 +659,7 @@ class DeliveryImporterTest extends TestCase
     {
         $queue = $this->createQueue(new Store(), 42, DeliveryImportQueue::STATUS_MAPPING);
 
-        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser = $this->createParser();
         $statusManager = $this->prophesize(DeliveryImportStatusManager::class);
 
         $importer = $this->createImporter($this->createEntityManager($queue), $parser, $statusManager);
@@ -657,5 +668,50 @@ class DeliveryImporterTest extends TestCase
         $parser->parse(Argument::cetera())->shouldNotHaveBeenCalled();
         $statusManager->started(Argument::cetera())->shouldNotHaveBeenCalled();
         $this->assertSame(DeliveryImportQueue::STATUS_MAPPING, $queue->getStatus());
+    }
+
+    /**
+     * Saving a file holds all of it in memory: a large one took a worker down,
+     * and the import never got further than "pending"
+     */
+    public function testFileWithTooManyRowsIsNotImported(): void
+    {
+        $queue = $this->createQueue(new Store(), 42);
+
+        $entityManager = $this->createEntityManager($queue);
+
+        $parser = $this->createParser(DeliveryImporter::MAX_ROWS + 1);
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        $importer = $this->createImporter($entityManager, $parser, $statusManager);
+
+        $this->assertSame(0, $importer->import('deliveries.csv'));
+
+        // Before reading the file, which is what takes the memory
+        $parser->parse(Argument::cetera())->shouldNotHaveBeenCalled();
+        $entityManager->beginTransaction()->shouldNotHaveBeenCalled();
+
+        // Failed as a whole, for the admin to say why
+        $statusManager->failed($queue, Argument::that(
+            fn (array $errors) => 1 === count($errors) && 0 === $errors[0]['row']
+        ))->shouldHaveBeenCalledOnce();
+        $statusManager->completed(Argument::cetera())->shouldNotHaveBeenCalled();
+    }
+
+    public function testFileWithAsManyRowsAsAllowedIsImported(): void
+    {
+        $queue = $this->createQueue(new Store(), 42);
+
+        $parser = $this->createParser(DeliveryImporter::MAX_ROWS);
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn(new SpreadsheetParseResult());
+
+        $statusManager = $this->createStatusManager($queue, true, false);
+
+        $importer = $this->createImporter($this->createEntityManager($queue), $parser, $statusManager);
+        $importer->import('deliveries.csv');
+
+        $parser->parse(Argument::cetera())->shouldHaveBeenCalled();
+        $statusManager->completed($queue)->shouldHaveBeenCalled();
+        $statusManager->failed(Argument::cetera())->shouldNotHaveBeenCalled();
     }
 }

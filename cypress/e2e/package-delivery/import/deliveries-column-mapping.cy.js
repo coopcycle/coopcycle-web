@@ -124,4 +124,34 @@ context('Import deliveries with a column mapping (role: admin)', () => {
 
     cy.get('i.fa-ban[data-delivery-import-status]').should('exist')
   })
+
+  it('refuses a file with too many rows before its columns are matched', function () {
+    // One more than an import can hold, with the empty rows exports often end with
+    const rows = ['pickup.address,dropoff.address']
+    for (let i = 1; i <= 1001; i++) {
+      rows.push(`"${i} rue de Rivoli Paris","${i} rue de la Paix Paris"`)
+    }
+    for (let i = 1; i <= 50; i++) {
+      rows.push(',')
+    }
+
+    cy.visit('/admin/deliveries')
+
+    cy.get('[data-target="#import-deliveries-modal"]').click()
+    cy.get('input[type=file]').selectFile({
+      contents: Cypress.Buffer.from(rows.join('\n') + '\n'),
+      fileName: 'too-many-rows.csv',
+      mimeType: 'text/csv',
+    })
+    cy.get(
+      '#import-deliveries-modal > .modal-dialog > .modal-content > .modal-footer > .btn-primary',
+    ).click()
+
+    // Straight back to the list, nothing to match
+    cy.urlmatch(/\/admin\/deliveries$/)
+    cy.urlmatch('section=imports', 'include', 'search')
+    cy.get('.alert-danger').should('contain', '1000')
+
+    cy.get('i.fa-ban[data-delivery-import-status]').should('exist')
+  })
 })

@@ -38,6 +38,15 @@ class DeliveryImporter
      */
     const PROGRESS_EVERY_ROWS = 10;
 
+    /**
+     * A file is saved in a single transaction, and nothing it saves is let go of before
+     * the end: in a worker, the orders only move from "cart" to "new" once the whole
+     * message is handled (see OnDemandHandler), and need to still be managed by then.
+     * Memory and time grow with each row: 1000 rows peak at about 180MB of the 256MB a
+     * worker has, 2000 rows go over it and take hours.
+     */
+    const MAX_ROWS = 1000;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private Filesystem $deliveryImportsFilesystem,
@@ -118,6 +127,18 @@ class DeliveryImporter
         }
 
         $this->statusManager->started($queue);
+
+        // Checked on the mapping screen too, but not for a file sent through the API
+        if ($this->isTooLarge($tempnam)) {
+            $this->logger->info(
+                sprintf('Not importing deliveries from %s, the file has more than %d rows', $filename, self::MAX_ROWS),
+                ['store_id' => $store->getId()]
+            );
+            $this->statusManager->failed($queue, DeliveryImportStatusManager::errorForWholeImport(
+                $this->translator->trans('deliveries.imports.too_many_rows', ['%max%' => self::MAX_ROWS])
+            ));
+            return 0;
+        }
 
         try {
             $result = $this->spreadsheetParser->parse($tempnam, array_merge(
@@ -402,6 +423,14 @@ class DeliveryImporter
         ]];
 
         $this->statusManager->failed($queue, $errors);
+    }
+
+    /**
+     * @throws \Exception the file can not be read
+     */
+    private function isTooLarge(string $filename): bool
+    {
+        return $this->spreadsheetParser->countDataRows($filename, self::MAX_ROWS) > self::MAX_ROWS;
     }
 
     private function onRow(DeliveryImportQueue $queue, int $processedRows, int $totalRows, int $errorRows): void
