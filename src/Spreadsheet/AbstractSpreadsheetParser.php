@@ -7,7 +7,7 @@ use AppBundle\Spreadsheet\Column\ColumnMapping;
 use League\Csv\Writer;
 use Oneup\UploaderBundle\Uploader\File\FlysystemFile;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
-use PhpOffice\PhpSpreadsheet\Reader\IReader;
+use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Reader\Ods;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -68,7 +68,7 @@ abstract class AbstractSpreadsheetParser
     /**
      * @param ?int $maxRows only read that many rows, the header row included
      */
-    protected function createReader($filename, ?int $maxRows = null): IReader
+    protected function createReader($filename, ?int $maxRows = null): BaseReader
     {
         $mimeType = mime_content_type($filename);
 
@@ -267,6 +267,21 @@ abstract class AbstractSpreadsheetParser
         }
 
         return new SpreadsheetPreview($header, $dataRows);
+    }
+
+    /**
+     * How many rows the file has, the header row included, without loading it.
+     *
+     * Every sheet counts: loadSpreadsheet() loads them all. Some formatting can make an xlsx
+     * file say it has more rows than it holds values in, never fewer.
+     *
+     * @throws \Exception
+     */
+    public function countRows(string $filename): int
+    {
+        $sheets = $this->createReader($filename)->listWorksheetInfo($filename);
+
+        return array_sum(array_map(fn (array $sheet) => $sheet['totalRows'], $sheets));
     }
 
     /**

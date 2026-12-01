@@ -273,6 +273,56 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
     }
 
+    /**
+     * Run by the mapping screen when the mapping is confirmed, to reject a file before it is queued
+     */
+    public function testCheckOnlyRejectsTheSameRowsWithoutGeocoding()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_failing_preflight.csv');
+
+        $parseResult = $this->parser->parse($filename, ['check_only' => true]);
+
+        $this->assertEquals([2, 3, 4, 6, 7], array_keys($parseResult->getErrors()));
+        $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
+    }
+
+    /**
+     * The deliveries are read by the worker, once the file is queued
+     */
+    public function testCheckOnlyReadsNoDelivery()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_external_reference.csv');
+
+        $parseResult = $this->parser->parse($filename, ['check_only' => true]);
+
+        $this->assertFalse($parseResult->hasErrors());
+        $this->assertEmpty($parseResult->getData());
+        $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
+    }
+
+    public function testCountRowsCountsTheHeaderRow()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_external_reference.csv');
+
+        $this->assertSame(3, $this->parser->countRows($filename));
+    }
+
+    /**
+     * Every sheet is loaded, so every sheet counts
+     */
+    public function testCountRowsCountsEverySheet()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_two_sheets.xlsx');
+
+        $spreadsheet = $this->parser->loadSpreadsheet($filename);
+        $expected = array_sum(array_map(
+            fn ($sheet) => $sheet->getHighestDataRow(),
+            $spreadsheet->getAllSheets()
+        ));
+
+        $this->assertSame($expected, $this->parser->countRows($filename));
+    }
+
     public function testProgressIsReportedAfterEachRow()
     {
         $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_invalid_address.csv');
