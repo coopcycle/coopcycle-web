@@ -73,6 +73,21 @@ context('Import deliveries with a column mapping (role: admin)', () => {
     cy.get('[data-testid=delivery__list_item]').should('have.length', 2)
   })
 
+  it('lists an import left waiting for its columns to be matched', function () {
+    uploadFile('fixtures/csv/deliveries-custom-headers.csv')
+
+    // Walked away from the mapping screen: the file stays in the list, to be mapped later
+    cy.visit('/admin/deliveries?section=imports')
+
+    cy.get('i.fa-hand-pointer-o[data-delivery-import-status]').should('exist')
+    cy.get('[data-delivery-import]')
+      .find('a[href$="/mapping"]')
+      .should('exist')
+    cy.get('[data-delivery-import]')
+      .find('[data-delivery-import-view]')
+      .should('not.exist')
+  })
+
   it('drops an import whose columns are never matched', function () {
     uploadFile('fixtures/csv/deliveries-custom-headers.csv')
 

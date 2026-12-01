@@ -492,8 +492,16 @@ if (deliveryImports) {
   Modal.setAppElement('#delivery_import_spreadsheet')
 
   deliveryImports.querySelectorAll('[data-delivery-import]').forEach(el => {
-    addSpreadsheetView(el.querySelector('[data-delivery-import-view]'))
-    addRedownload(el.querySelector('[data-delivery-import-redownload]'))
+    // A file waiting for its columns to be mapped has not been read: nothing to view
+    // or download yet, only a link back to the mapping screen
+    const viewLink = el.querySelector('[data-delivery-import-view]')
+    if (viewLink) {
+      addSpreadsheetView(viewLink)
+    }
+    const redownloadLink = el.querySelector('[data-delivery-import-redownload]')
+    if (redownloadLink) {
+      addRedownload(redownloadLink)
+    }
     addCancel(el.querySelector('[data-delivery-import-cancel-button]'))
     addCancelDeliveries(el.querySelector('[data-delivery-import-cancel-deliveries-button]'))
     _renderImportProgress(el, _progressFromDataset(el.querySelector('[data-delivery-import-progress]')))
