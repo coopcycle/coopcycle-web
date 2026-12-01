@@ -34,11 +34,25 @@ class RateLimiterStore implements Store
 
     private $redis;
     private $service;
+    private $namespace;
 
-    public function __construct(Redis $redis, string $service)
+    /**
+     * @param string      $service   The upstream this window belongs to. One window
+     *                               per upstream: two providers sharing a window
+     *                               throttle each other for no reason, since their
+     *                               quotas are counted separately.
+     * @param string|null $namespace The tenant this window belongs to, or null to
+     *                               share one window across every tenant on this
+     *                               Redis. Which is right depends on how the
+     *                               upstream counts: a per-API-key quota is per
+     *                               tenant, because the key is, while a per-IP
+     *                               quota is shared, because the egress is.
+     */
+    public function __construct(Redis $redis, string $service, ?string $namespace = null)
     {
         $this->redis = $redis;
         $this->service = $service;
+        $this->namespace = $namespace;
     }
 
     public function get(): array
@@ -68,6 +82,10 @@ class RateLimiterStore implements Store
 
     private function key(): string
     {
-        return sprintf('%s:rate-limiter', $this->service);
+        if (null === $this->namespace) {
+            return sprintf('%s:rate-limiter', $this->service);
+        }
+
+        return sprintf('%s:%s:rate-limiter', $this->namespace, $this->service);
     }
 }

@@ -1045,17 +1045,34 @@ services:
 
   AppBundle\Service\RemotePushNotificationManager: ~
 
+  # OpenCage counts against an API key, and every tenant brings its own, so the
+  # window is per tenant. Sharing one would make each tenant's effective rate
+  # the configured limit divided by however many tenants are on this Redis.
   AppBundle\Geocoder\RateLimiterStore:
     arguments:
       $redis: '@snc_redis.shared'
       $service: opencage
+      $namespace: '%database_name%'
 
+  # geocode.earth counts per API key too.
   geocode_earth.rate_limiter_store:
     class: AppBundle\Geocoder\RateLimiterStore
     autowire: false
     arguments:
       $redis: '@snc_redis.shared'
       $service: geocode_earth
+      $namespace: '%database_name%'
+
+  # Addok (data.geopf.fr) counts per IP rather than per key, and every tenant
+  # leaves through the same egress, so this one window really is shared and is
+  # deliberately left un-namespaced. It used to write to the OpenCage window,
+  # which throttled two unrelated upstreams against a single budget.
+  addok.rate_limiter_store:
+    class: AppBundle\Geocoder\RateLimiterStore
+    autowire: false
+    arguments:
+      $redis: '@snc_redis.shared'
+      $service: addok
 
   App\Service\GeocodeEarthRateLimiter: '@geocode_earth.rate_limiter_store'
 
@@ -1068,6 +1085,7 @@ services:
       $rateLimitPerSecond: 15
       $autoconfigure: "%env(bool:COOPCYCLE_GEOCODER_AUTOCONF_ENABLED)%"
       $geocodeEarthRateLimiterStore : "@geocode_earth.rate_limiter_store"
+      $addokRateLimiterStore: "@addok.rate_limiter_store"
 
   # needs to be run before TaskSubscriber as it reflects Tour.tasks changes into task.assignedTo attribute
   AppBundle\Doctrine\EventSubscriber\TourSubscriber:

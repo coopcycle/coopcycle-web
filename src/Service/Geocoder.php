@@ -45,6 +45,7 @@ class Geocoder
         private readonly string $locale,
         private readonly int $rateLimitPerSecond,
         private readonly RateLimiterStore $geocodeEarthRateLimiterStore,
+        private readonly RateLimiterStore $addokRateLimiterStore,
         private readonly bool $autoconfigure = true,
         private readonly LoggerInterface $logger = new NullLogger()
     )
@@ -101,8 +102,12 @@ class Geocoder
 
     private function createAddokProvider() {
 
+        // Addok has its own window: it is a different upstream from OpenCage,
+        // with its own budget, so sharing one would have the two throttle each
+        // other for no reason. See the service definitions for why this one is
+        // shared across tenants while the others are not.
         $rateLimiter =
-            RateLimiterMiddleware::perSecond($this->rateLimitPerSecond, $this->rateLimiterStore);
+            RateLimiterMiddleware::perSecond($this->rateLimitPerSecond, $this->addokRateLimiterStore);
         $decider = function ($retries, $request, $response, $exception) {
             // Limit the number
             if ($retries >= 10) {
