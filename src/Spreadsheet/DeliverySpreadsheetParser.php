@@ -49,6 +49,8 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
      *
      * Options:
      * - create_task_if_address_not_geocoded: keep a row without an address, with a placeholder
+     * - check_only: stop after the checks that don't need geocoding, and read no delivery.
+     *   For the mapping screen, to reject a file before it is queued.
      * - on_row: called after each row with the number of rows handled so far,
      *   the number of rows in the file and the number of rows with errors so far.
      *   Whatever it throws stops the parsing.
@@ -63,6 +65,7 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
         $options = array_merge(
             [
                 'create_task_if_address_not_geocoded' => false,
+                'check_only' => false,
                 'on_row' => null,
             ],
             $options
@@ -85,7 +88,7 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
 
         // The deliveries are saved all at once, or not at all: better to fix the file and import
         // it again right away than to find out about a single faulty row once the whole file is geocoded
-        if ($parseResult->hasErrors()) {
+        if ($parseResult->hasErrors() || $options['check_only']) {
             return $parseResult;
         }
 
