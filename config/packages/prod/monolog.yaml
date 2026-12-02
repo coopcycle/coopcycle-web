@@ -20,6 +20,21 @@ monolog:
             level: info
             formatter: monolog.formatter.json
             max_files: 7
+            # The cache channel is excluded here, and kept at warning+ by the
+            # `cache` handler below. Symfony's LockRegistry logs two INFO lines
+            # every time it spins on a locked cache item ("Item ... is locked,
+            # waiting for it to be released" / "Force-recomputing item ..."),
+            # see vendor/symfony/cache/LockRegistry.php:127,148. With
+            # scheduler_checkpoint_default under contention this wrote ~24 GB/day
+            # across the fleet and filled worker11's 50 GB disk on 2026-12-01.
+            channels: ["!cache"]
+        cache:
+            type: rotating_file
+            path: "%env(APP_LOG_DIR)%/cache.%kernel.environment%.log"
+            level: warning
+            formatter: monolog.formatter.json
+            max_files: 7
+            channels: [cache]
         api:
             type: rotating_file
             path: "%env(APP_LOG_DIR)%/api.%kernel.environment%.log"
