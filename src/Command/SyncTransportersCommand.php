@@ -20,6 +20,8 @@ use AppBundle\Transporter\ImportFromPoint;
 use AppBundle\Transporter\RejectedFile;
 use AppBundle\Transporter\ReportFromCC;
 use AppBundle\Transporter\TransporterHelpers;
+use AppBundle\Service\ZoneResolver;
+use AppBundle\Utils\AreaFilter;
 use AppBundle\Utils\PostalCodeFilter;
 use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
@@ -64,7 +66,7 @@ class SyncTransportersCommand extends Command {
 
     // Several instances can receive the same transporter files, each one only
     // keeps the shipments of its area
-    private ?PostalCodeFilter $postalCodeFilter = null;
+    private ?AreaFilter $areaFilter = null;
 
     private ?string $companyLegalName;
     private ?string $companyLegalID;
@@ -86,6 +88,7 @@ class SyncTransportersCommand extends Command {
         private TransactionalMessages $transactionalMessages,
         private ManagerRegistry $doctrine,
         private ImportFailureNotifier $importFailureNotifier,
+        private ZoneResolver $zoneResolver,
     )
     { parent::__construct(); }
 
@@ -195,13 +198,7 @@ class SyncTransportersCommand extends Command {
             $this->importFromPoint->setPackageMapping(
                 $this->resolvePackageMapping($this->packageMapping, $this->transporter, $this->store)
             );
-            $this->postalCodeFilter = new PostalCodeFilter($config['postal_codes'] ?? []);
-            if ($this->postalCodeFilter->isEnabled()) {
-                // Makes a typo in the config key visible: no line, no filter
-                $message = sprintf('Postal code filter active: %s', implode(', ', $this->postalCodeFilter->getPrefixes()));
-                $output->writeln($message);
-                $this->transporterLogger->info($message, ['transporter' => $this->transporter]);
-            }
+            $this->areaFilter = $this->createAreaFilter($config, $output);
 
             // Coops sharing a transporter contract must all report as the same sub-contractor
             if (isset($config['sender_legal_name']) !== isset($config['sender_legal_id'])) {
@@ -413,7 +410,7 @@ class SyncTransportersCommand extends Command {
         }
 
         $summary = sprintf(
-            'Done syncing, imported %d tasks (%d already-imported, %d filtered out by postal code, %d file(s) failed)',
+            'Done syncing, imported %d tasks (%d already-imported, %d filtered out by area, %d file(s) failed)',
             $imported, $skipped, $filtered, count($rejected)
         );
         $this->output->writeln($summary);
@@ -535,7 +532,7 @@ class SyncTransportersCommand extends Command {
 
         // DROPOFF SETUP
         $dropoff = $this->importFromPoint->import($point, $edi);
-        if (!$this->isPostalCodeAllowed($dropoff, $point)) {
+        if (!$this->isInArea($dropoff, $point)) {
             return false;
         }
 
@@ -618,7 +615,7 @@ class SyncTransportersCommand extends Command {
 
         // PICKUP SETUP
         $pickup = $this->importFromPoint->import($point, $edi);
-        if (!$this->isPostalCodeAllowed($pickup, $point)) {
+        if (!$this->isInArea($pickup, $point)) {
             return false;
         }
 
@@ -648,30 +645,65 @@ class SyncTransportersCommand extends Command {
         return true;
     }
 
-    private function isPostalCodeAllowed(Task $task, Point $point): bool
+    /**
+     * The zones and postal codes of the config. A zone that doesn't exist
+     * stops the sync: the files of filtered out shipments are acknowledged
+     * anyway, so a wrong filter would lose the coop's shipments for good.
+     *
+     * @param array<string,mixed> $config
+     */
+    private function createAreaFilter(array $config, OutputInterface $output): AreaFilter
     {
-        if (!$this->postalCodeFilter?->isEnabled()) {
+        $context = ['transporter' => $this->transporter];
+
+        $zoneIris = $config['zones'] ?? [];
+        $zones = $this->zoneResolver->resolve($zoneIris, $this->transporterLogger, $context);
+        if (count($zones) !== count($zoneIris)) {
+            throw new Exception(sprintf('Some zones of the %s config do not exist: %s', $this->transporter, implode(', ', $zoneIris)));
+        }
+
+        $postalCodeFilter = new PostalCodeFilter($config['postal_codes'] ?? []);
+
+        // Makes a typo in the config key visible: no line, no filter
+        $messages = array_filter([
+            empty($zoneIris) ? null : sprintf('Zone filter active: %s', implode(', ', $zoneIris)),
+            $postalCodeFilter->isEnabled() ? sprintf('Postal code filter active: %s', implode(', ', $postalCodeFilter->getPrefixes())) : null,
+        ]);
+        foreach ($messages as $message) {
+            $output->writeln($message);
+            $this->transporterLogger->info($message, $context);
+        }
+
+        return new AreaFilter($postalCodeFilter, $zones);
+    }
+
+    private function isInArea(Task $task, Point $point): bool
+    {
+        if (!$this->areaFilter?->isEnabled()) {
             return true;
         }
+
+        // Left at the default coordinates when geocoding failed: not a place
+        // to check the zones with
+        $geo = $this->importFromPoint->isGeocoded($task) ? $task->getAddress()->getGeo() : null;
 
         // The geocoded one first, the transporter often only sends the département
         $geocoded = trim($task->getAddress()->getPostalCode() ?? '');
-
-        // Geocoding failed: import it anyway, the dispatcher reviews it from the incident
-        if (empty($geocoded)) {
-            return true;
-        }
 
         // The transporter's one too, in case the geocoder picked the wrong place
         $recipients = $point->getNamesAndAddresses(NameAndAddressType::RECIPIENT);
         $fromTransporter = trim(($recipients[0] ?? null)?->getPostalCode() ?? '');
 
-        if ($this->postalCodeFilter->matches($geocoded, $fromTransporter)) {
+        $inArea = $this->areaFilter->containsLocation($geo, $geocoded, $fromTransporter);
+
+        // Nothing to check it with, geocoding failed: import it anyway, the
+        // dispatcher reviews it from the incident
+        if (is_null($inArea) || $inArea) {
             return true;
         }
 
         $message = sprintf(
-            'Task %s filtered out by postal code (geocoded: "%s", transporter: "%s")',
+            'Task %s filtered out by area (geocoded: "%s", transporter: "%s")',
             $point->getId(),
             $geocoded,
             $fromTransporter

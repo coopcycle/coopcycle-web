@@ -12,12 +12,14 @@ use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Package;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
+use AppBundle\Entity\Zone;
 use AppBundle\Enum\TaskImageType;
 use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\DeliveryOrderManager;
 use AppBundle\Service\PackageMappingResolver;
 use AppBundle\Service\SettingsManager;
 use AppBundle\Service\TaskManager;
+use AppBundle\Service\ZoneResolver;
 use AppBundle\Transporter\ImportFailureNotifier;
 use AppBundle\Transporter\ImportFromPoint;
 use AppBundle\Transporter\ReportFromCC;
@@ -40,6 +42,10 @@ use Transporter\TransporterException;
 class SyncTransportersCommandTest extends KernelTestCase {
 
     use ProphecyTrait;
+
+    // [longitude, latitude] rings, big enough for whatever the geocoder returns
+    const PARIS_RING = [[2.20, 48.80], [2.50, 48.80], [2.50, 48.92], [2.20, 48.92], [2.20, 48.80]];
+    const MARSEILLE_RING = [[5.25, 43.20], [5.55, 43.20], [5.55, 43.40], [5.25, 43.40], [5.25, 43.20]];
 
     const EDI_SAMPLE = <<<EDI
     UNA:+,? ' UNB+UNOC:1+123456789:22+987654321:22+240325:1951+2206' UNH+1+SCONTR:3:2:GT:GTF210+ACG' BGM++240325' NAD+FW+12345678900935:05++DBSCHENKER TESTING INC' DTM+DEP+240325' NAD+DP+98765432100010:05++COOPCYCLE TESTING INC' TSR+++3' CAG+P+V' TDT++++3' DOC+730+++ACG+2278663' UNS+D' RFF+CN+JOY0123456789' GID++1:23+1:21' MSE+CGW+15:KG' NAD+CN+++JOHN DOE:ZIMP COMPANY+64 RUE ALEXANDRE DUMAS+PARIS++75+FR' CTA+IC+:JOHN DOE+06 01 02 03 04:AL' NAD+CO+++HOME DEPOT+54 ROUTE DE TREGUIER:BP 8+LOUANNEC++22+FR' DTM+DES+240322' NAD+FW+12345678900935:05++DBSCHENKER TESTING INC+LE BREHAT:ALLEE DES CHATELETS+PLOUFRAGAN++22440+FR' CAG+P+V+++++++++227004' TSR++D:E+3' TXT+DEL+TEL ?: 06 01 02 03 04 POUR PRENDRE UN RENDEZ VOUS DE LIVRAISON' GDS+G+DIVERS' PCI+23' GIN+BN+*2222121907222700470100691001300' DOC+WBL::JOY0123456789+++ACG+70100691+219072' DOC+824+++PRI+FRSBK830689437' UNS+S' UNT+26+1' UNZ+1+2206'
@@ -244,7 +250,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
     }
 
@@ -289,7 +296,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
 
         $this->expectException(\Exception::class);
@@ -337,7 +345,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
 
         $this->expectException(\Exception::class);
@@ -385,7 +394,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
 
         $this->expectException(\Exception::class);
@@ -433,7 +443,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
 
         $this->expectException(\Exception::class);
@@ -477,7 +488,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
 
         $this->expectException(\Exception::class);
@@ -681,7 +693,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
             'transporter' => 'DBSCHENKER'
         ]);
         $this->assertEquals(Command::FAILURE, $commandTester->getStatusCode());
-        $this->assertStringContainsString('imported 0 tasks (0 already-imported, 0 filtered out by postal code, 1 file(s) failed)', $commandTester->getDisplay());
+        $this->assertStringContainsString('imported 0 tasks (0 already-imported, 0 filtered out by area, 1 file(s) failed)', $commandTester->getDisplay());
         $this->assertCount(1, $this->entityManager->getRepository(Delivery::class)->findAll());
     }
 
@@ -785,7 +797,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
 
         $output = $commandTester->getDisplay();
         $this->assertStringContainsString('Retrying the files of the failed folder', $output);
-        $this->assertStringContainsString('imported 1 tasks (0 already-imported, 0 filtered out by postal code, 1 file(s) failed)', $output);
+        $this->assertStringContainsString('imported 1 tasks (0 already-imported, 0 filtered out by area, 1 file(s) failed)', $output);
         $this->assertEquals(Command::FAILURE, $commandTester->getStatusCode());
 
         $deliveries = $this->entityManager->getRepository(Delivery::class)->findAll();
@@ -890,7 +902,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
         $commandTester = new CommandTester($command);
         $commandTester->execute([
@@ -929,7 +942,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
 
         $commandTester->assertCommandIsSuccessful();
         $output = $commandTester->getDisplay();
-        $this->assertStringContainsString('imported 1 tasks (0 already-imported, 0 filtered out by postal code, 0 file(s) failed)', $output);
+        $this->assertStringContainsString('imported 1 tasks (0 already-imported, 0 filtered out by area, 0 file(s) failed)', $output);
 
         $this->assertTrue($ediRepo->hasInbound('JOY0123456789', 'DBSCHENKER'));
         $deliveries = $this->entityManager->getRepository(Delivery::class)->findAll();
@@ -2181,7 +2194,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
         $commandTester = new CommandTester($command);
         $commandTester->execute([
@@ -2850,11 +2864,11 @@ class SyncTransportersCommandTest extends KernelTestCase {
         $output = $commandTester->getDisplay();
         $this->assertStringContainsString('Postal code filter active: 13', $output);
         $this->assertStringContainsString(
-            'Task LACOURSERIETEST filtered out by postal code (geocoded: "75011", transporter: "75")',
+            'Task LACOURSERIETEST filtered out by area (geocoded: "75011", transporter: "75")',
             $output
         );
         $this->assertStringContainsString('imported 0 tasks', $output);
-        $this->assertStringContainsString('1 filtered out by postal code', $output);
+        $this->assertStringContainsString('1 filtered out by area', $output);
 
         // The file is still acknowledged on the remote
         $dir_list = $this->syncTaliaeFs->listContents(sprintf('to_%s', self::FS_MASK_TALIAE))->toArray();
@@ -2894,7 +2908,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
         $commandTester->assertCommandIsSuccessful();
         $output = $commandTester->getDisplay();
         $this->assertStringContainsString('imported 1 tasks', $output);
-        $this->assertStringContainsString('0 filtered out by postal code', $output);
+        $this->assertStringContainsString('0 filtered out by area', $output);
 
         $this->assertCount(1, $this->entityManager->getRepository(Delivery::class)->findAll());
     }
@@ -2929,7 +2943,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
         $commandTester->assertCommandIsSuccessful();
         $output = $commandTester->getDisplay();
         $this->assertStringContainsString('imported 1 tasks', $output);
-        $this->assertStringContainsString('0 filtered out by postal code', $output);
+        $this->assertStringContainsString('0 filtered out by area', $output);
 
         $deliveries = $this->entityManager->getRepository(Delivery::class)->findAll();
         $this->assertCount(1, $deliveries);
@@ -2971,7 +2985,7 @@ class SyncTransportersCommandTest extends KernelTestCase {
         $commandTester->assertCommandIsSuccessful();
         $output = $commandTester->getDisplay();
         $this->assertStringContainsString('imported 1 tasks', $output);
-        $this->assertStringContainsString('0 filtered out by postal code', $output);
+        $this->assertStringContainsString('0 filtered out by area', $output);
 
         $deliveries = $this->entityManager->getRepository(Delivery::class)->findAll();
         $this->assertCount(1, $deliveries);
@@ -2985,6 +2999,203 @@ class SyncTransportersCommandTest extends KernelTestCase {
         $incidents = $this->entityManager->getRepository(Incident::class)->findBy(['task' => $dropoff]);
         $this->assertCount(1, $incidents);
         $this->assertEquals('ADDRESS_REVIEW_NEEDED', $incidents[0]->getFailureReasonCode());
+    }
+
+    public function testZoneFilterSkipsAddressesOutsideTheZones(): void
+    {
+        $marseille = $this->zone('Marseille', self::MARSEILLE_RING);
+
+        $this->params = $this->prophesize(ParameterBagInterface::class);
+        $this->params->get('transporters_config')
+            ->willReturn([
+                'TELIAE' => [
+                    'enabled' => true,
+                    'name' => 'Taliae test',
+                    'legal_name' => 'Taliae Testing Inc.',
+                    'legal_id' => '0000044',
+                    'zones' => [$marseille],
+                    'sync' => [
+                        'filemask' => self::FS_MASK_TALIAE,
+                        'uri' => $this->syncTaliaeFs,
+                    ]
+                ]
+            ]);
+
+        $this->syncTaliaeFs->write(
+            sprintf('to_%s/test.edi', self::FS_MASK_TALIAE),
+            self::EDI_DISPOR_SAMPLE
+        );
+
+        $commandTester = new CommandTester($this->initCommand());
+        $commandTester->execute(['transporter' => 'TELIAE']);
+
+        $commandTester->assertCommandIsSuccessful();
+        $output = $commandTester->getDisplay();
+        $this->assertStringContainsString(sprintf('Zone filter active: %s', $marseille), $output);
+        $this->assertStringContainsString('Task LACOURSERIETEST filtered out by area', $output);
+        $this->assertStringContainsString('1 filtered out by area', $output);
+
+        $this->assertCount(0, $this->entityManager->getRepository(Delivery::class)->findAll());
+    }
+
+    public function testZoneFilterImportsAddressesInsideOneOfTheZones(): void
+    {
+        $this->params = $this->prophesize(ParameterBagInterface::class);
+        $this->params->get('transporters_config')
+            ->willReturn([
+                'TELIAE' => [
+                    'enabled' => true,
+                    'name' => 'Taliae test',
+                    'legal_name' => 'Taliae Testing Inc.',
+                    'legal_id' => '0000044',
+                    'zones' => [
+                        $this->zone('Marseille', self::MARSEILLE_RING),
+                        $this->zone('Paris', self::PARIS_RING),
+                    ],
+                    'sync' => [
+                        'filemask' => self::FS_MASK_TALIAE,
+                        'uri' => $this->syncTaliaeFs,
+                    ]
+                ]
+            ]);
+
+        $this->syncTaliaeFs->write(
+            sprintf('to_%s/test.edi', self::FS_MASK_TALIAE),
+            self::EDI_DISPOR_SAMPLE
+        );
+
+        $commandTester = new CommandTester($this->initCommand());
+        $commandTester->execute(['transporter' => 'TELIAE']);
+
+        $commandTester->assertCommandIsSuccessful();
+        $output = $commandTester->getDisplay();
+        $this->assertStringContainsString('imported 1 tasks', $output);
+        $this->assertStringContainsString('0 filtered out by area', $output);
+
+        $this->assertCount(1, $this->entityManager->getRepository(Delivery::class)->findAll());
+    }
+
+    public function testZoneFilterDecidesBeforeThePostalCodes(): void
+    {
+        // The postal code matches, but the geocoded address is outside the zone
+        $this->params = $this->prophesize(ParameterBagInterface::class);
+        $this->params->get('transporters_config')
+            ->willReturn([
+                'TELIAE' => [
+                    'enabled' => true,
+                    'name' => 'Taliae test',
+                    'legal_name' => 'Taliae Testing Inc.',
+                    'legal_id' => '0000044',
+                    'zones' => [$this->zone('Marseille', self::MARSEILLE_RING)],
+                    'postal_codes' => ['75'],
+                    'sync' => [
+                        'filemask' => self::FS_MASK_TALIAE,
+                        'uri' => $this->syncTaliaeFs,
+                    ]
+                ]
+            ]);
+
+        $this->syncTaliaeFs->write(
+            sprintf('to_%s/test.edi', self::FS_MASK_TALIAE),
+            self::EDI_DISPOR_SAMPLE
+        );
+
+        $commandTester = new CommandTester($this->initCommand());
+        $commandTester->execute(['transporter' => 'TELIAE']);
+
+        $commandTester->assertCommandIsSuccessful();
+        $output = $commandTester->getDisplay();
+        $this->assertStringContainsString('Postal code filter active: 75', $output);
+        $this->assertStringContainsString('1 filtered out by area', $output);
+
+        $this->assertCount(0, $this->entityManager->getRepository(Delivery::class)->findAll());
+    }
+
+    public function testZoneFilterIgnoresTheDefaultCoordinatesOfAddressesThatFailedToGeocode(): void
+    {
+        // The default coordinates are in Paris, outside the zone: they must
+        // not decide, the address is imported for the dispatcher to review
+        $this->params = $this->prophesize(ParameterBagInterface::class);
+        $this->params->get('transporters_config')
+            ->willReturn([
+                'DBSCHENKER' => [
+                    'enabled' => true,
+                    'name' => 'DBSchenker test',
+                    'legal_name' => 'DBSchenker Testing Inc.',
+                    'legal_id' => '0000011',
+                    'zones' => [$this->zone('Marseille', self::MARSEILLE_RING)],
+                    'sync' => [
+                        'filemask' => self::FS_MASK_DBS,
+                        'uri' => $this->syncDBSchenkerFs,
+                    ]
+                ]
+            ]);
+
+        $this->syncDBSchenkerFs->write(
+            sprintf('to_%s/test.edi', self::FS_MASK_DBS),
+            self::INVALID_ADDRESS_EDI_SAMPLE
+        );
+
+        $commandTester = new CommandTester($this->initCommand());
+        $commandTester->execute(['transporter' => 'DBSCHENKER']);
+
+        $commandTester->assertCommandIsSuccessful();
+        $output = $commandTester->getDisplay();
+        $this->assertStringContainsString('imported 1 tasks', $output);
+        $this->assertStringContainsString('0 filtered out by area', $output);
+
+        $deliveries = $this->entityManager->getRepository(Delivery::class)->findAll();
+        $this->assertCount(1, $deliveries);
+        $this->assertEquals('INVALID ADDRESS', $deliveries[0]->getDropoff()->getAddress()->getStreetaddress());
+    }
+
+    public function testAZoneThatDoesNotExistStopsTheSync(): void
+    {
+        // The files of filtered out shipments are acknowledged: a wrong filter
+        // would lose the coop's shipments for good
+        $this->params = $this->prophesize(ParameterBagInterface::class);
+        $this->params->get('transporters_config')
+            ->willReturn([
+                'TELIAE' => [
+                    'enabled' => true,
+                    'name' => 'Taliae test',
+                    'legal_name' => 'Taliae Testing Inc.',
+                    'legal_id' => '0000044',
+                    'zones' => ['/api/zones/999999'],
+                    'postal_codes' => ['75'],
+                    'sync' => [
+                        'filemask' => self::FS_MASK_TALIAE,
+                        'uri' => $this->syncTaliaeFs,
+                    ]
+                ]
+            ]);
+
+        $this->syncTaliaeFs->write(
+            sprintf('to_%s/test.edi', self::FS_MASK_TALIAE),
+            self::EDI_DISPOR_SAMPLE
+        );
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Some zones of the TELIAE config do not exist: /api/zones/999999');
+
+        $commandTester = new CommandTester($this->initCommand());
+        $commandTester->execute(['transporter' => 'TELIAE']);
+    }
+
+    /**
+     * @param array<int,array{0:float,1:float}> $ring [longitude, latitude] points, closed
+     * @return string The zone IRI
+     */
+    private function zone(string $name, array $ring): string
+    {
+        $zone = new Zone();
+        $zone->setName($name);
+        $zone->setGeoJSON(['type' => 'Polygon', 'coordinates' => [$ring]]);
+
+        $this->entityManager->persist($zone);
+        $this->entityManager->flush();
+
+        return sprintf('/api/zones/%d', $zone->getId());
     }
 
     private function assertWindowEqualsDay(\DateTime $expected, ?\DateTime $actual): void
@@ -3137,7 +3348,8 @@ class SyncTransportersCommandTest extends KernelTestCase {
             self::getContainer()->get(PackageMappingResolver::class),
             self::getContainer()->get(TransactionalMessages::class),
             self::getContainer()->get('doctrine'),
-            $this->importFailureNotifier->reveal()
+            $this->importFailureNotifier->reveal(),
+            self::getContainer()->get(ZoneResolver::class)
         );
     }
 
