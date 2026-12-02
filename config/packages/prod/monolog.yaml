@@ -137,7 +137,15 @@ monolog:
               "!cache",
               "!security",
               "!messenger",
-              "!request"
+              "!request",
+              # Symfony Lock logs at INFO every time a worker fails to take a
+              # lock someone else holds (vendor/symfony/lock/Lock.php:107).
+              # Each tenant runs 2 scheduler consumers and the per-tenant
+              # `<tenant>:scheduler-default` lock is what stops them both
+              # firing the same scheduled task - so the loser reports this
+              # continuously, by design. ~426k lines/day fleet-wide shipped to
+              # Datadog. Warnings and errors still go up via upload_warning.
+              "!lock"
             ]
             min_level: info
             handler: logs_to_upload
@@ -149,7 +157,8 @@ monolog:
               cache,
               security,
               messenger,
-              request
+              request,
+              lock
             ]
             min_level: warning
             handler: logs_to_upload
