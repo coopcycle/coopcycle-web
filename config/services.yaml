@@ -1955,6 +1955,10 @@ services:
     arguments:
       $iriConverter: '@api_platform.iri_converter'
 
+  AppBundle\Service\ZoneResolver:
+    arguments:
+      $iriConverter: '@api_platform.iri_converter'
+
   AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestMapper:
     arguments:
       $deliveryManager: '@AppBundle\Service\DeliveryManager'
