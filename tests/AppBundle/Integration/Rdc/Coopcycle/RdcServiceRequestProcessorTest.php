@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Tests\AppBundle\Integration\Rdc\Coopcycle;
 
 use AppBundle\Entity\Address;
+use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\DeliveryRepository;
 use AppBundle\Entity\Store;
+use AppBundle\Entity\Zone;
 use AppBundle\Integration\Rdc\Api\RdcClientInterface;
 use AppBundle\Integration\Rdc\Api\RdcServiceFacade;
 use AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestMapper;
 use AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestProcessor;
 use AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest;
 use AppBundle\Service\DeliveryOrderManager;
+use AppBundle\Service\ZoneResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +52,7 @@ class RdcServiceRequestProcessorTest extends TestCase
             $this->deliveryOrderManager,
             $this->serviceFacade,
             $this->mapper,
+            $this->createMock(ZoneResolver::class),
             new NullLogger(),
         );
     }
@@ -187,7 +191,7 @@ class RdcServiceRequestProcessorTest extends TestCase
         $this->serviceFacade->expects($this->never())->method('createService');
         $this->serviceFacade->expects($this->never())->method('notifyOriginNode');
 
-        $result = $this->processorWithPostalCodes(['75', '92'])->process($this->apiRequest(), $this->store(), self::LO_URI, 1);
+        $result = $this->processorWithArea(['postalCodes' => ['75', '92']])->process($this->apiRequest(), $this->store(), self::LO_URI, 1);
 
         $this->assertNull($result);
     }
@@ -203,7 +207,7 @@ class RdcServiceRequestProcessorTest extends TestCase
         $this->serviceFacade->method('createService')->willReturn('svc-1');
         $this->serviceFacade->method('createActivity')->willReturn('act-1');
 
-        $processor = $this->processorWithPostalCodes(['75']);
+        $processor = $this->processorWithArea(['postalCodes' => ['75']]);
 
         $this->assertNotNull($processor->process($this->apiRequest(), $this->store(), self::LO_URI, 1));
         $this->assertNotNull($processor->process($this->apiRequest(), $this->store(), self::LO_URI, 1));
@@ -219,31 +223,134 @@ class RdcServiceRequestProcessorTest extends TestCase
         $this->serviceFacade->method('createActivity')->willReturn('act-1');
 
         $this->assertNotNull(
-            $this->processorWithPostalCodes(['75'])->process($this->apiRequest(), $this->store(), self::LO_URI, 1)
+            $this->processorWithArea(['postalCodes' => ['75']])->process($this->apiRequest(), $this->store(), self::LO_URI, 1)
         );
     }
 
-    private function processorWithPostalCodes(array $postalCodes): RdcServiceRequestProcessor
+    public function testFilterOnPickupLeavesUnansweredARequestWhoseOnlyDropoffMatches(): void
+    {
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturn($this->delivery('41100', '75015'));
+        $this->deliveryOrderManager->expects($this->never())->method('createOrder');
+        $this->serviceFacade->expects($this->never())->method('createService');
+
+        $result = $this->processorWithArea(['postalCodes' => ['75'], 'filterOn' => 'pickup'])
+            ->process($this->apiRequest(), $this->store(), self::LO_URI, 1);
+
+        $this->assertNull($result);
+    }
+
+    public function testTheZoneDecidesForAGeocodedAddress(): void
+    {
+        // Postal code in the prefixes, but the coordinates are outside the zone
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturnOnConsecutiveCalls(
+            $this->delivery('93100', '41100', [48.859, 2.380]),
+            $this->delivery('75011', '41100', [48.862, 2.441]),
+        );
+        $this->deliveryOrderManager->expects($this->once())->method('createOrder');
+        $this->serviceFacade->method('createService')->willReturn('svc-1');
+        $this->serviceFacade->method('createActivity')->willReturn('act-1');
+
+        $processor = $this->processorWithArea(
+            ['zones' => ['/api/zones/1'], 'postalCodes' => ['93'], 'filterOn' => 'pickup'],
+            ['/api/zones/1' => $this->montreuil()]
+        );
+
+        $this->assertNull($processor->process($this->apiRequest(), $this->store(), self::LO_URI, 1));
+        $this->assertNotNull($processor->process($this->apiRequest(), $this->store(), self::LO_URI, 1));
+    }
+
+    public function testThePostalCodesAreTheFallbackWhenNoZoneExists(): void
+    {
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturn($this->delivery('93100', '41100', [48.862, 2.441]));
+        $this->deliveryOrderManager->expects($this->once())->method('createOrder');
+        $this->serviceFacade->method('createService')->willReturn('svc-1');
+        $this->serviceFacade->method('createActivity')->willReturn('act-1');
+
+        $this->assertNotNull(
+            $this->processorWithArea(['zones' => ['/api/zones/404'], 'postalCodes' => ['93'], 'filterOn' => 'pickup'])
+                ->process($this->apiRequest(), $this->store(), self::LO_URI, 1)
+        );
+    }
+
+    public function testNoZoneFoundAndNoPostalCodesKeepsNothing(): void
+    {
+        // Keeping everything would make every instance answer the same requests
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturn($this->delivery('93100', '93100', [48.862, 2.441]));
+        $this->deliveryOrderManager->expects($this->never())->method('createOrder');
+        $this->serviceFacade->expects($this->never())->method('createService');
+
+        $result = $this->processorWithArea(['zones' => ['/api/zones/404']])
+            ->process($this->apiRequest(), $this->store(), self::LO_URI, 1);
+
+        $this->assertNull($result);
+    }
+
+    public function testAnUnknownFilterOnKeepsNothing(): void
+    {
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturn($this->delivery('75015', '75015'));
+        $this->deliveryOrderManager->expects($this->never())->method('createOrder');
+        $this->serviceFacade->expects($this->never())->method('createService');
+
+        $result = $this->processorWithArea(['postalCodes' => ['75'], 'filterOn' => 'both'])
+            ->process($this->apiRequest(), $this->store(), self::LO_URI, 1);
+
+        $this->assertNull($result);
+    }
+
+    /**
+     * @param array<string,mixed> $area The zones, postalCodes and filterOn of the connection
+     * @param array<string,Zone> $zones By IRI, the others are not found
+     */
+    private function processorWithArea(array $area, array $zones = []): RdcServiceRequestProcessor
     {
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('getRepository')->with(Delivery::class)->willReturn($this->deliveryRepository);
+
+        $zoneResolver = $this->createMock(ZoneResolver::class);
+        $zoneResolver->method('resolve')->willReturnCallback(
+            fn (array $iris) => array_values(array_filter(array_map(fn (string $iri) => $zones[$iri] ?? null, $iris)))
+        );
 
         return new RdcServiceRequestProcessor(
             $entityManager,
             $this->deliveryOrderManager,
             $this->serviceFacade,
             $this->mapper,
+            $zoneResolver,
             new NullLogger(),
-            ['BOL.MEMBER.PROVIDER' => ['postalCodes' => $postalCodes]],
+            ['BOL.MEMBER.PROVIDER' => $area],
         );
     }
 
-    private function delivery(?string $pickupPostalCode, ?string $dropoffPostalCode): Delivery
+    // A square around Montreuil (93100)
+    private function montreuil(): Zone
+    {
+        $zone = new Zone();
+        $zone->setGeoJSON([
+            'type' => 'Polygon',
+            'coordinates' => [[[2.42, 48.85], [2.48, 48.85], [2.48, 48.88], [2.42, 48.88], [2.42, 48.85]]],
+        ]);
+
+        return $zone;
+    }
+
+    /**
+     * @param ?array{0:float,1:float} $pickupLatLng The geocoder's, null when it failed
+     */
+    private function delivery(?string $pickupPostalCode, ?string $dropoffPostalCode, ?array $pickupLatLng = null): Delivery
     {
         $delivery = new Delivery();
 
         $pickupAddress = new Address();
         $pickupAddress->setPostalCode($pickupPostalCode);
+        if (!is_null($pickupLatLng)) {
+            $pickupAddress->setGeo(new GeoCoordinates($pickupLatLng[0], $pickupLatLng[1]));
+        }
         $delivery->getPickup()->setAddress($pickupAddress);
 
         $dropoffAddress = new Address();

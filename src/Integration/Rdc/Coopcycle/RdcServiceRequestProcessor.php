@@ -11,6 +11,9 @@ use AppBundle\Entity\Sylius\CalculateUsingPricingRules;
 use AppBundle\Integration\Rdc\Api\RdcServiceFacade;
 use AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest;
 use AppBundle\Service\DeliveryOrderManager;
+use AppBundle\Service\ZoneResolver;
+use AppBundle\Utils\AreaFilter;
+use AppBundle\Utils\AreaFilterTarget;
 use AppBundle\Utils\PostalCodeFilter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -22,12 +25,13 @@ class RdcServiceRequestProcessor
         private readonly DeliveryOrderManager $deliveryOrderManager,
         private readonly RdcServiceFacade $serviceFacade,
         private readonly RdcServiceRequestMapper $mapper,
+        private readonly ZoneResolver $zoneResolver,
         private readonly LoggerInterface $logger,
         private readonly array $rdcConnections = [],
     ) {}
 
     /**
-     * @return Delivery|null null when the service request is filtered out by postal code
+     * @return Delivery|null null when the service request is outside the area of the connection
      */
     public function process(RdcApiServiceRequest $apiRequest, Store $store, ?string $originNodeUri = null, ?int $loRevision = null): ?Delivery
     {
@@ -48,9 +52,9 @@ class RdcServiceRequestProcessor
         // delivery saved by the previous attempt instead of creating another one.
         $delivery = $this->findDelivery($originNodeUri ?? $apiRequest->getUri());
         if (is_null($delivery)) {
-            // Mapping geocodes the addresses, which the postal code filter needs
+            // Mapping geocodes the addresses, which the area filter needs
             $delivery = $this->mapper->mapToDelivery($apiRequest, $store, $originNodeUri);
-            if (!$this->isPostalCodeAllowed($delivery, $connectionId, $originNodeUri ?? $apiRequest->getUri())) {
+            if (!$this->isInArea($delivery, $connectionId, $originNodeUri ?? $apiRequest->getUri())) {
                 return null;
             }
 
@@ -160,36 +164,73 @@ class RdcServiceRequestProcessor
     }
 
     // Several instances can receive the same service requests, each one only
-    // keeps those of its area. A filtered out request is left unanswered, for
-    // the instance it belongs to.
-    private function isPostalCodeAllowed(Delivery $delivery, string $connectionId, ?string $loUri): bool
+    // keeps those of its area (zones and/or postal codes, see AreaFilter). A
+    // filtered out request is left unanswered, for the instance it belongs to.
+    private function isInArea(Delivery $delivery, string $connectionId, ?string $loUri): bool
     {
-        $postalCodeFilter = new PostalCodeFilter($this->rdcConnections[$connectionId]['postalCodes'] ?? []);
-        if (!$postalCodeFilter->isEnabled()) {
-            return true;
-        }
-
-        // The geocoded one when the request has none (see RdcServiceRequestMapper)
-        $pickup = trim($delivery->getPickup()->getAddress()?->getPostalCode() ?? '');
-        $dropoff = trim($delivery->getDropoff()->getAddress()?->getPostalCode() ?? '');
-
-        // Geocoding failed and the request had none: keep it, the dispatcher reviews it
-        if (empty($pickup) && empty($dropoff)) {
-            return true;
-        }
-
-        if ($postalCodeFilter->matches($pickup, $dropoff)) {
-            return true;
-        }
-
-        $this->logger->info('RDC service request filtered out by postal code', [
+        $config = $this->rdcConnections[$connectionId] ?? [];
+        $context = [
             'lo_uri' => $loUri,
             'rdc_connection_id' => $connectionId,
-            'postal_codes' => $postalCodeFilter->getPrefixes(),
-            'pickup_postal_code' => $pickup,
-            'dropoff_postal_code' => $dropoff,
-        ]);
+        ];
 
-        return false;
+        $postalCodeFilter = new PostalCodeFilter($config['postalCodes'] ?? []);
+        $zoneIris = $config['zones'] ?? [];
+        if (empty($zoneIris) && !$postalCodeFilter->isEnabled()) {
+            return true;
+        }
+
+        // A misconfigured filter keeps nothing: keeping everything would make
+        // every instance answer the same service requests
+        $filterOn = $config['filterOn'] ?? AreaFilterTarget::Any->value;
+        $target = is_string($filterOn) ? AreaFilterTarget::tryFrom($filterOn) : null;
+        if (is_null($target)) {
+            $this->logger->error(
+                sprintf(
+                    'RDC filterOn "%s" is not one of "pickup", "dropoff", "any", "all": every service request is filtered out',
+                    is_string($filterOn) ? $filterOn : get_debug_type($filterOn)
+                ),
+                $context
+            );
+
+            return false;
+        }
+
+        $zones = $this->zoneResolver->resolve($zoneIris, $this->logger, $context);
+        if (empty($zones) && !$postalCodeFilter->isEnabled()) {
+            $this->logger->error(
+                'None of the RDC zones exists and there are no postal codes to fall back on: every service request is filtered out',
+                $context + ['zones' => $zoneIris]
+            );
+
+            return false;
+        }
+
+        $pickup = $delivery->getPickup()->getAddress();
+        $dropoff = $delivery->getDropoff()->getAddress();
+
+        $keeps = (new AreaFilter($postalCodeFilter, $zones, $target))->keeps($pickup, $dropoff);
+
+        $details = $context + [
+            'filter_on' => $target->value,
+            'zones' => array_map(fn(mixed $iri) => is_string($iri) ? $iri : get_debug_type($iri), $zoneIris),
+            'postal_codes' => $postalCodeFilter->getPrefixes(),
+            // The geocoded one when the request has none (see RdcServiceRequestMapper)
+            'pickup_postal_code' => $pickup?->getPostalCode(),
+            'dropoff_postal_code' => $dropoff?->getPostalCode(),
+        ];
+
+        // Neither coordinates nor postal code to check: keep it, the dispatcher reviews it
+        if (is_null($keeps)) {
+            $this->logger->warning('RDC service request kept without knowing whether it is in the area', $details);
+
+            return true;
+        }
+
+        if (!$keeps) {
+            $this->logger->info('RDC service request filtered out by area', $details);
+        }
+
+        return $keeps;
     }
 }
