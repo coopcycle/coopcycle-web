@@ -43,6 +43,9 @@ class ImportFromPoint {
      */
     private \WeakMap $addressIssues;
 
+    // The addresses left at the default coordinates, the geocoder couldn't find them
+    private \WeakMap $notGeocoded;
+
     public function __construct(
         private Geocoder $geocoder,
         private PhoneNumberUtil $phoneUtil,
@@ -52,6 +55,7 @@ class ImportFromPoint {
     ) {
         $this->defaultCoordinates = new GeoCoordinates(0,0);
         $this->addressIssues = new \WeakMap();
+        $this->notGeocoded = new \WeakMap();
     }
 
 
@@ -193,6 +197,17 @@ class ImportFromPoint {
     }
 
     /**
+     * Whether the address of $task was geocoded, rather than left at the
+     * default coordinates because the geocoder couldn't find it.
+     */
+    public function isGeocoded(Task $task): bool
+    {
+        $address = $task->getAddress();
+
+        return !is_null($address) && !isset($this->notGeocoded[$address]);
+    }
+
+    /**
      * Reports the address problem found while importing $task, if any.
      * Must be called once $task is persisted.
      *
@@ -251,6 +266,7 @@ class ImportFromPoint {
             $address = new Address();
             $address->setGeo($this->defaultCoordinates);
             $address->setStreetAddress('INVALID ADDRESS');
+            $this->notGeocoded[$address] = true;
         } elseif (!$this->isInRange($this->defaultCoordinates, $address->getGeo())) {
             // Kept: it may be right, the dispatcher checks it from the incident
             $this->transporterLogger->warning(sprintf(

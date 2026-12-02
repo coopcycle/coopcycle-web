@@ -65,6 +65,27 @@ class AreaFilterTest extends TestCase
         $this->assertNull($postalCodesOnly->contains(null));
     }
 
+    public function testUntrustedCoordinatesFallBackOnThePostalCodes(): void
+    {
+        $filter = new AreaFilter(new PostalCodeFilter(['93100']), [$this->montreuil()]);
+
+        // No coordinates to check the zones with, e.g. a geocoding fallback
+        $this->assertTrue($filter->containsLocation(null, '93100'));
+        $this->assertFalse($filter->containsLocation(null, '75011'));
+        $this->assertTrue($filter->containsLocation(new GeoCoordinates(48.862, 2.441), '75011'));
+    }
+
+    public function testTheOtherPostalCodesAreCheckedToo(): void
+    {
+        $filter = new AreaFilter(new PostalCodeFilter(['75020']), []);
+
+        // The geocoded one doesn't match, the transporter's one does
+        $this->assertTrue($filter->containsLocation(null, '75011', '75020'));
+        $this->assertFalse($filter->containsLocation(null, '75011', '75019'));
+        // Without the geocoded one there is nothing to check
+        $this->assertNull($filter->containsLocation(null, '', '75020'));
+    }
+
     public function testPickupOnlyLooksAtThePickup(): void
     {
         $filter = new AreaFilter(new PostalCodeFilter(['93']), [], AreaFilterTarget::Pickup);

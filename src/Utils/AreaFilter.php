@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AppBundle\Utils;
 
 use AppBundle\Entity\Address;
+use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Zone;
 
 /**
@@ -23,7 +24,8 @@ class AreaFilter
     public function __construct(
         private readonly PostalCodeFilter $postalCodeFilter,
         private readonly array $zones,
-        private readonly AreaFilterTarget $target,
+        // Only used by keeps()
+        private readonly AreaFilterTarget $target = AreaFilterTarget::Any,
     ) {}
 
     public function isEnabled(): bool
@@ -41,13 +43,28 @@ class AreaFilter
             return null;
         }
 
-        if (!empty($this->zones) && !is_null($address->getGeo())) {
-            return !empty(array_filter($this->zones, fn(Zone $zone) => $zone->containsAddress($address)));
+        return $this->containsLocation($address->getGeo(), $address->getPostalCode());
+    }
+
+    /**
+     * Same as contains(), for when the address alone doesn't tell: pass null
+     * coordinates when they can't be trusted (e.g. a geocoding fallback).
+     *
+     * @param string ...$otherPostalCodes Also checked against the prefixes,
+     *   e.g. the one the transporter sent besides the geocoded one
+     */
+    public function containsLocation(?GeoCoordinates $geo, ?string $postalCode, string ...$otherPostalCodes): ?bool
+    {
+        if (!empty($this->zones) && !is_null($geo)) {
+            $location = new Address();
+            $location->setGeo($geo);
+
+            return !empty(array_filter($this->zones, fn(Zone $zone) => $zone->containsAddress($location)));
         }
 
-        $postalCode = trim($address->getPostalCode() ?? '');
+        $postalCode = trim($postalCode ?? '');
         if ($this->postalCodeFilter->isEnabled() && !empty($postalCode)) {
-            return $this->postalCodeFilter->matches($postalCode);
+            return $this->postalCodeFilter->matches($postalCode, ...$otherPostalCodes);
         }
 
         return null;
