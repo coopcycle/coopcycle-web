@@ -2,9 +2,11 @@
 
 namespace AppBundle;
 
+use AppBundle\DependencyInjection\Compiler\DisableSchedulerCacheStampedeLockPass;
 use AppBundle\Transporter\TransporterImporterInterface;
 use AppBundle\Transporter\TransporterTransformerInterface;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
@@ -21,6 +23,14 @@ class Kernel extends BaseKernel
             ->addTag(TransporterImporterInterface::TAG);
         $container->registerForAutoconfiguration(TransporterTransformerInterface::class)
             ->addTag(TransporterTransformerInterface::TAG);
+
+        // BEFORE_REMOVING: CachePoolPass must have resolved the pool's class, and
+        // the profiler's TraceableAdapter decoration must already have created
+        // the inner service, before the pass can pick the right target.
+        $container->addCompilerPass(
+            new DisableSchedulerCacheStampedeLockPass(),
+            PassConfig::TYPE_BEFORE_REMOVING
+        );
     }
 
     /**
