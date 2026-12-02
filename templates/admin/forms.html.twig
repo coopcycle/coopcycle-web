@@ -20,6 +20,7 @@
   <thead>
     <th>{{ 'form.embed_settings.name.label'|trans }}</th>
     <th>{{ 'form.embed_settings.show_home_page.label'|trans }}</th>
+    <th>{{ 'form.embed_settings.store.label'|trans }}</th>
     <th>{{ 'form.store_type.pricing_rule_set.label'|trans }}</th>
     <th>{{ 'form.store_type.time_slot.label'|trans }}</th>
     <th>{{ 'form.store_type.package_set.label'|trans }}</th>
@@ -45,6 +46,9 @@
         <span>
           <i class="fa fa-{{ form.showHomePage ? 'check' : '' }}"></i>
         </span>
+      </td>
+      <td>
+        {{ form.store ? form.store.name : '' }}
       </td>
       <td>
         {{ form.pricingRuleSet.name }}

@@ -5,6 +5,7 @@ namespace AppBundle\Form;
 use AppBundle\Entity\DeliveryForm;
 use AppBundle\Entity\Delivery\PricingRuleSet;
 use AppBundle\Entity\PackageSet;
+use AppBundle\Entity\Store;
 use AppBundle\Entity\TimeSlot;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Component\Form\AbstractType;
@@ -59,6 +60,17 @@ class EmbedSettingsType extends AbstractType
                 'choice_label' => 'name',
                 'query_builder' => function (EntityRepository $er) {
                     return $er->createQueryBuilder('ps')->orderBy('ps.name', 'ASC');
+                }
+            ))
+            ->add('store', EntityType::class, array(
+                'required' => false,
+                'placeholder' => 'form.embed_settings.store.placeholder',
+                'label' => 'form.embed_settings.store.label',
+                'help' => 'form.embed_settings.store.help',
+                'class' => Store::class,
+                'choice_label' => 'name',
+                'query_builder' => function (EntityRepository $er) {
+                    return $er->createQueryBuilder('s')->orderBy('s.name', 'ASC');
                 }
             ))
             ->add('withVehicle', CheckboxType::class, [

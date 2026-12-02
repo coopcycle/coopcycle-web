@@ -3,7 +3,6 @@
 namespace AppBundle\Twig\Components;
 
 use ApiPlatform\Api\IriConverterInterface;
-use AppBundle\Entity\Delivery;
 use AppBundle\Entity\DeliveryForm as DeliveryFormEntity;
 use AppBundle\Form\DeliveryEmbedType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -38,7 +37,7 @@ class DeliveryForm
 
     public function createDeliveryFormView(DeliveryFormEntity $deliveryForm): FormView
     {
-        return $this->formFactory->createNamed('delivery', DeliveryEmbedType::class, new Delivery(), [
+        return $this->formFactory->createNamed('delivery', DeliveryEmbedType::class, $deliveryForm->createDelivery(), [
             'with_weight'      => $deliveryForm->getWithWeight(),
             'with_vehicle'     => $deliveryForm->getWithVehicle(),
             'with_time_slot'   => $deliveryForm->getTimeSlot(),
