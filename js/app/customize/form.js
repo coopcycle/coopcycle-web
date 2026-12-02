@@ -1,15 +1,10 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import ThemeColorPicker from './ThemeColorPicker'
-import ReactMarkdown from 'react-markdown'
-import CodeMirror from 'codemirror/lib/codemirror'
-import 'codemirror/mode/markdown/markdown'
 import Dropzone from 'dropzone'
 
 import HomepageEditor from './HomepageEditor'
-
-import 'codemirror/lib/codemirror.css'
-import 'codemirror/theme/monokai.css'
+import initMarkdownEditors from '../widgets/markdown-editor'
 
 import './form.scss'
 
@@ -58,26 +53,7 @@ if (themeEl) {
   )
 }
 
-document.querySelectorAll('textarea[data-preview]').forEach((textarea) => {
-
-  const preview = document.querySelector(
-    textarea.getAttribute('data-preview')
-  )
-
-  const cm = CodeMirror.fromTextArea(textarea, {
-    mode: "markdown",
-    theme: "monokai"
-  })
-
-  const root = createRoot(preview)
-
-  cm.on('change', (editor) => {
-    root.render(<ReactMarkdown>{ editor.getValue() }</ReactMarkdown>)
-  })
-
-  root.render(<ReactMarkdown>{ textarea.value }</ReactMarkdown>)
-
-})
+initMarkdownEditors()
 
 const dzEl = document.getElementById('banner-dropzone')
 

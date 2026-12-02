@@ -192,6 +192,7 @@ class EmbedController extends AbstractController
         return $this->render('embed/delivery/start.html.twig', [
             'form' => $form->createView(),
             'hashid' => $hashid,
+            'delivery_form' => $this->getDeliveryForm($request),
         ]);
     }
 

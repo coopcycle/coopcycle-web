@@ -31,6 +31,7 @@ class DeliveryForm
     private $timeSlot;
     private $packageSet;
     private ?Store $store = null;
+    private ?string $bannerContent = null;
     private $withVehicle = false;
     private $withWeight = false;
     private $showHomepage = false;
@@ -137,6 +138,31 @@ class DeliveryForm
         $this->store = $store;
 
         return $this;
+    }
+
+    /**
+     * A free-form message shown above the form, written in Markdown.
+     *
+     * Meant for instructions the customer must read before filling the form in,
+     * such as what the form may not be used for and who to call instead.
+     *
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5348
+     */
+    public function getBannerContent(): ?string
+    {
+        return $this->bannerContent;
+    }
+
+    public function setBannerContent(?string $bannerContent): self
+    {
+        $this->bannerContent = $bannerContent;
+
+        return $this;
+    }
+
+    public function hasBannerContent(): bool
+    {
+        return null !== $this->bannerContent && '' !== trim($this->bannerContent);
     }
 
     /**

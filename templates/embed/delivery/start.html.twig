@@ -12,6 +12,12 @@
 
   {% include "embed/delivery/breadcrumb.html.twig" with { step: 1 } %}
 
+  {% if delivery_form is defined and delivery_form is not null and delivery_form.hasBannerContent %}
+    <div class="delivery-form-banner prose max-w-none mb-4 rounded-lg border border-base-300 bg-base-200 p-4">
+      {{ delivery_form.bannerContent|markdown_to_html }}
+    </div>
+  {% endif %}
+
   {{ form_start(form, { attr: { autocomplete: 'off' } }) }}
 
     {{ form_errors(form) }}

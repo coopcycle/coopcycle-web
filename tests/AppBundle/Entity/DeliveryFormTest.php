@@ -7,11 +7,11 @@ use AppBundle\Entity\Organization;
 use AppBundle\Entity\Store;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @see https://github.com/coopcycle/coopcycle-web/issues/5347
- */
 class DeliveryFormTest extends TestCase
 {
+    /**
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5347
+     */
     public function testCreateDeliveryWithoutStoreKeepsDeliveryStandalone(): void
     {
         $deliveryForm = new DeliveryForm();
@@ -23,6 +23,9 @@ class DeliveryFormTest extends TestCase
         $this->assertNull($delivery->getStore());
     }
 
+    /**
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5347
+     */
     public function testCreateDeliveryAttachesTheConfiguredStore(): void
     {
         $organization = new Organization();
@@ -43,5 +46,26 @@ class DeliveryFormTest extends TestCase
         foreach ($delivery->getTasks() as $task) {
             $this->assertSame($organization, $task->getOrganization());
         }
+    }
+
+    /**
+     * The template only renders the banner when there is something to show,
+     * and a textarea the admin emptied out comes back as whitespace, not null.
+     *
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5348
+     */
+    public function testHasBannerContent(): void
+    {
+        $deliveryForm = new DeliveryForm();
+
+        $this->assertNull($deliveryForm->getBannerContent());
+        $this->assertFalse($deliveryForm->hasBannerContent());
+
+        $deliveryForm->setBannerContent("  \n  ");
+        $this->assertFalse($deliveryForm->hasBannerContent());
+
+        $deliveryForm->setBannerContent('### Please read');
+        $this->assertTrue($deliveryForm->hasBannerContent());
+        $this->assertSame('### Please read', $deliveryForm->getBannerContent());
     }
 }

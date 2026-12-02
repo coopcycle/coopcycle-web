@@ -27,6 +27,7 @@ Encore
   .addEntry('admin-referral-program', './js/app/admin/referral-program.js')
   .addEntry('admin-loyalty-program', './js/app/admin/loyalty-program.js')
   .addEntry('admin-marketing', './js/app/admin/marketing.js')
+  .addEntry('admin-embed-form', './js/app/admin/embed-form.js')
   .addEntry('business-account', './js/app/business-account/index.js')
   .addEntry('common', './js/app/common.js')
   .addEntry('customize-form', './js/app/customize/form.js')
