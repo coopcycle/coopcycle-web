@@ -48,10 +48,12 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use phpcent\Client as CentrifugoClient;
 use SM\Factory\FactoryInterface as StateMachineFactoryInterface;
 use Sylius\Component\Order\Context\CartContextInterface;
+use Sylius\Component\Order\Modifier\OrderItemQuantityModifierInterface;
 use Sylius\Component\Order\Modifier\OrderModifierInterface;
 use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Sylius\Component\Payment\Model\PaymentInterface;
 use Sylius\Component\Payment\Repository\PaymentMethodRepositoryInterface;
+use Sylius\Component\Resource\Factory\FactoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -599,7 +601,9 @@ class OrderController extends AbstractController
         OrderRepository $orderRepository,
         OrderProcessorInterface $orderProcessor,
         OrderModifierInterface $orderModifier,
-        CartStorage $cartStorage)
+        CartStorage $cartStorage,
+        FactoryInterface $orderItemFactory,
+        OrderItemQuantityModifierInterface $orderItemQuantityModifier)
     {
         $hashids = new Hashids($this->getParameter('secret'), 16);
 
@@ -625,7 +629,14 @@ class OrderController extends AbstractController
         $cart->setCustomer($this->getUser()->getCustomer());
 
         foreach ($order->getItems() as $item) {
-            $orderModifier->addToOrder($cart, clone $item);
+            // Do *NOT* clone the item, the copy would share its adjustments & units
+            // with the previous order, and processing the cart would delete them.
+            $cartItem = $orderItemFactory->createNew();
+            $cartItem->setVariant($item->getVariant());
+            $cartItem->setUnitPrice($item->getVariant()->getPrice());
+            $orderItemQuantityModifier->modify($cartItem, $item->getQuantity());
+
+            $orderModifier->addToOrder($cart, $cartItem);
         }
 
         $orderProcessor->process($cart);
