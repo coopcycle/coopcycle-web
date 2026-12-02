@@ -2006,6 +2006,10 @@ services:
     arguments:
       $iriConverter: '@api_platform.iri_converter'
 
+  AppBundle\Service\ZoneResolver:
+    arguments:
+      $iriConverter: '@api_platform.iri_converter'
+
   AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestMapper:
     arguments:
       $deliveryManager: '@AppBundle\Service\DeliveryManager'
@@ -2020,7 +2024,9 @@ services:
       $deliveryOrderManager: '@AppBundle\Service\DeliveryOrderManager'
       $serviceFacade: '@AppBundle\Integration\Rdc\Api\RdcServiceFacade'
       $mapper: '@AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestMapper'
+      $zoneResolver: '@AppBundle\Service\ZoneResolver'
       $logger: '@logger'
+      $rdcConnections: '%rdc_connections%'
 
   AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestUpdater:
     arguments:
