@@ -838,8 +838,8 @@ Feature: Task recurrence rules
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/recurrence_rules/generate_orders?date=2025-04-14"
     Then the response status code should be 201
-    # Asking a second time runs the date again, and the rules that already made
-    # an order for it are skipped, so nothing is generated twice. No
+    # Asking a second time does not run the date again: it is done for the day
+    # until a rule changes, and the run that did it is handed back. No
     # "Content-Type" either: the dashboard posts no body, so it sends none.
     When I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/recurrence_rules/generate_orders?date=2025-04-14"
@@ -853,7 +853,7 @@ Feature: Task recurrence rules
         "@type": "RecurrenceRuleGeneration",
         "date": "2025-04-14",
         "status": "completed",
-        "succeeded": 0,
+        "succeeded": 1,
         "failed": 0,
         "attempts": 1,
         "errors": []
@@ -874,7 +874,7 @@ Feature: Task recurrence rules
         "@type": "RecurrenceRuleGeneration",
         "date": "2025-04-14",
         "status": "completed",
-        "succeeded": 0,
+        "succeeded": 1,
         "failed": 0,
         "attempts": 1,
         "errors": []
