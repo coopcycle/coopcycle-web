@@ -76,7 +76,15 @@ class SendEmail
             }
         }
 
-        if ($event instanceof OrderFulfilled && $order->hasVendor()) {
+        if ($event instanceof OrderFulfilled) {
+            // Deliberately not restricted to orders with a vendor: a delivery
+            // ordered through a delivery form has no vendor, but the customer
+            // paid for it themselves and is owed a receipt just the same.
+            //
+            // Orders a store creates through the API never reach this point
+            // with a receipt to send, as they have no customer at all, and the
+            // handler bails out above.
+            //
             // This email is sent asynchronously
             $this->messageBus->dispatch(
                 new OrderReceiptEmail($order->getNumber())

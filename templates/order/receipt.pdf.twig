@@ -50,29 +50,44 @@
 
 {% block content %}
 
+{# A delivery ordered through a delivery form has no restaurant. It is
+   emitted by the store configured on the form, if any, and by the platform
+   itself otherwise. #}
+{% set emitter = restaurant ?? store|default(null) %}
+{% set emitter_name = emitter is not null ? emitter.name : coopcycle_setting('brand_name') %}
+
 <div class="receipt-header">
   <h4>{% trans with { '%number%': order_number } %}receipt.title{% endtrans %}</h4>
+  {% if restaurant is not null %}
   <span>{% trans with { '%restaurant_name%': restaurant.name } %}receipt.emitter_details{% endtrans %}</span>
-  {% if restaurant.legalName is not empty %}
-  <br>
-  <strong>{{ restaurant.legalName }}</strong>
+  {% elseif emitter_name is not empty %}
+  <span>{{ 'receipt.emitter_details_delivery'|trans({ '%name%': emitter_name })|raw }}</span>
   {% endif %}
-  {% set business_address = restaurant.getBusinessAddress(true) %}
-  <br>
-  <span>{{ business_address.streetAddress }}</span>
-  {% set iso_codes = [] %}
-  {% if restaurant.hasAdditionalProperty('siret') %}
-    {% set iso_codes = iso_codes|merge([ 'SIRET ' ~ restaurant.getAdditionalPropertyValue('siret') ]) %}
-  {% endif %}
-  {% if restaurant.hasAdditionalProperty('rcs_number') %}
-    {% set iso_codes = iso_codes|merge([ 'RCS ' ~ restaurant.getAdditionalPropertyValue('rcs_number') ]) %}
-  {% endif %}
-  {% if restaurant.hasAdditionalProperty('vat_number') %}
-    {% set iso_codes = iso_codes|merge([ 'TVA ' ~ restaurant.getAdditionalPropertyValue('vat_number') ]) %}
-  {% endif %}
-  {% if iso_codes|length > 0 %}
+  {% if emitter is not null %}
+    {% if emitter.legalName is not empty %}
     <br>
-    <small>{{ iso_codes|join(' - ') }}</small>
+    <strong>{{ emitter.legalName }}</strong>
+    {% endif %}
+    {# Only a restaurant has a dedicated business address; a store has one address #}
+    {% set business_address = restaurant is not null ? restaurant.getBusinessAddress(true) : emitter.address %}
+    {% if business_address is not null and business_address.streetAddress is not empty %}
+    <br>
+    <span>{{ business_address.streetAddress }}</span>
+    {% endif %}
+    {% set iso_codes = [] %}
+    {% if emitter.hasAdditionalProperty('siret') %}
+      {% set iso_codes = iso_codes|merge([ 'SIRET ' ~ emitter.getAdditionalPropertyValue('siret') ]) %}
+    {% endif %}
+    {% if emitter.hasAdditionalProperty('rcs_number') %}
+      {% set iso_codes = iso_codes|merge([ 'RCS ' ~ emitter.getAdditionalPropertyValue('rcs_number') ]) %}
+    {% endif %}
+    {% if emitter.hasAdditionalProperty('vat_number') %}
+      {% set iso_codes = iso_codes|merge([ 'TVA ' ~ emitter.getAdditionalPropertyValue('vat_number') ]) %}
+    {% endif %}
+    {% if iso_codes|length > 0 %}
+      <br>
+      <small>{{ iso_codes|join(' - ') }}</small>
+    {% endif %}
   {% endif %}
 </div>
 

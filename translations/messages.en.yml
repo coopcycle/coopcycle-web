@@ -1126,6 +1126,7 @@ receipt.footer_item.total_incl_tax: Total (incl. VAT)
 receipt.total: Total (incl. VAT)
 receipt.billing_details: Order paid by %payment_method% on %date%
 receipt.emitter_details: Order at restaurant <strong>%restaurant_name%</strong>
+receipt.emitter_details_delivery: Delivery ordered from <strong>%name%</strong>
 receipt.customer.name: 'Name:'
 receipt.customer.email: 'Email:'
 receipt.customer.phone: 'Phone:'

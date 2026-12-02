@@ -211,6 +211,11 @@ class ReceiptGenerator
             'order_number' => $order->getNumber(),
             'payments'     => $order->getPayments(),
             'restaurant'   => $order->getRestaurant(),
+            // A delivery ordered through a delivery form has no restaurant.
+            // The store configured on the form, when there is one, is who
+            // emits the receipt; otherwise the platform itself does, and the
+            // template falls back to the brand name.
+            'store'        => $order->getDelivery()?->getStore(),
             'locale'       => $this->locale,
         ]);
 

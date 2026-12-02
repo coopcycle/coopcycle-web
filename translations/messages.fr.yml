@@ -1047,6 +1047,7 @@ receipt.footer_item.total_incl_tax: Total TTC
 receipt.total: Total TTC
 receipt.billing_details: Commande payée par %payment_method% le %date%
 receipt.emitter_details: Commande au restaurant <strong>%restaurant_name%</strong>
+receipt.emitter_details_delivery: "Livraison commandée auprès de <strong>%name%</strong>"
 receipt.customer.name: 'Nom :'
 receipt.customer.email: 'Mail :'
 receipt.customer.phone: 'Num tel :'
