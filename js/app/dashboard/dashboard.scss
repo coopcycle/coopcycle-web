@@ -938,9 +938,10 @@ $precog-done: #35b07a;
 
 $timeline-gutter: 220px;
 $timeline-ruler-height: 28px;
-$timeline-lane-height: 20px;
-$timeline-block-height: 16px;
-$timeline-row-padding: 6px;
+// Kept in step with geometry.ts, which does the same arithmetic in JS.
+$timeline-lane-height: 28px;
+$timeline-block-height: 22px;
+$timeline-row-padding: 8px;
 $timeline-border: $gray-100;
 
 .dashboard__timeline {

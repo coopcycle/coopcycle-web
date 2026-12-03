@@ -14,10 +14,14 @@ export const DEFAULT_ZOOM = 72
 export const GUTTER_WIDTH = 220
 export const RULER_HEIGHT = 28
 
-export const LANE_HEIGHT = 20
-export const BLOCK_HEIGHT = 16
-export const ROW_PADDING_Y = 6
-export const MIN_ROW_HEIGHT = 40
+// A row is read along, not just glanced at: the dispatcher follows one
+// rider's day across the chart, and at 16px a block was shorter than the text
+// in it and the rows ran together into a stripe. Height is what separates one
+// rider from the next, so it is worth the scrolling it costs.
+export const LANE_HEIGHT = 28
+export const BLOCK_HEIGHT = 22
+export const ROW_PADDING_Y = 8
+export const MIN_ROW_HEIGHT = 52
 
 // Painted width of the grab strip; the hit area is padded out in CSS.
 export const RESIZE_HANDLE_WIDTH = 6

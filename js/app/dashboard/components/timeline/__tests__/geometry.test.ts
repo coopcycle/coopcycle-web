@@ -1,7 +1,9 @@
 import {
   DEFAULT_ZOOM,
+  LANE_HEIGHT,
   MIN_BLOCK_WIDTH,
   MIN_ROW_HEIGHT,
+  ROW_PADDING_Y,
   clamp,
   hourRangeFor,
   makeGeometry,
@@ -65,7 +67,7 @@ describe('geometry', () => {
     })
 
     it('grows with the lanes', () => {
-      expect(rowHeight(3)).toBe(6 * 2 + 3 * 20)
+      expect(rowHeight(3)).toBe(ROW_PADDING_Y * 2 + 3 * LANE_HEIGHT)
       expect(rowHeight(4)).toBeGreaterThan(rowHeight(3))
     })
   })
