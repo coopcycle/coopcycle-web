@@ -1015,21 +1015,41 @@ $timeline-border: $gray-100;
     position: relative;
     flex-shrink: 0;
 
+    // The line itself, full height, so the scale reads as an axis.
     &__hour {
       position: absolute;
       top: 0;
       bottom: 0;
 
-      display: flex;
-      align-items: center;
+      border-left: 1px solid $timeline-border;
+    }
 
-      padding-left: 4px;
+    // Centred on that line, so the label plainly belongs to the boundary
+    // rather than to either of the cells beside it. The white backing lets it
+    // sit over the line while the tick still shows above and below.
+    &__label {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%);
+
+      padding: 0 3px;
 
       font-size: 10px;
       color: $dark-gray;
       white-space: nowrap;
 
-      border-left: 1px solid $timeline-border;
+      background-color: $white;
+
+      // Nothing to straddle at the two ends of the chart: midnight would hang
+      // half of itself off the left edge, and the closing hour off the right.
+      &--first {
+        transform: translate(0, -50%);
+      }
+
+      &--last {
+        transform: translate(-100%, -50%);
+      }
     }
   }
 
