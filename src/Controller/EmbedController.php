@@ -233,9 +233,7 @@ class EmbedController extends AbstractController
         $merged = [];
 
         foreach ($flow->getStepData() as $stepData) {
-            if (is_array($stepData)) {
-                $merged = array_replace_recursive($merged, $stepData);
-            }
+            $merged = array_replace_recursive($merged, $stepData);
         }
 
         return $merged;
@@ -494,11 +492,6 @@ class EmbedController extends AbstractController
         }
 
         return null;
-    }
-
-    private function getPricingRuleSet(Request $request)
-    {
-        return $this->getDeliveryForm($request)->getPricingRuleSet();
     }
 
     private function getDeliverySubmissionFromRequest(Request $request): ?DeliveryFormSubmission

@@ -78,7 +78,7 @@ class DeliveryEmbedFlow extends FormFlow
 
         $request = $this->getRequest();
 
-        if (null !== $request && in_array($request->getMethod(), ['POST', 'PUT'], true)) {
+        if (in_array($request->getMethod(), ['POST', 'PUT'], true)) {
 
             $submittedStep = $request->request->get($this->getFormStepKey());
 
