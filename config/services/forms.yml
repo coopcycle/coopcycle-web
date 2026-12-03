@@ -60,6 +60,21 @@ services:
     autoconfigure: false
     tags: [ form.type ]
 
+  # Steps of the embedded delivery form flow.
+  # @see AppBundle\Form\DeliveryEmbedFlow
+  AppBundle\Form\DeliveryEmbedItineraryType:
+    arguments:
+      $routing: '@routing_service'
+    tags: [ form.type ]
+
+  AppBundle\Form\DeliveryEmbedPackagesType:
+    tags: [ form.type ]
+
+  AppBundle\Form\DeliveryEmbedContactType:
+    arguments:
+      $country: '%country_iso%'
+    tags: [ form.type ]
+
   AppBundle\Form\OrderType:
     arguments: [ '@sm.factory', '@security.authorization_checker' ]
     tags: [ form.type ]

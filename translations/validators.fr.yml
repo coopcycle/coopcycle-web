@@ -23,6 +23,7 @@ order.fulfillment_methods.empty: Cet établissement est actuellement indisponibl
 delivery.price.error.priceCalculation: Le prix de la course n'a pas pu être calculé.
 
 delivery.tasks.unexpectedCount: La entrega debe consistir en dos tareas.
+delivery.tasks.address.notBlank: Veuillez sélectionner une adresse dans la liste.
 delivery.tasks.pickupAfterDropoff: La date de dépôt doit être postérieure à la date de retrait.
 
 delivery.check.notValid: Votre demande n'est pas réalisable

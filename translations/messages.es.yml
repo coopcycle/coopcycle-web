@@ -300,8 +300,6 @@ form.store_type.pricing_rule_set.label: Tarifa
 form.store_type.prefill_pickup_address.label: Rellenar automáticamente la dirección
   de recogida
 form.store_type.create_orders.label: Crear pedidos
-form.delivery.vehicle.VEHICLE_BIKE: Bicicleta
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Bicicleta de carga
 form.store_type.pricing_rule_set.placeholder: Escoge una tarifa
 form.store_type.pricing_rule_set.warning: Sin tarificación,
   el precio de entrega no se puede calcular ni rastrear para la facturación.
@@ -309,12 +307,10 @@ form.store_type.pricing_rule_set.warning: Sin tarificación,
 form.store_type.pricing_rule_set.warning.list: La tarificación no está configurada
 form.store_type.setAsDefault.label: Establecer como dirección predeterminada
 form.store_type.defaultAddress.label: Dirección predeterminada
-form.delivery.vehicle.placeholder: Escoge un vehículo
 form.delivery.pickup.label: Dirección de recogida
 form.delivery.dropoff.label: Dirección de entrega
 form.delivery.weight.label: Peso
 form.delivery.weight.help: Por favor, indique el peso en gramos (1kg = 1000g)
-form.delivery.vehicle.label: ¿Bicicleta normal o bicicleta de carga?
 form.delivery.pickup.doneBefore.label: Fecha y horario de recogida
 form.delivery.dropoff.doneBefore.label: Fecha y horario de entrega
 form.delivery.distance.label: Distancia
@@ -514,13 +510,9 @@ form.credit_note.name.label: Nombre
 form.credit_note.name.help: El nombre del descuento que se mostrará en la cesta
 form.credit_note.restaurant.help: El descuento sólo se podrá utilizar para pedir en
   este comercio. Deje vacío para aplicar a todos los restaurantes.
-form.embed_settings.with_vehicle.label: Añadir la posibilidad de elegir el tipo de
-  vehículo
 form.delivery_embed.name.label: Nombre
 form.delivery_embed.name.help: Vuestro nombre o el nombre de la empresa
 form.delivery_embed.telephone.label: Número de teléfono
-form.delivery_embed.vehicle.disclaimer: Entregamos en bicicleta de carga artículos
-  de más de 50x40x20 (cm) y/o cuyo peso exceda los 6 kg.
 form.resend_confirmation_email.submit.label: Reenviar correo electrónico
 promotion_coupon.used.label: Número de usos
 product_option.strategy.free: Gratis

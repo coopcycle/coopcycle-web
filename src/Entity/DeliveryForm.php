@@ -32,7 +32,6 @@ class DeliveryForm
     private $packageSet;
     private ?Store $store = null;
     private ?string $bannerContent = null;
-    private $withVehicle = false;
     private $withWeight = false;
     private $showHomepage = false;
     private $submissions;
@@ -180,26 +179,6 @@ class DeliveryForm
         }
 
         return $delivery;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getWithVehicle()
-    {
-        return $this->withVehicle;
-    }
-
-    /**
-     * @param mixed $withVehicle
-     *
-     * @return self
-     */
-    public function setWithVehicle($withVehicle)
-    {
-        $this->withVehicle = $withVehicle;
-
-        return $this;
     }
 
     /**

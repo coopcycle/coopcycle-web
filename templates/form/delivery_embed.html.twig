@@ -5,7 +5,11 @@
 
   {{ form_label(form) }}
 
-  {{ form_row(form.address, { label: false }) }}
+  {# The task is split across steps of the flow: the address and its timing on
+     one, what is being delivered on the next. @see AppBundle\Form\DeliveryEmbedFlow #}
+  {% if form.address is defined %}
+    {{ form_row(form.address, { label: false }) }}
+  {% endif %}
 
   {% if form.doneBefore is defined %}
     {{ form_row(form.doneBefore, { label: 'form.delivery.' ~ (form.vars.data.type|lower) ~ '.doneBefore.label' }) }}
@@ -24,13 +28,6 @@
   {% endif %}
 
 </div>
-{% endblock %}
-
-{% block _delivery_vehicle_widget %}
-<div class="alert alert-info mb-4">
-  {{ 'form.delivery_embed.vehicle.disclaimer'|trans }}
-</div>
-{{ block('delivery_vehicle_widget') }}
 {% endblock %}
 
 {% block _delivery_tasks_entry_row %}

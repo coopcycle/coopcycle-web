@@ -26,18 +26,24 @@ class TaskType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder
-            ->add('address', AddressType::class, [
-                'with_widget' => true,
-            ])
-            ->add('comments', TextareaType::class, [
-                'label' => 'form.task.comments.label',
-                'required' => false,
-                'attr' => ['rows' => '2', 'placeholder' => 'form.task.comments.placeholder']
-            ])
-            ->add('imported_from');
+        if (true === $options['with_address']) {
+            $builder
+                ->add('address', AddressType::class, [
+                    'with_widget' => true,
+                ])
+                ->add('comments', TextareaType::class, [
+                    'label' => 'form.task.comments.label',
+                    'required' => false,
+                    'attr' => ['rows' => '2', 'placeholder' => 'form.task.comments.placeholder']
+                ])
+                ->add('imported_from');
+        }
 
         $builder->addEventListener(FormEvents::POST_SET_DATA, function (FormEvent $event) use ($options) {
+
+            if (true !== $options['with_address']) {
+                return;
+            }
 
             $form = $event->getForm();
             $task = $event->getData();
@@ -194,6 +200,9 @@ class TaskType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Task::class,
+            // Whether this form covers the address, comments and timing of the
+            // task. Turned off when those live on an earlier step of a flow.
+            'with_address' => true,
             'with_time_slot' => null,
             'with_package_set' => null,
             'with_packages_required' => false,
@@ -210,6 +219,10 @@ class TaskType extends AbstractType
         $taskType = strtolower($view->vars['value']->getType());
 
         $view->vars['label'] = sprintf('form.delivery.%s.label', $taskType);
+
+        if (!isset($view->children['address'])) {
+            return;
+        }
 
         $view->children['address']->vars['label'] =
             sprintf('form.delivery.%s.label', $taskType);

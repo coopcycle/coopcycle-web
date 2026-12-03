@@ -378,8 +378,6 @@ form.geojson_upload.file: 'Fitxategia'
 form.store_type.pricing_rule_set.label: 'Prezioak'
 form.store_type.prefill_pickup_address.label: 'Bete jasotze-helbidea automatikoki'
 form.store_type.create_orders.label: 'Sortu eskaerak'
-form.delivery.vehicle.VEHICLE_BIKE: 'Bizikleta'
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: 'Karga-bizikleta'
 form.store_type.pricing_rule_set.placeholder: 'Hautatu prezio bat'
 form.store_type.setAsDefault.label: 'Ezarri lehenetsitako helbide gisa'
 form.store_type.defaultAddress.label: 'Lehenetsitako helbidea'
@@ -389,7 +387,6 @@ form.store_type.package_set.label: 'Pakete-sorta'
 form.store_type.package_set.placeholder: 'Hautatu pakete-sorta bat'
 form.store_type.weight_required.label: 'Eskatu pisua'
 form.store_type.packages_required.label: 'Eskatu paketeak'
-form.delivery.vehicle.placeholder: 'Eskatu garraio mota bat'
 form.delivery.pickup.label: 'Batzeko helbidea'
 form.delivery.pickup.address_placeholder: 'Etxeko zenbakia eta kalearen izena, area,
   posta-kodea, hiria'
@@ -398,7 +395,6 @@ form.delivery.dropoff.address_placeholder: 'Etxeko zenbakia eta kalearen izena, 
   posta-kodea, hiria'
 form.delivery.weight.label: 'Pisua'
 form.delivery.weight.help: 'Mesedez, zehaztu pisua gramotan (1kg = 1000g)'
-form.delivery.vehicle.label: 'Bizikleta edo karga-bizikleta?'
 form.delivery.pickup.doneBefore.label: 'Jasotze data eta ordua'
 form.delivery.dropoff.doneBefore.label: 'Banaketa data eta ordua'
 form.delivery.distance.label: 'Distantzia'
@@ -620,7 +616,6 @@ form.credit_note.amount.label: 'Kopurua'
 form.credit_note.percentage.label: 'Ehunekoa'
 form.credit_note.name.label: 'Izena'
 form.resend_confirmation_email.submit.label: 'Birbidali e-posta'
-form.embed_settings.with_vehicle.label: 'Gehitu garraioa hautatzeko aukera'
 form.time_slot.name.label: 'Izena'
 form.time_slot.interval.label: 'Tartea'
 form.time_slot.working_days_only.label: 'Baimendu lanegunak soilik hautatzea'
@@ -1099,8 +1094,6 @@ info.deposit_refund: Azpiko zerrendako sarrera bakoitzak ontzi mota bat adierazt
   du (txikia, handia…). Ontziak sortu direnean, produktu bakoitzerako konfiguratu
   ditzakezu.
 form.checkout_address.telephone.help: Zurekin harremanetan jartzeko arazorik badagoen
-form.delivery_embed.vehicle.disclaimer: Karga-bizikleta bidez 50x40x20cm edota 6kg-ko
-  elementuak banatzen ditugu.
 form.receipt.billing_address.help: Fakturaziorako beste helbide bat erabili nahi baduzu,
   sar ezazu hemen
 homepage.form.title: Zerbait banatzea behar duzu?

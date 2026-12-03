@@ -74,10 +74,6 @@ class EmbedSettingsType extends AbstractType
                     return $er->createQueryBuilder('s')->orderBy('s.name', 'ASC');
                 }
             ))
-            ->add('withVehicle', CheckboxType::class, [
-                'label' => 'form.embed_settings.with_vehicle.label',
-                'required' => false
-            ])
             ->add('withWeight', CheckboxType::class, [
                 'label' => 'form.embed_settings.with_weight.label',
                 'required' => false

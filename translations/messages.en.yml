@@ -49,6 +49,12 @@ embed.delivery.iframe_code: Use the HTML code below to embed the form on your we
 embed.breadcrumb.start: Information
 embed.breadcrumb.summary: Summary
 embed.breadcrumb.confirm: Confirmation
+embed.step.itinerary: Addresses
+embed.step.packages: Packages
+embed.step.contact: Contact
+embed.flow.back: Back
+embed.flow.next: Next
+embed.flow.finish: Next
 embed.delivery.summary.title: Order summary
 embed.delivery.use_form_below: Use the form below to pay for your order by credit
   card
@@ -458,8 +464,6 @@ form.store_type.pricing_rule_set.warning: Without pricing,
 form.store_type.pricing_rule_set.warning.list: Pricing is not configured
 form.store_type.prefill_pickup_address.label: Pre-fill automatically pickup address
 form.store_type.create_orders.label: Create orders
-form.delivery.vehicle.VEHICLE_BIKE: Bike
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Cargo bike
 form.store_type.pricing_rule_set.placeholder: Choose a pricing
 form.store_type.setAsDefault.label: Set as default address
 form.store_type.defaultAddress.label: Default Address
@@ -470,7 +474,6 @@ form.store_type.package_set.placeholder: Choose a package set
 form.store_type.weight_required.label: Require input of weight
 form.store_type.packages_required.label: Require input of packages
 form.store_type.packages_required.disabled_help: Please configure a package set first
-form.delivery.vehicle.placeholder: Choose a vehicle type
 form.delivery.pickup.label: Collection address
 form.delivery.pickup.address_placeholder: House number and street name, area, postcode,
   city
@@ -479,7 +482,6 @@ form.delivery.dropoff.address_placeholder: House number and street name, area, p
   city
 form.delivery.weight.label: Weight
 form.delivery.weight.help: Please indicate the weight in grams (1kg = 1000g)
-form.delivery.vehicle.label: Bike or cargo bike?
 form.delivery.pickup.doneBefore.label: Collection date and time
 form.delivery.dropoff.doneBefore.label: Delivery date and time
 form.delivery.distance.label: Distance
@@ -637,8 +639,6 @@ form.settings.currency_code.label: Currency
 form.delivery_embed.name.label: Name
 form.delivery_embed.name.help: Your name or company name
 form.delivery_embed.telephone.label: Phone number
-form.delivery_embed.vehicle.disclaimer: We deliver by cargo bike items larger than
-  50x40x20cm and/or over 6kg.
 form.registration.username.help: "Your username cannot be longer than 15 characters.\
   \ A username can only contain alphanumeric characters (letters A-Z, numbers 0-9)\
   \ with the exception of underscores.\n"
@@ -819,7 +819,6 @@ form.embed_settings.name.help: Only visible to administrators, to tell the forms
 form.embed_settings.store.label: Store
 form.embed_settings.store.placeholder: No store
 form.embed_settings.store.help: Deliveries ordered through this form will be attached to this store
-form.embed_settings.with_vehicle.label: Add vehicle choice
 form.embed_settings.with_weight.label: Ask for weight of goods
 form.embed_settings.show_home_page.label: Show on Home Page
 form.embed_settings.banner_content.label: Custom message

@@ -1,0 +1,18 @@
+{# Params: flow #}
+{% set isLastStep = flow.getCurrentStepNumber() == flow.getLastStepNumber() %}
+{% set renderBackButton = flow.getCurrentStepNumber() > flow.getFirstStepNumber() %}
+
+<div class="flex gap-4 mt-4">
+  {% if renderBackButton %}
+    <button type="submit"
+      class="btn btn-lg btn-outline flex-none"
+      name="{{ flow.getFormTransitionKey() }}"
+      value="back"
+      formnovalidate>
+      <i class="fa fa-angle-left mr-2"></i>{{ 'embed.flow.back'|trans }}
+    </button>
+  {% endif %}
+  <button type="submit" class="btn btn-lg btn-primary grow">
+    {{ (isLastStep ? 'embed.flow.finish' : 'embed.flow.next')|trans }}<i class="fa fa-angle-right ml-2"></i>
+  </button>
+</div>
