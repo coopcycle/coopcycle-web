@@ -57,7 +57,14 @@ class EmbedController extends AbstractController
         return [];
     }
 
-    private function doCreateDeliveryForm(Request $request, bool $readRequest = true): FormInterface
+    /**
+     * A form covering every field of the delivery at once, which is what the
+     * summary page needs to replay a finished submission in a single submit.
+     * The steps of the flow each know only their own slice.
+     *
+     * @see DeliveryEmbedFlow
+     */
+    private function doCreateDeliveryForm(Request $request): FormInterface
     {
         $deliveryForm = $this->getDeliveryForm($request);
 
@@ -70,15 +77,8 @@ class EmbedController extends AbstractController
         // When a store is configured on the form, the deliveries it creates are
         // attached to it instead of staying standalone. Forms without a store
         // keep the previous behaviour.
-        $delivery = $deliveryForm->createDelivery();
-
-        if ($readRequest) {
-            if ($d = $this->getDeliveryFromRequest($request)) {
-                $delivery = $d;
-            }
-        }
-
-        return $this->formFactory->createNamed('delivery', DeliveryEmbedType::class, $delivery, $options);
+        return $this->formFactory->createNamed(
+            'delivery', DeliveryEmbedType::class, $deliveryForm->createDelivery(), $options);
     }
 
     private function findOrCreateCustomer($email, PhoneNumber $telephone, CanonicalizerInterface $canonicalizer)
@@ -487,28 +487,6 @@ class EmbedController extends AbstractController
     private function getDeliveryForm(Request $request): ?DeliveryForm
     {
         return $this->decode($request->get('hashid'));
-    }
-
-    private function getDeliveryFromRequest(Request $request): ?Delivery
-    {
-        $submission = $this->getDeliverySubmissionFromRequest($request);
-
-        if (null === $submission) {
-
-            return null;
-        }
-
-        $form = $this->doCreateDeliveryForm($request, false);
-        $formData = unserialize($submission->getData());
-
-        $form->submit($formData);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            return $form->getData();
-        }
-
-        return null;
     }
 
     private function getDeliverySubmissionFromRequest(Request $request): ?DeliveryFormSubmission
