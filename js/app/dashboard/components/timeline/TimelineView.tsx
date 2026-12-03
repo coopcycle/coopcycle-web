@@ -194,8 +194,13 @@ export default function TimelineView() {
               { label: t('ADMIN_DASHBOARD_TIMELINE_RANGE_FULL_DAY'), value: 'day' },
             ] }
           />
+          { /* Left, not the default top: these two sit hard against the right
+               edge of the window, where a tooltip opening outwards widens the
+               page and brings up a horizontal scrollbar. */ }
           <Space.Compact>
-            <Tooltip title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT') }>
+            <Tooltip
+              title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT') }
+              placement="left">
               <Button
                 size="small"
                 icon={ <ZoomOutOutlined /> }
@@ -203,7 +208,9 @@ export default function TimelineView() {
                 onClick={ () => setZoom(ZOOM_STEPS[zoomIndex - 1]) }
               />
             </Tooltip>
-            <Tooltip title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_IN') }>
+            <Tooltip
+              title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_IN') }
+              placement="left">
               <Button
                 size="small"
                 icon={ <ZoomInOutlined /> }
