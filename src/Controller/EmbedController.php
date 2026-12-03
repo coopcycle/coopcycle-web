@@ -240,6 +240,18 @@ class EmbedController extends AbstractController
     }
 
     /**
+     * An icon per breadcrumb step, so that narrow screens can show those
+     * instead of the labels, which do not fit side by side.
+     */
+    private const BREADCRUMB_ICONS = [
+        'embed.step.itinerary'      => 'lucide:map-pin',
+        'embed.step.packages'       => 'lucide:package',
+        'embed.step.contact'        => 'lucide:user',
+        'embed.breadcrumb.summary'  => 'lucide:receipt',
+        'embed.breadcrumb.confirm'  => 'lucide:circle-check',
+    ];
+
+    /**
      * The steps shown in the breadcrumb: the flow's own steps, minus the
      * skipped ones, followed by the summary and confirmation pages, which are
      * not part of the flow.
@@ -247,7 +259,7 @@ class EmbedController extends AbstractController
      * $currentStepNumber is the step being shown, or 0 once the flow is behind
      * us and the summary page is showing.
      *
-     * @return array<int, array{label: string, done: bool, current: bool}>
+     * @return array<int, array{label: string, icon: string|null, done: bool, current: bool}>
      */
     private function breadcrumbSteps(DeliveryEmbedFlow $flow, int $currentStepNumber): array
     {
@@ -263,8 +275,11 @@ class EmbedController extends AbstractController
                 continue;
             }
 
+            $label = (string) $step->getLabel();
+
             $steps[] = [
-                'label' => (string) $step->getLabel(),
+                'label' => $label,
+                'icon' => self::BREADCRUMB_ICONS[$label] ?? null,
                 'done' => $onSummary || $step->getNumber() <= $currentStepNumber,
                 'current' => !$onSummary && $step->getNumber() === $currentStepNumber,
             ];
@@ -273,11 +288,13 @@ class EmbedController extends AbstractController
         // The flow ends once the delivery is priced; these two are plain pages.
         $steps[] = [
             'label' => 'embed.breadcrumb.summary',
+            'icon' => self::BREADCRUMB_ICONS['embed.breadcrumb.summary'],
             'done' => $onSummary,
             'current' => $onSummary,
         ];
         $steps[] = [
             'label' => 'embed.breadcrumb.confirm',
+            'icon' => self::BREADCRUMB_ICONS['embed.breadcrumb.confirm'],
             'done' => false,
             'current' => false,
         ];
