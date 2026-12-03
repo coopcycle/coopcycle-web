@@ -10,6 +10,7 @@ import moment from 'moment'
 import { selectSelectedDate } from '../../../coopcycle-frontend-js/logistics/redux'
 import {
   selectHiddenCouriersSetting,
+  selectLinkedTaskGroups,
   selectTaskLists,
   selectTaskListsLoading,
   selectTimelineFullDay,
@@ -27,11 +28,13 @@ import {
   makeGeometry,
 } from './geometry'
 import HourRuler from './HourRuler'
+import LinkedTasks from './LinkedTasks'
 import NowCursor from './NowCursor'
 import TimelineRow from './TimelineRow'
 import { dayStartOf, shiftSpan, taskSpan } from './time'
 import { Dispatch, RowItem, Task, TaskList } from './types'
 import { useDragGhost } from './useDragGhost'
+import { useTimelineLayout } from './useTimelineLayout'
 import { useDayShifts } from '../useDayShifts'
 import { DragResult, useTimelineDrag } from './useTimelineDrag'
 import { selectAllTasks } from '../../../coopcycle-frontend-js/logistics/redux'
@@ -78,11 +81,23 @@ export default function TimelineView() {
     [ date, timezone ],
   )
 
-  const rows = useMemo(
+  const couriers = useMemo(
     () => (taskLists as TaskList[])
       .filter(taskList => !hiddenCouriers.includes(taskList.username)),
     [ taskLists, hiddenCouriers ],
   )
+
+  // The unassigned row first, then a row per courier. Memoised because the
+  // whole day's layout is keyed on it.
+  const usernames = useMemo(
+    () => [ null, ...couriers.map(taskList => taskList.username) ] as Array<string | null>,
+    [ couriers ],
+  )
+
+  const layout = useTimelineLayout(usernames, dayStart)
+  const linkedGroups = useSelector(selectLinkedTaskGroups) as string[][]
+  const selectedTasks = useSelector(
+    (state: Record<string, unknown>) => state.selectedTasks as string[])
 
   // The hours worth showing: the day's work and the day's roster, with an hour
   // of air either side. Recomputed only when the data, the date or the zoom
@@ -247,38 +262,35 @@ export default function TimelineView() {
             <HourRuler geometry={ geometry } />
           </div>
 
-          <TimelineRow
-            username={ null }
-            label={ t('ADMIN_DASHBOARD_TIMELINE_UNASSIGNED') }
+          <div className="dashboard__timeline__rows">
+            { layout.rows.map(row => (
+              <TimelineRow
+                key={ row.username ?? '__unassigned__' }
+                row={ row }
+                label={ row.username ?? t('ADMIN_DASHBOARD_TIMELINE_UNASSIGNED') }
+                geometry={ geometry }
+                dayStart={ dayStart }
+                shifts={ row.username === null
+                  ? []
+                  : shiftsByUsername.get(row.username) ?? [] }
+                activities={ activities }
+                draggable={ !taskListsLoading }
+                onPointerDown={ onPointerDown }
+                onContextMenu={ onContextMenu }
+                didDrag={ didDrag }
+                preview={ preview }
+              />
+            )) }
+          </div>
+
+          <LinkedTasks
             geometry={ geometry }
-            dayStart={ dayStart }
-            shifts={ [] }
-            activities={ activities }
-            draggable={ !taskListsLoading }
-            onPointerDown={ onPointerDown }
-            onContextMenu={ onContextMenu }
-            didDrag={ didDrag }
-            preview={ preview }
+            layout={ layout }
+            groups={ linkedGroups }
+            selected={ selectedTasks }
           />
 
-          { rows.map(taskList => (
-            <TimelineRow
-              key={ taskList['@id'] }
-              username={ taskList.username }
-              label={ taskList.username }
-              geometry={ geometry }
-              dayStart={ dayStart }
-              shifts={ shiftsByUsername.get(taskList.username) ?? [] }
-              activities={ activities }
-              draggable={ !taskListsLoading }
-              onPointerDown={ onPointerDown }
-              onContextMenu={ onContextMenu }
-              didDrag={ didDrag }
-              preview={ preview }
-            />
-          )) }
-
-          { rows.length === 0 && (
+          { couriers.length === 0 && (
             <Empty
               className="my-4"
               description={ t('ADMIN_DASHBOARD_TIMELINE_NO_COURIERS') }

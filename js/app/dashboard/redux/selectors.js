@@ -516,6 +516,31 @@ export const selectLinkedTasksIds = createSelector(
   }
 )
 
+/**
+ * The deliveries on the board, as the groups of task IRIs that belong together.
+ *
+ * `groupLinkedTasks` keys every member by its own IRI and hands each of them
+ * the same array, so one delivery comes back once per task it holds. This
+ * gives each group once, and only those with something to link.
+ */
+export const selectLinkedTaskGroups = createSelector(
+  taskSelectors.selectAll,
+  (tasks) => {
+    const groups = taskUtils.groupLinkedTasks(tasks)
+    const seen = new Set()
+
+    return Object.values(groups).filter(ids => {
+      if (ids.length < 2 || seen.has(ids.join('|'))) {
+        return false
+      }
+
+      seen.add(ids.join('|'))
+
+      return true
+    })
+  }
+)
+
 export const selectTagsSelectOptions = createSelector(
   selectAllTags,
   (allTags) => allTags.map((tag) => { return { ...tag, isTag: true, label: tag.name, value: tag.slug } })

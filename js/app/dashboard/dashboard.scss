@@ -1059,6 +1059,11 @@ $timeline-border: $gray-100;
     position: relative;
     display: flex;
 
+    // The row's height is set inline from the same arithmetic that places the
+    // lines joining linked tasks, so the border has to live inside it or the
+    // two drift a pixel apart on every row down the chart.
+    box-sizing: border-box;
+
     border-bottom: 1px solid $timeline-border;
 
     &--unassigned {
@@ -1317,6 +1322,38 @@ $timeline-border: $gray-100;
       &--failed,
       &--cancelled {
         background-color: $red !important;
+      }
+    }
+  }
+
+  // -- what belongs with what ----------------------------------------------
+
+  // The rows, as one block, so the lines drawn over them have something to
+  // measure against.
+  &__rows {
+    position: relative;
+  }
+
+  &__links {
+    position: absolute;
+    z-index: 0;
+
+    overflow: visible;
+
+    // Under the blocks and deaf to the pointer: a hint about the work, never
+    // something between a dispatcher and the thing they are reaching for.
+    pointer-events: none;
+
+    &__line {
+      fill: none;
+      stroke: $gray-300;
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+
+      &--selected {
+        stroke: $main-blue;
+        stroke-width: 2;
+        stroke-dasharray: none;
       }
     }
   }

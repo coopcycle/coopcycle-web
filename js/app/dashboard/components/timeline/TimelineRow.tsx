@@ -17,19 +17,19 @@ import { formatTaskNumber } from '../../../utils/taskUtils'
 import { addressAsText } from '../../utils'
 
 import DragGhost from './DragGhost'
-import { Geometry, GUTTER_WIDTH, rowHeight } from './geometry'
-import { Lane, packLanes } from './layout'
+import { Geometry, GUTTER_WIDTH } from './geometry'
+import { packLanes } from './layout'
 import RowSummary from './RowSummary'
 import ShiftBackground from './ShiftBackground'
 import TaskBlock from './TaskBlock'
 import TourBreadcrumb from './TourBreadcrumb'
 import { Dispatch, DispatchState, RowItem, Task } from './types'
 import { DragPreview } from './useDragGhost'
-import { RowTask, RowTour, useRowItems } from './useRowItems'
+import { Entry, RowLayout } from './useTimelineLayout'
 import { DragMode, DragSubject } from './useTimelineDrag'
 
 type Props = {
-  username: string | null
+  row: RowLayout
   label: string
   geometry: Geometry
   dayStart: moment.Moment
@@ -43,10 +43,6 @@ type Props = {
   preview: DragPreview | null
 }
 
-type Entry =
-  | { kind: 'task'; item: RowTask }
-  | { kind: 'tour'; item: RowTour }
-
 /** How a drag names an entry: tours carry a prefix, tasks are their own IRI. */
 const entryId = (entry: Entry) => entry.kind === 'tour'
   ? `tour:${entry.item.tour['@id']}`
@@ -59,33 +55,20 @@ const taskListWeight = selectTaskListWeight as unknown as
   (state: DispatchState, props: { username: string }) => number
 
 export default function TimelineRow({
-  username, label, geometry, dayStart, shifts, activities,
+  row, label, geometry, dayStart, shifts, activities,
   draggable, onPointerDown, onContextMenu, didDrag, preview,
 }: Props) {
 
   const dispatch = useDispatch() as Dispatch
   const { t } = useTranslation()
 
-  const { tours, tasks, taskList } = useRowItems(username, dayStart)
+  const { username, taskList, lanes, height } = row
   const tourColors = useSelector(selectTourIdToColorMap)
   const taskColors = useSelector(selectTasksWithColor)
   const selectedTasks = useSelector(
     (state: DispatchState) => state.selectedTasks as string[])
   const weight = useSelector((state: DispatchState) =>
     username === null ? 0 : taskListWeight(state, { username }))
-
-  const entries: Entry[] = useMemo(() => [
-    ...tours.map(item => ({ kind: 'tour' as const, item })),
-    ...tasks.map(item => ({ kind: 'task' as const, item })),
-  ], [ tours, tasks ])
-
-  const lanes: Lane<Entry>[] = useMemo(
-    () => packLanes(entries, e => e.item.span.start, e => e.item.span.end),
-    [ entries ],
-  )
-
-  const laneCount = lanes.reduce((max, l) => Math.max(max, l.lane + 1), 0)
-  const height = rowHeight(laneCount)
 
   // The ghosts land on this row, packed among themselves so that an order
   // arriving together does not stack on one line. They start from the lane
