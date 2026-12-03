@@ -45,6 +45,8 @@ export type Placement = {
   rowIndex: number
   lane: number
   span: Span
+  /** PICKUP or DROPOFF, to order a delivery whose halves share a window */
+  type: string
 }
 
 export type TimelineLayout = {
@@ -178,7 +180,12 @@ export function useTimelineLayout(
 
       lanes.forEach(({ item: entry, lane }) => {
         if (entry.kind === 'task') {
-          placement.set(entry.item.task['@id'], { rowIndex, lane, span: entry.item.span })
+          placement.set(entry.item.task['@id'], {
+            rowIndex,
+            lane,
+            span: entry.item.span,
+            type: entry.item.task.type,
+          })
         } else {
           entry.item.stops.forEach(stop => {
             placement.set(stop.task['@id'], {
@@ -186,6 +193,7 @@ export function useTimelineLayout(
               lane,
               // A stop is a point on the line, not a stretch of it
               span: { start: stop.minute, end: stop.minute },
+              type: stop.task.type,
             })
           })
         }

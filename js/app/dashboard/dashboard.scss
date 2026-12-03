@@ -1348,13 +1348,26 @@ $timeline-border: $gray-100;
       fill: none;
       stroke: $gray-300;
       stroke-width: 1;
-      stroke-dasharray: 3 3;
+      // The corners of the dogleg, so a connector reads as one run of line
+      // rather than as three segments that happen to meet.
+      stroke-linejoin: round;
+    }
 
-      &--selected {
-        stroke: $main-blue;
-        stroke-width: 2;
-        stroke-dasharray: none;
-      }
+    &__arrow {
+      fill: $gray-300;
+      stroke: none;
+    }
+
+    // Selection colours the whole connector at once -- line and arrowhead are
+    // two elements but one mark, and a blue line ending in a grey head is just
+    // confusing.
+    &--selected &__line {
+      stroke: $main-blue;
+      stroke-width: 2;
+    }
+
+    &--selected &__arrow {
+      fill: $main-blue;
     }
   }
 
