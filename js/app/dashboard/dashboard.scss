@@ -1301,6 +1301,89 @@ $timeline-border: $gray-100;
     }
   }
 
+  // -- the gesture in flight -----------------------------------------------
+
+  // Grabbing holds for the whole timeline, not just the block: the pointer is
+  // captured, so it keeps the gesture wherever on the page it travels.
+  &--dragging,
+  &--dragging &__block,
+  &--dragging &__tour {
+    cursor: grabbing;
+  }
+
+  // What is being moved stays where the store says it is, faded. The ghost
+  // says where it is going; the two together say how far.
+  &__block--dragging,
+  &__tour--dragging {
+    opacity: .3;
+  }
+
+  &__ghost {
+    position: absolute;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    height: $timeline-block-height;
+
+    font-size: 10px;
+    line-height: $timeline-block-height;
+    white-space: nowrap;
+
+    // It sits directly under the pointer for the whole gesture, and the row
+    // being hovered is read out of the document with elementFromPoint.
+    pointer-events: none;
+
+    background-color: rgba($main-blue, .2);
+    border: 1px dashed $main-blue;
+    border-radius: 3px;
+
+    &__label {
+      padding: 0 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    // A tour keeps its own shape: the line and its stops, not a bar.
+    &--tour {
+      overflow: visible;
+      background-color: transparent;
+      border: none;
+    }
+
+    &--tour &__label {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      padding: 0;
+      font-weight: 600;
+      color: $main-blue;
+    }
+
+    &__line {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+
+      border-top: 2px dotted $main-blue;
+    }
+
+    &__stop {
+      position: absolute;
+      top: 50%;
+
+      width: 8px;
+      height: 8px;
+      margin-top: -4px;
+      margin-left: -4px;
+
+      background-color: $main-blue;
+      border: 1px solid $white;
+      border-radius: 50%;
+    }
+  }
+
   // -- where the day has got to --------------------------------------------
 
   &__now {

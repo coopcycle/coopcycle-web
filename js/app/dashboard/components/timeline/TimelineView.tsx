@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Empty, Segmented, Space, Tooltip } from 'antd'
 import { ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
 import { useContextMenu } from 'react-contexify'
+import clsx from 'clsx'
 import moment from 'moment'
 
 import { selectSelectedDate } from '../../../coopcycle-frontend-js/logistics/redux'
@@ -30,6 +31,7 @@ import NowCursor from './NowCursor'
 import TimelineRow from './TimelineRow'
 import { dayStartOf, shiftSpan, taskSpan } from './time'
 import { Dispatch, RowItem, Task, TaskList } from './types'
+import { useDragGhost } from './useDragGhost'
 import { useDayShifts } from '../useDayShifts'
 import { DragResult, useTimelineDrag } from './useTimelineDrag'
 import { selectAllTasks } from '../../../coopcycle-frontend-js/logistics/redux'
@@ -62,7 +64,14 @@ export default function TimelineView() {
   const { show: showTaskMenu } = useContextMenu({ id: 'task-contextmenu' })
 
   const scrollRef = useRef<HTMLDivElement>(null)
+  // Where minute 0 of the shown range sits on screen. Scrolled far enough to
+  // the right this is off the left of the window, or negative -- which is
+  // correct for turning a clientX into a minute, and useless for hit-testing.
   const bodyLeftRef = useRef(0)
+  // An x that is always inside the rows: just past the sticky gutter, which
+  // stays pinned to the left edge of the scroll container however far the day
+  // is scrolled. Used only to find which row the pointer is over.
+  const rowProbeXRef = useRef(0)
 
   const dayStart = useMemo(
     () => dayStartOf(date, timezone),
@@ -102,7 +111,7 @@ export default function TimelineView() {
 
   const rowAt = useCallback((clientY: number) => {
     const element = document.elementFromPoint(
-      bodyLeftRef.current + 1,
+      rowProbeXRef.current,
       clientY,
     )?.closest('.dashboard__timeline__row') as HTMLElement | null
 
@@ -138,10 +147,13 @@ export default function TimelineView() {
 
     if (rect) {
       bodyLeftRef.current = rect.left + GUTTER_WIDTH - (scrollRef.current?.scrollLeft ?? 0)
+      rowProbeXRef.current = rect.left + GUTTER_WIDTH + 1
     }
 
     handlers.start(e, mode, subject)
   }, [ handlers ])
+
+  const ghost = useDragGhost(drag, dayStart)
 
   const onContextMenu = useCallback((item: RowItem, e: React.MouseEvent) => {
     e.preventDefault()
@@ -167,7 +179,9 @@ export default function TimelineView() {
   const zoomIndex = Math.max(0, ZOOM_STEPS.indexOf(zoom))
 
   return (
-    <div className="dashboard__timeline">
+    <div className={ clsx('dashboard__timeline', {
+      'dashboard__timeline--dragging': drag !== null,
+    }) }>
 
       <div className="dashboard__timeline__toolbar">
         <Space>
@@ -237,6 +251,7 @@ export default function TimelineView() {
             onPointerDown={ onPointerDown }
             onContextMenu={ onContextMenu }
             didDrag={ didDrag }
+            ghost={ ghost }
           />
 
           { rows.map(taskList => (
@@ -252,6 +267,7 @@ export default function TimelineView() {
               onPointerDown={ onPointerDown }
               onContextMenu={ onContextMenu }
               didDrag={ didDrag }
+              ghost={ ghost }
             />
           )) }
 
@@ -265,7 +281,7 @@ export default function TimelineView() {
           <NowCursor geometry={ geometry } dayStart={ dayStart } />
         </div>
 
-        { drag && (
+        { drag?.moved && (
           <div className="dashboard__timeline__drag-hint">
             { moment(dayStart).add(drag.start, 'minutes').format('LT') }
             { ' – ' }

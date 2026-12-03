@@ -2,7 +2,13 @@ import React from 'react'
 import { Tooltip } from 'antd'
 import clsx from 'clsx'
 
-import { Geometry, minuteToX, minutesToWidth } from './geometry'
+import {
+  Geometry,
+  LANE_HEIGHT,
+  ROW_PADDING_Y,
+  minuteToX,
+  minutesToWidth,
+} from './geometry'
 import { Span } from './time'
 import { Tour } from './types'
 import { DragMode, DragSubject } from './useTimelineDrag'
@@ -23,6 +29,8 @@ type Props = {
   geometry: Geometry
   color?: string
   draggable: boolean
+  /** Being dragged right now, so the ghost is the live one */
+  dragging: boolean
   username: string | null
   onPointerDown: (e: React.PointerEvent, mode: DragMode, subject: DragSubject) => void
   onClick: (e: React.MouseEvent) => void
@@ -40,7 +48,7 @@ type Props = {
  * its edges are its stops', so it has no resize handles of its own.
  */
 function TourBreadcrumb({
-  tour, span, stops, lane, geometry, color, draggable, username,
+  tour, span, stops, lane, geometry, color, draggable, dragging, username,
   onPointerDown, onClick, onContextMenu,
 }: Props) {
 
@@ -58,9 +66,10 @@ function TourBreadcrumb({
     <div
       className={ clsx('dashboard__timeline__tour', {
         'dashboard__timeline__tour--draggable': draggable,
+        'dashboard__timeline__tour--dragging': dragging,
       }) }
       data-tour-id={ tour['@id'] }
-      style={{ left, width, top: lane * 20 + 6 }}
+      style={{ left, width, top: lane * LANE_HEIGHT + ROW_PADDING_Y }}
       onPointerDown={ draggable ? e => onPointerDown(e, 'move', subject) : undefined }
       onClick={ onClick }
       onContextMenu={ onContextMenu }>

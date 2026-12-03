@@ -5,7 +5,9 @@ import clsx from 'clsx'
 
 import {
   Geometry,
+  LANE_HEIGHT,
   RESIZE_HANDLE_WIDTH,
+  ROW_PADDING_Y,
   minuteToX,
   minutesToWidth,
 } from './geometry'
@@ -22,6 +24,8 @@ type Props = {
   selected: boolean
   loading: boolean
   draggable: boolean
+  /** Being dragged right now, so the ghost is the live one */
+  dragging: boolean
   /** Drawn as a stop on a tour's line rather than a block of its own */
   onPointerDown: (e: React.PointerEvent, mode: DragMode, subject: DragSubject) => void
   onClick: (e: React.MouseEvent) => void
@@ -39,7 +43,7 @@ type Props = {
  * are grab handles for changing one bound without the other.
  */
 function TaskBlock({
-  task, span, lane, geometry, color, selected, loading, draggable,
+  task, span, lane, geometry, color, selected, loading, draggable, dragging,
   onPointerDown, onClick, onDoubleClick, onContextMenu, username, label,
 }: Props) {
 
@@ -74,6 +78,7 @@ function TaskBlock({
         className={ clsx('dashboard__timeline__block', {
           'dashboard__timeline__block--selected': selected,
           'dashboard__timeline__block--loading': loading,
+          'dashboard__timeline__block--dragging': dragging,
           'dashboard__timeline__block--clipped-start': clippedStart,
           'dashboard__timeline__block--clipped-end': clippedEnd,
           [`dashboard__timeline__block--${String(task.status).toLowerCase()}`]: true,
@@ -83,7 +88,7 @@ function TaskBlock({
         style={{
           left: Math.max(0, left),
           width: Math.max(4, Math.min(left + width, geometry.contentWidth) - Math.max(0, left)),
-          top: lane * 20 + 6,
+          top: lane * LANE_HEIGHT + ROW_PADDING_Y,
           borderLeftColor: color,
         }}
         onPointerDown={ draggable ? e => onPointerDown(e, 'move', subject) : undefined }

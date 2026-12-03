@@ -16,6 +16,7 @@ import { setCurrentTask, toggleTask } from '../../redux/actions'
 import { formatTaskNumber } from '../../../utils/taskUtils'
 import { addressAsText } from '../../utils'
 
+import DragGhost from './DragGhost'
 import { Geometry, GUTTER_WIDTH, rowHeight } from './geometry'
 import { Lane, packLanes } from './layout'
 import RowSummary from './RowSummary'
@@ -23,6 +24,7 @@ import ShiftBackground from './ShiftBackground'
 import TaskBlock from './TaskBlock'
 import TourBreadcrumb from './TourBreadcrumb'
 import { Dispatch, DispatchState, RowItem, Task } from './types'
+import { Ghost } from './useDragGhost'
 import { RowTask, RowTour, useRowItems } from './useRowItems'
 import { DragMode, DragSubject } from './useTimelineDrag'
 
@@ -37,11 +39,18 @@ type Props = {
   onPointerDown: (e: React.PointerEvent, mode: DragMode, subject: DragSubject) => void
   onContextMenu: (item: RowItem, e: React.MouseEvent) => void
   didDrag: React.MutableRefObject<boolean>
+  /** The gesture in flight anywhere on the timeline, or null */
+  ghost: Ghost | null
 }
 
 type Entry =
   | { kind: 'task'; item: RowTask }
   | { kind: 'tour'; item: RowTour }
+
+/** How a drag names an entry: tours carry a prefix, tasks are their own IRI. */
+const entryId = (entry: Entry) => entry.kind === 'tour'
+  ? `tour:${entry.item.tour['@id']}`
+  : entry.item.task['@id']
 
 const MOVEABLE_STATUSES = [ 'TODO', 'DOING' ]
 
@@ -51,7 +60,7 @@ const taskListWeight = selectTaskListWeight as unknown as
 
 export default function TimelineRow({
   username, label, geometry, dayStart, shifts, activities,
-  draggable, onPointerDown, onContextMenu, didDrag,
+  draggable, onPointerDown, onContextMenu, didDrag, ghost,
 }: Props) {
 
   const dispatch = useDispatch() as Dispatch
@@ -77,6 +86,13 @@ export default function TimelineRow({
 
   const laneCount = lanes.reduce((max, l) => Math.max(max, l.lane + 1), 0)
   const height = rowHeight(laneCount)
+
+  // The ghost keeps the lane its subject sits in while it stays on this row,
+  // and drops to the first one when it arrives from another -- the target row
+  // knows nothing about how the row it left was stacked.
+  const subjectLane = ghost
+    ? lanes.find(entry => entryId(entry.item) === ghost.subjectId)?.lane
+    : undefined
 
   // Break deducted: what the rider is actually there for.
   const rosteredHours = shifts.length > 0
@@ -134,6 +150,10 @@ export default function TimelineRow({
           t={ t }
         />
 
+        { ghost && ghost.username === username && (
+          <DragGhost ghost={ ghost } lane={ subjectLane ?? 0 } geometry={ geometry } />
+        ) }
+
         { lanes.map(({ item: entry, lane }) => entry.kind === 'tour' ? (
           <TourBreadcrumb
             key={ entry.item.tour['@id'] }
@@ -143,6 +163,7 @@ export default function TimelineRow({
             geometry={ geometry }
             color={ tourColors.get(entry.item.tour['@id']) }
             draggable={ draggable }
+            dragging={ ghost?.subjectId === entryId(entry) }
             username={ username }
             stops={ entry.item.stops.map(stop => ({
               id: stop.task['@id'],
@@ -169,6 +190,7 @@ export default function TimelineRow({
             color={ (taskColors as Record<string, string>)[entry.item.task['@id']] }
             selected={ selectedTasks.includes(entry.item.task['@id']) }
             loading={ false }
+            dragging={ ghost?.subjectId === entryId(entry) }
             draggable={ draggable && MOVEABLE_STATUSES.includes(entry.item.task.status) }
             username={ username }
             label={ taskLabel(entry.item.task) }
