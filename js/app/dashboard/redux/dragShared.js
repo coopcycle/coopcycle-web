@@ -42,22 +42,24 @@ export function shouldClearSelection(state, primaryId) {
 }
 
 /**
- * The tasks a drag actually moves, or null when the drag must not happen.
+ * The tasks a drag moves, worked out without touching anything.
  *
  * A multiple selection moves as a whole; dragging a single task moves just it.
- * `expandToOrder` also brings along the rest of the order the task belongs to --
- * a pickup and its dropoff are not much use apart, and nothing server-side
- * stops a dropoff being moved ahead of its own pickup.
+ * `expandToOrder` also brings along the rest of the order the task belongs to.
  *
- * Warns the dispatcher and returns null on a selection that cannot move as one.
+ * Says nothing to the dispatcher, so that a view wanting to *preview* a drag --
+ * the timeline redraws its ghost on every pointer move -- can ask the same
+ * question as the one committing it without raising a toast each frame.
  *
  * @param {Object} state
  * @param {string} primaryId - IRI (or `tour:`/`group:` id) of the dragged item
  * @param {?Array.Object} tasks - Overrides the selection (e.g. a whole group)
  * @param {boolean} expandToOrder - Bring in the other tasks of the same order
- * @returns {?Array.Object} The tasks to move, or null to abandon the drag
+ * @returns {{ tasks: ?Array.Object, refused: boolean }} `tasks` is null when
+ *   there is nothing to move; `refused` distinguishes a selection that may not
+ *   move as one from a drag that simply came up empty.
  */
-export function resolveDragTasks(state, primaryId, { tasks = null, expandToOrder = false } = {}) {
+export function dragTaskSet(state, primaryId, { tasks = null, expandToOrder = false } = {}) {
 
   const allTasks = selectAllTasks(state)
   const isTourDrag = primaryId.startsWith('tour')
@@ -71,20 +73,36 @@ export function resolveDragTasks(state, primaryId, { tasks = null, expandToOrder
 
   if (selectedTasks.length === 0) {
     // Can happen, for example dropping an empty tour
-    return null
+    return { tasks: null, refused: false }
   }
 
   const taskIdToTourIdMap = selectTaskIdToTourIdMap(state)
 
   if (!isTourDrag && !isValidTasksMultiSelect(selectedTasks, taskIdToTourIdMap)) {
-    toast.warn(i18next.t('ADMIN_DASHBOARD_INVALID_TASKS_SELECTION'), { autoclose: 15000 })
-
-    return null
+    return { tasks: null, refused: true }
   }
 
   if (expandToOrder && !isTourDrag && !primaryId.startsWith('group')) {
     selectedTasks = withOrderTasks(selectedTasks, allTasks, taskIdToTourIdMap)
   }
 
-  return selectedTasks
+  return { tasks: selectedTasks, refused: false }
+}
+
+/**
+ * The same, for a drag being committed: warns the dispatcher about a selection
+ * that cannot move as one, and returns null to abandon the drag.
+ *
+ * @see dragTaskSet
+ * @returns {?Array.Object} The tasks to move, or null to abandon the drag
+ */
+export function resolveDragTasks(state, primaryId, options = {}) {
+
+  const { tasks, refused } = dragTaskSet(state, primaryId, options)
+
+  if (refused) {
+    toast.warn(i18next.t('ADMIN_DASHBOARD_INVALID_TASKS_SELECTION'), { autoclose: 15000 })
+  }
+
+  return tasks
 }

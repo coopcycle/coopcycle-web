@@ -153,7 +153,7 @@ export default function TimelineView() {
     handlers.start(e, mode, subject)
   }, [ handlers ])
 
-  const ghost = useDragGhost(drag, dayStart)
+  const preview = useDragGhost(drag, dayStart)
 
   const onContextMenu = useCallback((item: RowItem, e: React.MouseEvent) => {
     e.preventDefault()
@@ -258,7 +258,7 @@ export default function TimelineView() {
             onPointerDown={ onPointerDown }
             onContextMenu={ onContextMenu }
             didDrag={ didDrag }
-            ghost={ ghost }
+            preview={ preview }
           />
 
           { rows.map(taskList => (
@@ -274,7 +274,7 @@ export default function TimelineView() {
               onPointerDown={ onPointerDown }
               onContextMenu={ onContextMenu }
               didDrag={ didDrag }
-              ghost={ ghost }
+              preview={ preview }
             />
           )) }
 

@@ -15,7 +15,7 @@ import {
   retimeTasks,
   unassignTasks,
 } from './actions'
-import { resolveDragTasks } from './dragShared'
+import { dragTaskSet, resolveDragTasks } from './dragShared'
 
 const parseTourId = id => id.replace('tour:', '')
 
@@ -69,22 +69,30 @@ export function commitTimelineDrag(result, startMinuteOf) {
       return
     }
 
-    // Moving a block in time brings the rest of its order along, the same way
-    // moving it between riders does -- a dropoff that slides ahead of its own
-    // pickup is nobody's idea of a reschedule, and the API will not stop it.
-    // Alt moves the one block.
+    // What moves in time: the block that was dragged, or the whole selection
+    // if there is one. NOT the rest of its order -- a pickup and its dropoff
+    // are one delivery, not one appointment, and the gap between them is the
+    // dispatcher's to set. Dragging a pickup an hour later must not silently
+    // drag the dropoff an hour later with it.
     const tasks = isTourDrag
       ? (tour.items ?? [])
         .map(iri => _.find(selectAllTasks(getState()), t => t['@id'] === iri))
         .filter(Boolean)
-      : resolveDragTasks(getState(), subject.id, { expandToOrder: !alone })
+      : resolveDragTasks(getState(), subject.id, { expandToOrder: false })
 
     if (!tasks || tasks.length === 0) {
       return
     }
 
     if (reassigned) {
-      const items = isTourDrag ? [ tour ] : tasks
+      // Changing courier is the other story: a delivery split between two
+      // riders is almost always a mistake, and the list view has always moved
+      // an order as a unit. Alt is the escape hatch for when it is meant.
+      const assigned = isTourDrag || alone
+        ? tasks
+        : dragTaskSet(getState(), subject.id, { expandToOrder: true }).tasks ?? tasks
+
+      const items = isTourDrag ? [ tour ] : assigned
       const moving = items.map(item => item['@id'])
 
       if (username === null) {
@@ -95,7 +103,7 @@ export function commitTimelineDrag(result, startMinuteOf) {
           : selectTaskIdToTourIdMap(getState()).get(subject.id)
 
         const done = tourId
-          ? await dispatch(removeTasksFromTour(selectTourById(getState(), tourId), tasks))
+          ? await dispatch(removeTasksFromTour(selectTourById(getState(), tourId), assigned))
           : await dispatch(unassignTasks(
             selectItemAssignedTo(getState(), moving[0]) ?? subject.username,
             items,
