@@ -59,15 +59,21 @@ final class InvoiceLineItemStateFilter
 
     private function excludeFullyCancelledDeliveries(QueryBuilder $qb, string $rootAlias): void
     {
+        // Correlate on "<rootAlias>.id" rather than on the bare "<rootAlias>":
+        // API Platform's FilterEagerLoadingExtension re-aliases the WHERE clause
+        // when it wraps the query in a "WHERE o.id IN (SELECT ...)" subquery, and
+        // its replacement patterns only match "<alias>." — a bare alias survives
+        // untouched and leaves these EXISTS correlated to the *outer* query, which
+        // forces Postgres to re-run the whole subquery per row (30s on big tenants).
         // Keep the order unless it has tasks and every single one is cancelled
         $qb->andWhere($qb->expr()->orX(
             sprintf(
-                'NOT EXISTS (SELECT anyTask.id FROM %s anyTask JOIN anyTask.delivery anyDelivery WHERE anyDelivery.order = %s)',
+                'NOT EXISTS (SELECT anyTask.id FROM %s anyTask JOIN anyTask.delivery anyDelivery WHERE IDENTITY(anyDelivery.order) = %s.id)',
                 Task::class,
                 $rootAlias
             ),
             sprintf(
-                'EXISTS (SELECT activeTask.id FROM %s activeTask JOIN activeTask.delivery activeDelivery WHERE activeDelivery.order = %s AND activeTask.status != :invoiceLineItemCancelledStatus)',
+                'EXISTS (SELECT activeTask.id FROM %s activeTask JOIN activeTask.delivery activeDelivery WHERE IDENTITY(activeDelivery.order) = %s.id AND activeTask.status != :invoiceLineItemCancelledStatus)',
                 Task::class,
                 $rootAlias
             )

@@ -431,6 +431,18 @@ services:
     arguments:
       $envEnabled: '%env(bool:MARKETING_AUTOMATION_ENABLED)%'
 
+  AppBundle\Controller\Admin\GiftCardController:
+    arguments:
+      $giftCardsEnabled: '%env(bool:GIFT_CARDS_ENABLED)%'
+
+  AppBundle\Controller\GiftCardController:
+    arguments:
+      $giftCardsEnabled: '%env(bool:GIFT_CARDS_ENABLED)%'
+
+  AppBundle\Service\GiftCard\GiftCardStatus:
+    arguments:
+      $envEnabled: '%env(bool:GIFT_CARDS_ENABLED)%'
+
   # Used to tell apart two addresses that reach the same mailbox, so someone
   # can't refer themselves (or an account they already own) with an alias.
   # The strategies, and crucially their order, are in the factory.
@@ -924,6 +936,21 @@ services:
     arguments:
       - AppBundle\Entity\Loyalty\LoyaltyPointsEntry
 
+  AppBundle\Entity\GiftCard\GiftCardRepository:
+    factory: ['@doctrine.orm.default_entity_manager', getRepository]
+    arguments:
+      - AppBundle\Entity\GiftCard\GiftCard
+
+  AppBundle\Entity\GiftCard\GiftCardTransactionRepository:
+    factory: ['@doctrine.orm.default_entity_manager', getRepository]
+    arguments:
+      - AppBundle\Entity\GiftCard\GiftCardTransaction
+
+  AppBundle\Entity\OrderTransferRepository:
+    factory: ['@doctrine.orm.default_entity_manager', getRepository]
+    arguments:
+      - AppBundle\Entity\OrderTransfer
+
   AppBundle\Entity\Marketing\EmailSuppressionRepository:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
     arguments:
@@ -1064,19 +1091,40 @@ services:
     arguments:
       $isDemo: "%is_demo%"
 
+  AppBundle\Security\TwoFactor\TwoFactorFormAccessDeniedHandler:
+    arguments:
+      $successHandler: '@coopcycle.two_factor_success_handler'
+
   AppBundle\Service\RemotePushNotificationManager: ~
 
+  # OpenCage counts against an API key, and every tenant brings its own, so the
+  # window is per tenant. Sharing one would make each tenant's effective rate
+  # the configured limit divided by however many tenants are on this Redis.
   AppBundle\Geocoder\RateLimiterStore:
     arguments:
       $redis: '@snc_redis.shared'
       $service: opencage
+      $namespace: '%database_name%'
 
+  # geocode.earth counts per API key too.
   geocode_earth.rate_limiter_store:
     class: AppBundle\Geocoder\RateLimiterStore
     autowire: false
     arguments:
       $redis: '@snc_redis.shared'
       $service: geocode_earth
+      $namespace: '%database_name%'
+
+  # Addok (data.geopf.fr) counts per IP rather than per key, and every tenant
+  # leaves through the same egress, so this one window really is shared and is
+  # deliberately left un-namespaced. It used to write to the OpenCage window,
+  # which throttled two unrelated upstreams against a single budget.
+  addok.rate_limiter_store:
+    class: AppBundle\Geocoder\RateLimiterStore
+    autowire: false
+    arguments:
+      $redis: '@snc_redis.shared'
+      $service: addok
 
   App\Service\GeocodeEarthRateLimiter: '@geocode_earth.rate_limiter_store'
 
@@ -1089,6 +1137,7 @@ services:
       $rateLimitPerSecond: 15
       $autoconfigure: "%env(bool:COOPCYCLE_GEOCODER_AUTOCONF_ENABLED)%"
       $geocodeEarthRateLimiterStore : "@geocode_earth.rate_limiter_store"
+      $addokRateLimiterStore: "@addok.rate_limiter_store"
 
   # needs to be run before TaskSubscriber as it reflects Tour.tasks changes into task.assignedTo attribute
   AppBundle\Doctrine\EventSubscriber\TourSubscriber:
@@ -1593,6 +1642,7 @@ services:
   AppBundle\Payment\Gateway\MercadoPago: ~
   AppBundle\Payment\Gateway\Paygreen: ~
   AppBundle\Payment\Gateway\Pawapay: ~
+  AppBundle\Payment\Gateway\GiftCard: ~
 
   AppBundle\Payment\Gateway:
     arguments:
@@ -1602,6 +1652,7 @@ services:
         mercadopago: '@AppBundle\Payment\Gateway\MercadoPago'
         paygreen: '@AppBundle\Payment\Gateway\Paygreen'
         pawapay: '@AppBundle\Payment\Gateway\Pawapay'
+        gift_card: '@AppBundle\Payment\Gateway\GiftCard'
 
   AppBundle\Security\BusinessVoter:
     tags: ['security.voter']

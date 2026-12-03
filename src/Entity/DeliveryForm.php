@@ -30,6 +30,8 @@ class DeliveryForm
     private $pricingRuleSet;
     private $timeSlot;
     private $packageSet;
+    private ?Store $store = null;
+    private ?string $bannerContent = null;
     private $withVehicle = false;
     private $withWeight = false;
     private $showHomepage = false;
@@ -118,6 +120,66 @@ class DeliveryForm
         $this->packageSet = $packageSet;
 
         return $this;
+    }
+
+    /**
+     * The store the deliveries created through this form are attached to.
+     *
+     * When null (the default, and the only possible value before stores could
+     * be configured on a form), the deliveries stay standalone.
+     */
+    public function getStore(): ?Store
+    {
+        return $this->store;
+    }
+
+    public function setStore(?Store $store): self
+    {
+        $this->store = $store;
+
+        return $this;
+    }
+
+    /**
+     * A free-form message shown above the form, written in Markdown.
+     *
+     * Meant for instructions the customer must read before filling the form in,
+     * such as what the form may not be used for and who to call instead.
+     *
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5348
+     */
+    public function getBannerContent(): ?string
+    {
+        return $this->bannerContent;
+    }
+
+    public function setBannerContent(?string $bannerContent): self
+    {
+        $this->bannerContent = $bannerContent;
+
+        return $this;
+    }
+
+    public function hasBannerContent(): bool
+    {
+        return null !== $this->bannerContent && '' !== trim($this->bannerContent);
+    }
+
+    /**
+     * Creates an empty delivery, attached to the store configured on this form
+     * if there is one.
+     *
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5347
+     */
+    public function createDelivery(): Delivery
+    {
+        $delivery = Delivery::create();
+
+        if (null !== $this->store) {
+            $delivery->setStore($this->store);
+        }
+
+        return $delivery;
     }
 
     /**

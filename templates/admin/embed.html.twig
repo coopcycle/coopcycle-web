@@ -14,6 +14,12 @@
 
   {{ form_start(embed_settings_form) }}
     {{ form_widget(embed_settings_form) }}
+    <div class="form-group">
+      <label>{{ 'form.embed_settings.banner_content.preview'|trans }}</label>
+      <div class="border p-4" style="max-height: 400px; overflow: auto;">
+        <div id="banner-content-preview"></div>
+      </div>
+    </div>
     <hr>
     {% if delivery_form.id is not null %}
       <p>{% trans %}embed.delivery.iframe_code{% endtrans %}</p>
@@ -30,5 +36,10 @@
 
 {% endblock %}
 
+{% block styles %}
+{{ encore_entry_link_tags('admin-embed-form') }}
+{% endblock %}
+
 {% block scripts %}
+{{ encore_entry_script_tags('admin-embed-form') }}
 {% endblock %}

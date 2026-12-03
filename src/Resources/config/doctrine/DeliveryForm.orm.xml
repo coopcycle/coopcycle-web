@@ -8,6 +8,7 @@
     <field name="withVehicle" type="boolean" column="with_vehicle"/>
     <field name="withWeight" type="boolean" column="with_weight"/>
     <field name="showHomepage" type="boolean" column="show_homepage"/>
+    <field name="bannerContent" type="text" column="banner_content" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">
       <gedmo:timestampable on="create"/>
     </field>
@@ -17,6 +18,9 @@
     <many-to-one field="pricingRuleSet" target-entity="AppBundle\Entity\Delivery\PricingRuleSet" />
     <many-to-one field="timeSlot" target-entity="AppBundle\Entity\TimeSlot" />
     <many-to-one field="packageSet" target-entity="AppBundle\Entity\PackageSet" />
+    <many-to-one field="store" target-entity="AppBundle\Entity\Store">
+      <join-column name="store_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
+    </many-to-one>
     <one-to-many field="submissions" target-entity="AppBundle\Entity\DeliveryFormSubmission" mapped-by="deliveryForm">
       <cascade>
         <cascade-remove />

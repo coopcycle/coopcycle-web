@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\AppBundle\MessageHandler\Order;
+namespace Tests\AppBundle\Domain\Order\Reactor;
 
 use AppBundle\Domain\Order\Event;
 use AppBundle\MessageHandler\Order\SendEmail;

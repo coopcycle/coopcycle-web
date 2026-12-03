@@ -67,7 +67,10 @@ class EmbedController extends AbstractController
             'with_package_set' => $deliveryForm->getPackageSet(),
         ];
 
-        $delivery = Delivery::create();
+        // When a store is configured on the form, the deliveries it creates are
+        // attached to it instead of staying standalone. Forms without a store
+        // keep the previous behaviour.
+        $delivery = $deliveryForm->createDelivery();
 
         if ($readRequest) {
             if ($d = $this->getDeliveryFromRequest($request)) {
@@ -189,6 +192,7 @@ class EmbedController extends AbstractController
         return $this->render('embed/delivery/start.html.twig', [
             'form' => $form->createView(),
             'hashid' => $hashid,
+            'delivery_form' => $this->getDeliveryForm($request),
         ]);
     }
 
