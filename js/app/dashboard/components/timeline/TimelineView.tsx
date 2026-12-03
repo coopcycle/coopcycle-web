@@ -1,0 +1,278 @@
+import React, { useCallback, useMemo, useRef } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import { Button, Empty, Segmented, Space, Tooltip } from 'antd'
+import { ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
+import { useContextMenu } from 'react-contexify'
+import moment from 'moment'
+
+import { selectSelectedDate } from '../../../coopcycle-frontend-js/logistics/redux'
+import {
+  selectHiddenCouriersSetting,
+  selectTaskLists,
+  selectTaskListsLoading,
+  selectTimelineFullDay,
+  selectTimelineZoom,
+  selectTimezone,
+} from '../../redux/selectors'
+import { selectTask, setGeneralSettings } from '../../redux/actions'
+import { commitTimelineDrag } from '../../redux/commitTimelineDrag'
+
+import {
+  GUTTER_WIDTH,
+  RULER_HEIGHT,
+  ZOOM_STEPS,
+  hourRangeFor,
+  makeGeometry,
+} from './geometry'
+import HourRuler from './HourRuler'
+import NowCursor from './NowCursor'
+import TimelineRow from './TimelineRow'
+import { dayStartOf, shiftSpan, taskSpan } from './time'
+import { Dispatch, RowItem, Task, TaskList } from './types'
+import { useDayShifts } from '../useDayShifts'
+import { DragResult, useTimelineDrag } from './useTimelineDrag'
+import { selectAllTasks } from '../../../coopcycle-frontend-js/logistics/redux'
+import { selectVisibleTaskIds } from '../../redux/selectors'
+
+/**
+ * The board as a day: riders down the side, the clock across the top.
+ *
+ * Reads the same store the map view does -- no fetching of its own beyond the
+ * roster -- so live updates, filters and selection all carry across between
+ * the two views without anything extra.
+ */
+export default function TimelineView() {
+
+  const dispatch = useDispatch() as Dispatch
+  const { t } = useTranslation()
+
+  const date = useSelector(selectSelectedDate)
+  const timezone = useSelector(selectTimezone)
+  const taskLists = useSelector(selectTaskLists)
+  const hiddenCouriers = useSelector(selectHiddenCouriersSetting)
+  const taskListsLoading = useSelector(selectTaskListsLoading)
+  const zoom = useSelector(selectTimelineZoom)
+  const fullDay = useSelector(selectTimelineFullDay)
+  const allTasks = useSelector(selectAllTasks)
+  const visibleTaskIds = useSelector(selectVisibleTaskIds)
+
+  const { shiftsByUsername, activities } = useDayShifts()
+
+  const { show: showTaskMenu } = useContextMenu({ id: 'task-contextmenu' })
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const bodyLeftRef = useRef(0)
+
+  const dayStart = useMemo(
+    () => dayStartOf(date, timezone),
+    [ date, timezone ],
+  )
+
+  const rows = useMemo(
+    () => (taskLists as TaskList[])
+      .filter(taskList => !hiddenCouriers.includes(taskList.username)),
+    [ taskLists, hiddenCouriers ],
+  )
+
+  // The hours worth showing: the day's work and the day's roster, with an hour
+  // of air either side. Recomputed only when the data, the date or the zoom
+  // change -- never mid-drag, which would move every block under the pointer.
+  const geometry = useMemo(() => {
+    const visible = new Set<string>(visibleTaskIds)
+
+    const spans = [
+      ...(allTasks as Task[])
+        .filter(task => visible.has(task['@id']))
+        .map(task => taskSpan(task, dayStart))
+        .filter((span): span is { start: number; end: number } => span !== null),
+      ...Array.from(shiftsByUsername.values()).flat()
+        .map(shift => shiftSpan(shift, dayStart)),
+    ]
+
+    return makeGeometry(hourRangeFor(spans, fullDay), zoom)
+  }, [ allTasks, visibleTaskIds, shiftsByUsername, dayStart, fullDay, zoom ])
+
+  const startMinuteOf = useCallback((iri: string) => {
+    const task = (allTasks as Task[]).find(t => t['@id'] === iri)
+    const span = task ? taskSpan(task, dayStart) : null
+
+    return span ? span.start : null
+  }, [ allTasks, dayStart ])
+
+  const rowAt = useCallback((clientY: number) => {
+    const element = document.elementFromPoint(
+      bodyLeftRef.current + 1,
+      clientY,
+    )?.closest('.dashboard__timeline__row') as HTMLElement | null
+
+    if (!element) {
+      return undefined
+    }
+
+    return element.dataset.username || null
+  }, [])
+
+  const bodyLeft = useCallback(() => bodyLeftRef.current, [])
+
+  const onCommit = useCallback((result: DragResult) => {
+    dispatch(commitTimelineDrag(result, startMinuteOf))
+  }, [ dispatch, startMinuteOf ])
+
+  // A modification already in flight is rolled back or superseded on its own
+  // terms; starting another on top of it is a good way to lose one of them.
+  const { drag, didDrag, handlers } = useTimelineDrag({
+    geometry,
+    rowAt,
+    bodyLeft,
+    onCommit,
+    disabled: taskListsLoading,
+  })
+
+  const onPointerDown = useCallback((
+    e: React.PointerEvent,
+    mode: Parameters<typeof handlers.start>[1],
+    subject: Parameters<typeof handlers.start>[2],
+  ) => {
+    const rect = scrollRef.current?.getBoundingClientRect()
+
+    if (rect) {
+      bodyLeftRef.current = rect.left + GUTTER_WIDTH - (scrollRef.current?.scrollLeft ?? 0)
+    }
+
+    handlers.start(e, mode, subject)
+  }, [ handlers ])
+
+  const onContextMenu = useCallback((item: RowItem, e: React.MouseEvent) => {
+    e.preventDefault()
+
+    if (item['@type'] === 'Tour' || String(item['@id']).startsWith('/api/tours')) {
+      return
+    }
+
+    dispatch(selectTask(item))
+    showTaskMenu({ event: e, props: item })
+  }, [ dispatch, showTaskMenu ])
+
+  // setGeneralSettings is declared in a JavaScript module with createAction and
+  // no payload type, so TypeScript reads its payload as void.
+  const setSettings = setGeneralSettings as unknown as
+    (payload: Record<string, unknown>) => unknown
+
+  const updateSettings = (payload: Record<string, unknown>) =>
+    dispatch(setSettings(payload))
+
+  const setZoom = (next: number) => updateSettings({ timelineZoom: next })
+
+  const zoomIndex = Math.max(0, ZOOM_STEPS.indexOf(zoom))
+
+  return (
+    <div className="dashboard__timeline">
+
+      <div className="dashboard__timeline__toolbar">
+        <Space>
+          <Segmented
+            size="small"
+            value={ fullDay ? 'day' : 'auto' }
+            onChange={ value => updateSettings({ timelineFullDay: value === 'day' }) }
+            options={ [
+              { label: t('ADMIN_DASHBOARD_TIMELINE_RANGE_AUTO'), value: 'auto' },
+              { label: t('ADMIN_DASHBOARD_TIMELINE_RANGE_FULL_DAY'), value: 'day' },
+            ] }
+          />
+          <Space.Compact>
+            <Tooltip title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT') }>
+              <Button
+                size="small"
+                icon={ <ZoomOutOutlined /> }
+                disabled={ zoomIndex === 0 }
+                onClick={ () => setZoom(ZOOM_STEPS[zoomIndex - 1]) }
+              />
+            </Tooltip>
+            <Tooltip title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_IN') }>
+              <Button
+                size="small"
+                icon={ <ZoomInOutlined /> }
+                disabled={ zoomIndex === ZOOM_STEPS.length - 1 }
+                onClick={ () => setZoom(ZOOM_STEPS[zoomIndex + 1]) }
+              />
+            </Tooltip>
+          </Space.Compact>
+        </Space>
+      </div>
+
+      <div
+        className="dashboard__timeline__scroll"
+        ref={ scrollRef }
+        onPointerMove={ handlers.move }
+        onPointerUp={ handlers.end }
+        onPointerCancel={ handlers.cancel }>
+
+        <div
+          className="dashboard__timeline__grid"
+          style={ {
+            width: GUTTER_WIDTH + geometry.contentWidth,
+            // The hour gridlines are painted in CSS, so the scale has to reach
+            // the stylesheet; zoom changes it on every row at once.
+            '--timeline-px-per-hour': `${geometry.pxPerHour}px`,
+          } as React.CSSProperties }>
+
+          <div className="dashboard__timeline__header" style={{ height: RULER_HEIGHT }}>
+            <div
+              className="dashboard__timeline__header__gutter"
+              style={{ width: GUTTER_WIDTH }}>
+              { moment(date).format('ll') }
+            </div>
+            <HourRuler geometry={ geometry } />
+          </div>
+
+          <TimelineRow
+            username={ null }
+            label={ t('ADMIN_DASHBOARD_TIMELINE_UNASSIGNED') }
+            geometry={ geometry }
+            dayStart={ dayStart }
+            shifts={ [] }
+            activities={ activities }
+            draggable={ !taskListsLoading }
+            onPointerDown={ onPointerDown }
+            onContextMenu={ onContextMenu }
+            didDrag={ didDrag }
+          />
+
+          { rows.map(taskList => (
+            <TimelineRow
+              key={ taskList['@id'] }
+              username={ taskList.username }
+              label={ taskList.username }
+              geometry={ geometry }
+              dayStart={ dayStart }
+              shifts={ shiftsByUsername.get(taskList.username) ?? [] }
+              activities={ activities }
+              draggable={ !taskListsLoading }
+              onPointerDown={ onPointerDown }
+              onContextMenu={ onContextMenu }
+              didDrag={ didDrag }
+            />
+          )) }
+
+          { rows.length === 0 && (
+            <Empty
+              className="my-4"
+              description={ t('ADMIN_DASHBOARD_TIMELINE_NO_COURIERS') }
+            />
+          ) }
+
+          <NowCursor geometry={ geometry } dayStart={ dayStart } />
+        </div>
+
+        { drag && (
+          <div className="dashboard__timeline__drag-hint">
+            { moment(dayStart).add(drag.start, 'minutes').format('LT') }
+            { ' – ' }
+            { moment(dayStart).add(drag.end, 'minutes').format('LT') }
+          </div>
+        ) }
+      </div>
+    </div>
+  )
+}

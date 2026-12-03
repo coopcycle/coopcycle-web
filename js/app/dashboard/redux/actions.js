@@ -1403,6 +1403,78 @@ export function rescheduleTask(task, after, before) {
   }
 }
 
+/**
+ * Move tasks in time, without touching anything else about them.
+ *
+ * Deliberately NOT `rescheduleTask` above: that one hits `/tasks/{id}/reschedule`,
+ * whose handler unassigns the task, puts it back to TODO and marks it as
+ * rescheduled -- "give up on today and try again" semantics. Nudging a block
+ * along the timeline must leave the rider, the status and the history alone, so
+ * it goes through the plain `PUT /api/tasks/{id}`, where `after` and `before`
+ * are both in the `task_edit` group.
+ *
+ * Only the two keys are sent, and only the two keys are patched into the store
+ * -- in both directions. The task reducer merges what it is handed
+ * (taskAdapter.upsertOne), so a retime cannot clobber an assignment that landed
+ * while it was in flight, and neither can rolling one back. A full pre-drag
+ * snapshot would.
+ *
+ * @param {Array.Object} changes - `{ task, after, before }`, ISO 8601 with offset
+ * @returns {Promise.boolean} Whether everything was persisted
+ */
+export function retimeTasks(changes) {
+
+  return async function(dispatch, getState) {
+
+    if (changes.length === 0) {
+      return true
+    }
+
+    const { jwt } = getState()
+
+    const previous = changes.map(({ task }) => ({
+      '@id': task['@id'],
+      after: task.after,
+      before: task.before,
+    }))
+
+    changes.forEach(({ task, after, before }) =>
+      dispatch(_updateTask({ '@id': task['@id'], after, before }))
+    )
+
+    const results = await Promise.allSettled(
+      changes.map(({ task, after, before }) =>
+        createClient(dispatch).request({
+          method: 'put',
+          url: task['@id'],
+          data: { after, before },
+          headers: jsonLdHeaders(jwt),
+        })
+      )
+    )
+
+    // Roll back only what actually failed; a task the API did move keeps its
+    // new window, and the response is the authority on the rest of it.
+    results.forEach((result, i) => {
+      if (result.status === 'fulfilled') {
+        dispatch(updateTask(result.value.data))
+      } else {
+        // eslint-disable-next-line no-console
+        console.error(result.reason)
+        dispatch(_updateTask(previous[i]))
+      }
+    })
+
+    const failed = results.filter(result => result.status === 'rejected')
+
+    if (failed.length > 0) {
+      toast.error(i18next.t('ADMIN_DASHBOARD_TIMELINE_RETIME_FAILED'))
+    }
+
+    return failed.length === 0
+  }
+}
+
 export function loadTaskEvents(task) {
 
   return function(dispatch, getState) {

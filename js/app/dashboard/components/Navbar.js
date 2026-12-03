@@ -36,6 +36,7 @@ import DeliveryCreateNewButton from '../../components/DeliveryCreateNewButton'
 import { selectHiddenTasksCount, selectNav, selectStores } from '../redux/selectors';
 import SearchInput from './SearchInput'
 import PrecogCounter from './PrecogCounter'
+import ViewSwitcher from './ViewSwitcher'
 
 const { Header } = Layout
 const { useBreakpoint } = Grid
@@ -328,6 +329,8 @@ const NavbarAntd = () => {
         <Space>
           <DateNavigation />
 
+          <ViewSwitcher withLabels={screens.xxl} />
+
           <Space>
             <ExportButton />
             <ImportButton />
@@ -355,6 +358,8 @@ const NavbarAntd = () => {
         <Bar>
           <Space>
             <DateNavigation />
+
+            <ViewSwitcher withLabels={false} />
 
             <SearchInput />
 
@@ -394,6 +399,8 @@ const NavbarAntd = () => {
       <Bar>
         <Space>
           <DateNavigation />
+
+          <ViewSwitcher withLabels={false} />
 
           <SearchInput />
 

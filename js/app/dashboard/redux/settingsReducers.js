@@ -39,7 +39,13 @@ export const defaultSettings = {
   // Only ever consulted when the deployment has the layer turned on at all,
   // so defaulting to true means enabling it for a tenant actually shows it.
   precogEnabled: true,
-  toursEnabled: false // is the tour column expanded
+  toursEnabled: false, // is the tour column expanded
+  // Which view of the board is shown: the map and its lists, or the timeline.
+  // Changing the date is a full page navigation, so this has to survive a
+  // reload or the dispatcher is thrown back to the map on every day change.
+  dashboardView: 'map', // 'map' | 'timeline'
+  timelineZoom: 72, // px per hour
+  timelineFullDay: false, // show 00:00-24:00 rather than just the hours in use
 }
 
 export const defaultMapFilters = {

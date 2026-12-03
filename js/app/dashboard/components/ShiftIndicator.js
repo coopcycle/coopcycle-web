@@ -1,99 +1,25 @@
-import React, { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
-import axios from 'axios'
+import React from 'react'
 import { Tooltip } from 'antd'
 import { useTranslation } from 'react-i18next'
 
-import { selectSelectedDate } from '../../coopcycle-frontend-js/logistics/redux'
 import { activityColor } from '../../admin/shift-planning/utils/shiftTypeColor'
 import { activityLabel } from '../../admin/shift-planning/utils/activityLabel'
 import { sortByStart, wallClockTime } from '../../admin/shift-planning/utils/date'
+import { useDayShifts } from './useDayShifts'
 
-// The shifts of the day are fetched once, and shared by all the task lists
-const cache = new Map()
-
-// The activity catalog rarely changes and is shared by every task list,
-// so it's fetched once and cached for the lifetime of the page
-let activitiesCache = null
-
-function isEnabled() {
-  const el = document.querySelector('#dashboard')
-
-  return el && el.dataset.shiftPlanningEnabled === 'true'
-}
-
-function getShifts(jwt, date) {
-  if (!cache.has(date)) {
-    cache.set(
-      date,
-      axios
-        .get(`/api/shifts?date[after]=${date}&date[before]=${date}`, {
-          headers: {
-            Authorization: `Bearer ${jwt}`,
-            Accept: 'application/ld+json',
-          },
-        })
-        .then(response => response.data['hydra:member'])
-        .catch(() => [])
-    )
-  }
-
-  return cache.get(date)
-}
-
-function getShiftActivities(jwt) {
-  if (!activitiesCache) {
-    activitiesCache = axios
-      .get('/api/shift_activities', {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          Accept: 'application/ld+json',
-        },
-      })
-      .then(response => response.data['hydra:member'] || [])
-      .catch(() => [])
-  }
-
-  return activitiesCache
-}
-
+/**
+ * The hours a rider is rostered for, next to their name on the board.
+ *
+ * The same roster the timeline view draws behind its rows, from the same RTK
+ * Query cache: one request for the page however many task lists are open, and
+ * one that is invalidated when a shift is actually edited -- which the pair of
+ * module-level promises this used to keep never was.
+ */
 export default ({ username }) => {
-  const jwt = useSelector(state => state.jwt)
-  const date = useSelector(selectSelectedDate).format('YYYY-MM-DD')
   const { t } = useTranslation()
+  const { shiftsByUsername, activities } = useDayShifts()
 
-  const [shifts, setShifts] = useState([])
-  const [activities, setActivities] = useState([])
-
-  useEffect(() => {
-    if (!isEnabled()) {
-      return
-    }
-
-    let cancelled = false
-    getShifts(jwt, date).then(allShifts => {
-      if (!cancelled) {
-        setShifts(allShifts)
-      }
-    })
-    getShiftActivities(jwt).then(fetchedActivities => {
-      if (!cancelled) {
-        setActivities(fetchedActivities)
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [jwt, date])
-
-  const myShifts = sortByStart(
-    shifts.filter(shift =>
-      shift.assignments.some(
-        assignment => assignment.user.username === username,
-      ),
-    )
-  )
+  const myShifts = sortByStart(shiftsByUsername.get(username) ?? [])
 
   if (myShifts.length === 0) {
     return null
