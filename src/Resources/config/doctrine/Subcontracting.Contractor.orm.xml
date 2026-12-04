@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd" xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping">
+  <entity name="AppBundle\Entity\Subcontracting\Contractor" table="contractor">
+    <id name="id" type="integer" column="id">
+      <generator strategy="IDENTITY"/>
+    </id>
+    <field name="baseUrl" type="string" column="base_url"/>
+    <field name="eventSecret" type="string" column="event_secret"/>
+    <field name="closedWeekdays" type="json" column="closed_weekdays"/>
+    <field name="enabled" type="boolean" column="enabled"/>
+    <field name="createdAt" type="datetime" column="created_at">
+      <gedmo:timestampable on="create"/>
+    </field>
+    <field name="updatedAt" type="datetime" column="updated_at">
+      <gedmo:timestampable on="update"/>
+    </field>
+    <one-to-one field="store" target-entity="AppBundle\Entity\Store">
+      <join-columns>
+        <join-column name="store_id" referenced-column-name="id" nullable="false" unique="true"/>
+      </join-columns>
+    </one-to-one>
+    <one-to-many field="acceptanceRules" target-entity="AppBundle\Entity\Subcontracting\AcceptanceRule" mapped-by="contractor" orphan-removal="true">
+      <cascade>
+        <cascade-persist/>
+        <cascade-remove/>
+      </cascade>
+    </one-to-many>
+    <many-to-many field="closingRules" target-entity="AppBundle\Entity\ClosingRule" orphan-removal="true">
+      <join-table name="contractor_closing_rule">
+        <join-columns>
+          <join-column name="contractor_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </join-columns>
+        <inverse-join-columns>
+          <join-column name="rule_id" referenced-column-name="id" unique="true" on-delete="CASCADE"/>
+        </inverse-join-columns>
+      </join-table>
+      <cascade>
+        <cascade-all/>
+      </cascade>
+    </many-to-many>
+  </entity>
+</doctrine-mapping>

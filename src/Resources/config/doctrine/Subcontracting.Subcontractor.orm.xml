@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd" xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping">
+  <entity name="AppBundle\Entity\Subcontracting\Subcontractor" table="subcontractor">
+    <id name="id" type="integer" column="id">
+      <generator strategy="IDENTITY"/>
+    </id>
+    <field name="name" type="string" column="name"/>
+    <field name="baseUrl" type="string" column="base_url"/>
+    <field name="clientId" type="string" column="client_id"/>
+    <field name="clientSecret" type="string" column="client_secret"/>
+    <field name="eventSecret" type="string" column="event_secret"/>
+    <field name="priceMode" type="string" column="price_mode" length="32" enum-type="AppBundle\Enum\SubcontractingPriceMode"/>
+    <field name="sharePercent" type="integer" column="share_percent" nullable="true"/>
+    <field name="acceptTimeout" type="integer" column="accept_timeout"/>
+    <field name="enabled" type="boolean" column="enabled"/>
+    <field name="createdAt" type="datetime" column="created_at">
+      <gedmo:timestampable on="create"/>
+    </field>
+    <field name="updatedAt" type="datetime" column="updated_at">
+      <gedmo:timestampable on="update"/>
+    </field>
+    <one-to-many field="rules" target-entity="AppBundle\Entity\Subcontracting\SubcontractorRule" mapped-by="subcontractor" orphan-removal="true">
+      <cascade>
+        <cascade-persist/>
+        <cascade-remove/>
+      </cascade>
+    </one-to-many>
+  </entity>
+</doctrine-mapping>
