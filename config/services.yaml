@@ -1037,6 +1037,10 @@ services:
     arguments:
       $routing: '@routing_service'
 
+  AppBundle\Service\Eta\TaskListEtaUpdater:
+    tags:
+      - { name: monolog.logger, channel: coopcycle.logistics }
+
   AppBundle\Api\Filter\DeliveryOrderFilter:
     autowire: false
     autoconfigure: false
