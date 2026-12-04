@@ -1033,6 +1033,14 @@ services:
     arguments:
       - '%routing_engine%'
 
+  AppBundle\Service\Eta\EtaCalculator:
+    arguments:
+      $routing: '@routing_service'
+
+  AppBundle\Service\Eta\TaskListEtaUpdater:
+    tags:
+      - { name: monolog.logger, channel: coopcycle.logistics }
+
   AppBundle\Api\Filter\DeliveryOrderFilter:
     autowire: false
     autoconfigure: false
@@ -1159,6 +1167,10 @@ services:
   # Runs last (priority 16, see the attribute): the subscribers above may still
   # add or remove items, and the version has to account for everything they did.
   AppBundle\Doctrine\EventSubscriber\TaskCollectionVersionSubscriber: ~
+
+  # After the subscribers that change task list items (priority 8, see the attribute):
+  # it only sets Task.eta, from the items as they end up.
+  AppBundle\Doctrine\EventSubscriber\TaskEtaSubscriber: ~
 
   AppBundle\Doctrine\EventSubscriber\OrganizationSubscriber: ~
 
