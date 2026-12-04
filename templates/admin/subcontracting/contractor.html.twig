@@ -1,0 +1,64 @@
+{% extends "deliveries.html.twig" %}
+
+{% form_theme form 'bootstrap_3_layout.html.twig' %}
+{% import 'admin/subcontracting/_collection.html.twig' as collection %}
+
+{% block prepare_title %}
+  {{ add_title_prefix('subcontracting.title'|trans) }}
+{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{{ path('admin_subcontracting') }}">{{ 'subcontracting.title'|trans }}</a></li>
+<li>{{ contractor.id is not null ? contractor.store.name : 'basics.add'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="alert alert-info">
+  <p>{{ 'subcontracting.contractor.instructions'|trans }}</p>
+  <ol class="mt-2">
+    <li>{{ 'subcontracting.contractor.instructions.store'|trans }}</li>
+    <li>
+      {{ 'subcontracting.contractor.instructions.api_app'|trans }}
+      <a href="{{ path('admin_new_api_app') }}" target="_blank">{{ 'adminDashboard.api.title'|trans }} <i class="fa fa-external-link"></i></a>
+    </li>
+    <li>{{ 'subcontracting.contractor.instructions.address'|trans }} <code>{{ base_url }}</code></li>
+  </ol>
+</div>
+
+{{ form_start(form) }}
+  {{ form_row(form.store) }}
+  {{ form_row(form.enabled) }}
+
+  <fieldset class="mt-4">
+    <legend>{{ 'subcontracting.section.connection'|trans }}</legend>
+    {{ form_row(form.baseUrl) }}
+    {{ form_row(form.eventSecret) }}
+  </fieldset>
+
+  <fieldset class="mt-4">
+    <legend>{{ 'subcontracting.section.closings'|trans }}</legend>
+    <p class="text-muted">{{ 'subcontracting.section.closings.help'|trans }}</p>
+    {{ form_row(form.closedWeekdays) }}
+    {{ collection.collection(form.closingRules, 'subcontracting.closed_periods.add'|trans) }}
+  </fieldset>
+
+  <fieldset class="mt-4">
+    <legend>{{ 'form.subcontracting.contractor.acceptance_rules.label'|trans }}</legend>
+    {{ collection.collection(form.acceptanceRules, 'subcontracting.rules.add'|trans, false) }}
+  </fieldset>
+
+  <button type="submit" class="btn btn-block btn-primary mt-4">{{ 'basics.save'|trans }}</button>
+{{ form_end(form) }}
+
+{% if contractor.id is not null %}
+<form method="post" action="{{ path('admin_subcontracting_contractor_delete', { id: contractor.id }) }}" class="mt-4 text-right"
+  onsubmit="return confirm({{ 'basics.are_you_sure'|trans|json_encode }});">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete_contractor_' ~ contractor.id) }}">
+  <button type="submit" class="btn btn-link text-danger"><i class="fa fa-trash mr-1"></i>{{ 'basics.delete'|trans }}</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% include 'admin/subcontracting/_collection_script.html.twig' %}
+{% endblock %}

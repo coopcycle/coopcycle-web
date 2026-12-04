@@ -2597,3 +2597,65 @@ profile.gift_cards.expires: valid until %date%
 profile.gift_cards.of: of %amount%
 profile.gift_cards.empty: You don't have any gift cards.
 profile.myGiftCards: My gift cards
+form.api_app.scope.subcontracting: Subcontracting
+subcontracting.title: Subcontracting
+subcontracting.help: Send deliveries to other coops, or do deliveries for them
+subcontracting.intro: "Subcontracting lets another CoopCycle coop do some of your deliveries, or lets you do some of theirs. Each side configures the other here; nothing is sent until both sides are configured."
+subcontracting.our_address: "Address of this instance, to give to the other coop:"
+subcontracting.subcontractors.title: Coops we send deliveries to
+subcontracting.subcontractors.help: These coops do deliveries for us. They configure us as a coop that sends them deliveries.
+subcontracting.subcontractors.empty: No coop configured yet.
+subcontracting.contractors.title: Coops that send us deliveries
+subcontracting.contractors.help: We do deliveries for these coops. They configure us as a coop they send deliveries to.
+subcontracting.contractors.empty: No coop configured yet.
+subcontracting.deleted: The coop has been removed.
+subcontracting.rules.add: Add a rule
+subcontracting.closed_periods.add: Add a closed period
+subcontracting.subcontractor.instructions: "The other coop needs this information to set us up as a coop that sends them deliveries:"
+subcontracting.subcontractor.event_secret_after_save: Shown once saved.
+subcontracting.contractor.instructions: "To receive deliveries from another coop:"
+subcontracting.contractor.instructions.store: Create a store for that coop. Its deliveries will belong to it, be priced with its pricing rules and appear in its invoicing export.
+subcontracting.contractor.instructions.api_app: "Create an API app for that store with the \"Subcontracting\" scope, and give its client ID and secret to the coop:"
+subcontracting.contractor.instructions.address: "Give the coop the address of this instance:"
+form.subcontracting.base_url.label: Instance address
+form.subcontracting.event_secret.label: Event secret
+form.subcontracting.enabled.label: Enabled
+form.subcontracting.postal_codes.help: Separated by commas. Leave empty to match every postal code.
+form.subcontracting.subcontractor.name.label: Name
+form.subcontracting.subcontractor.base_url.help: "The address of the other coop's instance, for example https://coop.coopcycle.org"
+form.subcontracting.subcontractor.client_id.label: Client ID
+form.subcontracting.subcontractor.client_id.help: From the API app the other coop created for us.
+form.subcontracting.subcontractor.client_secret.label: Client secret
+form.subcontracting.subcontractor.price_mode.label: Price
+form.subcontracting.subcontractor.price_mode.share: A share of our price, before tax
+form.subcontracting.subcontractor.price_mode.subcontractor_pricing: Their own pricing rules
+form.subcontracting.subcontractor.share_percent.label: Share (%)
+form.subcontracting.subcontractor.share_percent.help: Percentage of our price before tax that the coop is paid.
+form.subcontracting.subcontractor.accept_timeout.label: Time to answer (minutes)
+form.subcontracting.subcontractor.accept_timeout.help: After this delay, a request the coop hasn't answered comes back to us.
+form.subcontracting.subcontractor.rules.label: Automatic sending
+form.subcontracting.subcontractor.rules.help: A delivery is sent to this coop automatically when it matches one of these rules. Without rules, deliveries are only sent by hand from the dispatch board.
+form.subcontracting.rule.stores.label: Stores
+form.subcontracting.rule.zones.label: Zones
+form.subcontracting.rule.postal_codes.label: Postal codes
+form.subcontracting.rule.weekdays.label: Days
+form.subcontracting.rule.empty_matches_all: Leave empty to match everything.
+form.subcontracting.contractor.store.label: Store
+form.subcontracting.contractor.store.help: The store created for this coop.
+form.subcontracting.contractor.base_url.help: "The address of the other coop's instance, for example https://coop.coopcycle.org"
+form.subcontracting.contractor.event_secret.help: Given by the other coop. Used to sign the updates we send them.
+form.subcontracting.contractor.closed_weekdays.label: Closed on
+form.subcontracting.contractor.closing_rules.label: Closed periods
+form.subcontracting.contractor.acceptance_rules.label: Automatic acceptance
+form.subcontracting.contractor.acceptance_rules.help: A request is accepted automatically when it matches one of these rules. Other requests wait for a dispatcher.
+form.subcontracting.closed_period.start.label: From
+form.subcontracting.closed_period.end.label: To
+subcontracting.section.connection: Connection
+subcontracting.section.price: Price
+subcontracting.section.requests: Requests
+subcontracting.section.closings: Closing days
+subcontracting.section.closings.help: Requests for these days are refused automatically.
+form.subcontracting.subcontractor.enabled.label: Send deliveries to this coop
+form.subcontracting.subcontractor.enabled.help: Untick to pause sending without losing the configuration.
+form.subcontracting.contractor.enabled.label: Accept requests from this coop
+form.subcontracting.contractor.enabled.help: Untick to refuse all its requests without losing the configuration.

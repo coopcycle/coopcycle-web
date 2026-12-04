@@ -419,6 +419,14 @@ services:
     arguments:
       $loyaltyProgramEnabled: '%env(bool:LOYALTY_PROGRAM_ENABLED)%'
 
+  AppBundle\Controller\Admin\SubcontractingController:
+    arguments:
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+
+  AppBundle\Form\ApiAppType:
+    arguments:
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+
   AppBundle\Service\Loyalty\LoyaltyProgramStatus:
     arguments:
       $envEnabled: '%env(bool:LOYALTY_PROGRAM_ENABLED)%'
@@ -950,6 +958,11 @@ services:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
     arguments:
       - AppBundle\Entity\OrderTransfer
+
+  AppBundle\Entity\Subcontracting\ContractorRepository:
+    factory: ['@doctrine.orm.default_entity_manager', getRepository]
+    arguments:
+      - AppBundle\Entity\Subcontracting\Contractor
 
   AppBundle\Entity\Marketing\EmailSuppressionRepository:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
@@ -2113,6 +2126,7 @@ services:
       - '@router'
       - '@translator'
       - '%secret%'
+      - '@AppBundle\Entity\Subcontracting\ContractorRepository'
 
   AppBundle\MessageHandler\Task\NotifyUrbantz: ~
 

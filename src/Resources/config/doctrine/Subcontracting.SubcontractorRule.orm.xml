@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd" xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping">
+  <entity name="AppBundle\Entity\Subcontracting\SubcontractorRule" table="subcontractor_rule">
+    <id name="id" type="integer" column="id">
+      <generator strategy="IDENTITY"/>
+    </id>
+    <field name="postalCodes" type="json" column="postal_codes"/>
+    <field name="weekdays" type="json" column="weekdays"/>
+    <many-to-one field="subcontractor" target-entity="AppBundle\Entity\Subcontracting\Subcontractor" inversed-by="rules">
+      <join-columns>
+        <join-column name="subcontractor_id" referenced-column-name="id" nullable="false" on-delete="CASCADE"/>
+      </join-columns>
+    </many-to-one>
+    <many-to-many field="stores" target-entity="AppBundle\Entity\Store">
+      <join-table name="subcontractor_rule_store">
+        <join-columns>
+          <join-column name="rule_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </join-columns>
+        <inverse-join-columns>
+          <join-column name="store_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </inverse-join-columns>
+      </join-table>
+    </many-to-many>
+    <many-to-many field="zones" target-entity="AppBundle\Entity\Zone">
+      <join-table name="subcontractor_rule_zone">
+        <join-columns>
+          <join-column name="rule_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </join-columns>
+        <inverse-join-columns>
+          <join-column name="zone_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </inverse-join-columns>
+      </join-table>
+    </many-to-many>
+  </entity>
+</doctrine-mapping>
