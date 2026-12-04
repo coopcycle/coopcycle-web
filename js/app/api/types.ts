@@ -689,6 +689,41 @@ export type OrderValidation = {
 
 // The state of one run of the order generation, for one date. There is at most
 // one per date, and it outlives the run, so a failure is still readable later.
+/**
+ * A delivery another coop asks us to do, see docs/subcontracting.md
+ */
+export type SubcontractRequest = {
+  '@id': Uri;
+  id: number;
+  remoteId: string;
+  state:
+    | 'pending'
+    | 'accepted'
+    | 'rejected'
+    | 'expired'
+    | 'withdrawn'
+    | 'cancelled'
+    | 'released';
+  rejectionReason: string | null;
+  // In cents, before tax. Null when we price the delivery with our own rules
+  price: number | null;
+  expiresAt: string;
+  contractorName: string;
+  requestedTasks: {
+    type: 'PICKUP' | 'DROPOFF';
+    streetAddress: string;
+    after: string | null;
+    before: string;
+    comments: string | null;
+  }[];
+  tasks: { ref: string; status: string }[];
+};
+
+export type RejectSubcontractRequestRequest = {
+  '@id': Uri;
+  reason: string;
+};
+
 export type RecurrenceRuleGeneration = {
   '@id': Uri;
   date: string;

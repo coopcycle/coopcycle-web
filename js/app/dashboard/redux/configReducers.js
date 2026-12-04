@@ -10,6 +10,7 @@ const initialState = {
   pickupClusterAddresses: [],
   exportEnabled: 'off',
   precogEnabled: false,
+  subcontractingEnabled: false,
 }
 
 export default (state = initialState) => state
