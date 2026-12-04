@@ -6,6 +6,7 @@ namespace AppBundle\Entity\Subcontracting;
 
 use AppBundle\Entity\ClosingRule;
 use AppBundle\Entity\Store;
+use AppBundle\Entity\Task;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Gedmo\Timestampable\Traits\Timestampable;
@@ -182,6 +183,50 @@ class Contractor
     public function removeAcceptanceRule(AcceptanceRule $rule): void
     {
         $this->acceptanceRules->removeElement($rule);
+    }
+
+    /**
+     * Whether we are closed on a day one of the tasks starts or ends:
+     * a closed weekday, or inside a closed period.
+     */
+    public function isClosedFor(Task ...$tasks): bool
+    {
+        $dates = array_filter(array_merge(...array_map(
+            fn(Task $task) => [$task->getAfter(), $task->getBefore()],
+            $tasks
+        )));
+
+        $closedDates = array_filter($dates, fn(\DateTimeInterface $date) => $this->isClosedOn($date));
+
+        return !empty($closedDates);
+    }
+
+    public function isClosedOn(\DateTimeInterface $date): bool
+    {
+        if (in_array(intval($date->format('N')), $this->closedWeekdays, true)) {
+            return true;
+        }
+
+        $closingRules = array_filter(
+            $this->closingRules->toArray(),
+            fn(ClosingRule $rule) => $rule->getStartDate() <= $date && $date < $rule->getEndDate()
+        );
+
+        return !empty($closingRules);
+    }
+
+    /**
+     * Whether one of the acceptance rules matches every dropoff.
+     * Without any rule, a dispatcher always has to accept.
+     */
+    public function acceptsAutomatically(Task ...$dropoffs): bool
+    {
+        $matchingRules = array_filter(
+            $this->acceptanceRules->toArray(),
+            fn(AcceptanceRule $rule) => empty(array_filter($dropoffs, fn(Task $dropoff) => !$rule->matches($dropoff)))
+        );
+
+        return !empty($matchingRules);
     }
 
     public function isEnabled(): bool
