@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AppBundle\Entity\Subcontracting;
+
+use AppBundle\Entity\Delivery;
+use AppBundle\Entity\Task;
+use AppBundle\Enum\SubcontractRequestState;
+use Gedmo\Timestampable\Traits\Timestampable;
+use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Annotation\SerializedName;
+
+/**
+ * A delivery a contractor coop asks us to do, as we received it.
+ *
+ * There is no delivery until the request is accepted: pending requests stay
+ * off the dispatch board, the stats and the invoicing export. Accepting it
+ * creates a normal delivery for the contractor's store.
+ *
+ * @see docs/subcontracting.md
+ */
+class SubcontractRequest
+{
+    use Timestampable;
+
+    public const REJECTION_DISABLED = 'disabled';
+    public const REJECTION_LOOP = 'loop';
+    public const REJECTION_CURRENCY_MISMATCH = 'currency_mismatch';
+    public const REJECTION_EXPIRED = 'expired';
+    public const REJECTION_CLOSED = 'closed';
+
+    public const TASK_REF_METADATA = 'subcontract_ref';
+
+    #[Groups(['subcontract_request'])]
+    private ?int $id = null;
+
+    private ?Contractor $contractor = null;
+
+    /**
+     * The id of the contractor's subcontract: our idempotency key.
+     */
+    #[Groups(['subcontract_request'])]
+    private string $remoteId = '';
+
+    #[Groups(['subcontract_request'])]
+    private SubcontractRequestState $state = SubcontractRequestState::PENDING;
+
+    /**
+     * What the contractor sent, as received.
+     */
+    private array $payload = [];
+
+    /**
+     * In cents, before tax. Null when we price the delivery ourselves.
+     */
+    private ?int $price = null;
+
+    /**
+     * Hosts of the instances the request already went through, the contractor included.
+     *
+     * @var string[]
+     */
+    private array $chain = [];
+
+    private ?\DateTimeInterface $expiresAt = null;
+
+    private ?Delivery $delivery = null;
+
+    #[Groups(['subcontract_request'])]
+    private ?string $rejectionReason = null;
+
+    /**
+     * @param string[] $chain
+     */
+    public static function create(
+        Contractor $contractor,
+        string $remoteId,
+        array $payload,
+        ?int $price,
+        array $chain,
+        \DateTimeInterface $expiresAt,
+    ): self {
+        $request = new self();
+        $request->contractor = $contractor;
+        $request->remoteId = $remoteId;
+        $request->payload = $payload;
+        $request->price = $price;
+        $request->chain = $chain;
+        $request->expiresAt = $expiresAt;
+
+        return $request;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getContractor(): ?Contractor
+    {
+        return $this->contractor;
+    }
+
+    public function getRemoteId(): string
+    {
+        return $this->remoteId;
+    }
+
+    public function getState(): SubcontractRequestState
+    {
+        return $this->state;
+    }
+
+    public function isPending(): bool
+    {
+        return SubcontractRequestState::PENDING === $this->state;
+    }
+
+    public function getPayload(): array
+    {
+        return $this->payload;
+    }
+
+    /**
+     * The tasks as the contractor sent them.
+     */
+    public function getPayloadTasks(): array
+    {
+        return $this->payload['tasks'] ?? [];
+    }
+
+    public function getPrice(): ?int
+    {
+        return $this->price;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getChain(): array
+    {
+        return $this->chain;
+    }
+
+    public function getExpiresAt(): ?\DateTimeInterface
+    {
+        return $this->expiresAt;
+    }
+
+    public function isExpired(\DateTimeInterface $now): bool
+    {
+        return $this->expiresAt <= $now;
+    }
+
+    public function getDelivery(): ?Delivery
+    {
+        return $this->delivery;
+    }
+
+    public function getRejectionReason(): ?string
+    {
+        return $this->rejectionReason;
+    }
+
+    public function accept(Delivery $delivery): void
+    {
+        $this->assertPending();
+
+        $this->delivery = $delivery;
+        $this->state = SubcontractRequestState::ACCEPTED;
+    }
+
+    public function reject(string $reason): void
+    {
+        $this->assertPending();
+
+        $this->rejectionReason = $reason;
+        $this->state = SubcontractRequestState::REJECTED;
+    }
+
+    public function expire(): void
+    {
+        $this->assertPending();
+
+        $this->state = SubcontractRequestState::EXPIRED;
+    }
+
+    public function withdraw(): void
+    {
+        $this->assertPending();
+
+        $this->state = SubcontractRequestState::WITHDRAWN;
+    }
+
+    /**
+     * The status of each task we created, keyed by the contractor's reference,
+     * so the contractor can catch up on events it missed.
+     *
+     * @return array<int,array{ref:string,status:string}>
+     */
+    #[Groups(['subcontract_request'])]
+    #[SerializedName('tasks')]
+    public function getTaskStatuses(): array
+    {
+        if (is_null($this->delivery)) {
+            return [];
+        }
+
+        return array_values(array_map(fn(Task $task) => [
+            'ref' => $task->getMetadata()[self::TASK_REF_METADATA] ?? '',
+            'status' => $task->getStatus(),
+        ], $this->delivery->getTasks()));
+    }
+
+    private function assertPending(): void
+    {
+        if (!$this->isPending()) {
+            throw new \LogicException(sprintf('Subcontract request #%d is %s, not pending', $this->id, $this->state->value));
+        }
+    }
+}
