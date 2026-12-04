@@ -61,6 +61,40 @@ type Options = {
 }
 
 /**
+ * Where a `move` gesture puts a block.
+ *
+ * On the block's own row it follows the pointer along the day. Over anyone
+ * else's row the window is pinned to the one it started with, and only the
+ * rider changes.
+ *
+ * Handing work to another rider is not the same gesture as moving it in the
+ * day, and reaching a row two above means dragging across the ones in between
+ * -- a path with plenty of sideways in it. Carrying that horizontal along
+ * would retime the task by however far the pointer happened to wander, which
+ * is a silent change to a promise made to a customer. Retiming after a
+ * reassignment is a second drag, on the row it landed on.
+ *
+ * Nothing is lost by changing one's mind: the offset is measured from the
+ * pointer on every move rather than accumulated, so dragging back onto the
+ * original row picks the horizontal up again where it would have been.
+ */
+export function movedWindow(
+  subject: DragSubject,
+  delta: number,
+  username: string | null,
+): { start: number; end: number } {
+
+  if (username !== subject.username) {
+    return { start: subject.start, end: subject.end }
+  }
+
+  const duration = subject.end - subject.start
+  const start = clamp(subject.start + delta, 0, MINUTES_PER_DAY - duration)
+
+  return { start, end: start + duration }
+}
+
+/**
  * Move and resize blocks on the timeline, with the pointer.
  *
  * Pointer events rather than a drag-and-drop library: a block has to land on an
@@ -143,15 +177,13 @@ export function useTimelineDrag({ geometry, rowAt, bodyLeft, onCommit, disabled 
     let username = current.username
 
     if (current.mode === 'move') {
-      const duration = subject.end - subject.start
-
-      start = clamp(subject.start + delta, 0, MINUTES_PER_DAY - duration)
-      end = start + duration
-
       const row = rowAt(e.clientY)
+
       if (row !== undefined) {
         username = row
       }
+
+      ;({ start, end } = movedWindow(subject, delta, username))
     } else if (current.mode === 'resize-start') {
       start = Math.min(Math.max(0, subject.start + delta), subject.end - MIN_DURATION)
     } else {

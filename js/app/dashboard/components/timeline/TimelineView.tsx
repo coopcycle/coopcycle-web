@@ -302,9 +302,18 @@ export default function TimelineView() {
 
         { drag?.moved && (
           <div className="dashboard__timeline__drag-hint">
-            { moment(dayStart).add(drag.start, 'minutes').format('LT') }
-            { ' – ' }
-            { moment(dayStart).add(drag.end, 'minutes').format('LT') }
+            { drag.username !== drag.subject.username
+              // The hours are pinned for the length of a cross-row drag, so
+              // repeating them would be telling the dispatcher nothing. Who
+              // the task is about to belong to is the news.
+              ? (drag.username ?? t('ADMIN_DASHBOARD_TIMELINE_UNASSIGNED'))
+              : (
+                <>
+                  { moment(dayStart).add(drag.start, 'minutes').format('LT') }
+                  { ' – ' }
+                  { moment(dayStart).add(drag.end, 'minutes').format('LT') }
+                </>
+              ) }
           </div>
         ) }
       </div>
