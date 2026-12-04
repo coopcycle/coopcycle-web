@@ -611,6 +611,7 @@
         "IMPORT_PROGRESS_REMAINING": "encore {{duration}}",
         "IMPORT_PROGRESS_SAVING_DELIVERIES": "enregistrement des livraisons",
         "IMPORT_PROGRESS_SAVING_TASKS": "enregistrement des tâches",
+        "IMPORT_NOTHING_IMPORTED": "rien n'a été importé : corrigez les lignes en erreur, puis importez à nouveau tout le fichier",
         "IMPORT_WAITING_FOR_MAPPING": "en attente de l\u0027association des colonnes",
         "IMPORT_CANCEL_CONFIRM_DELIVERIES": "Annuler cet import ? Aucune livraison de ce fichier ne sera créée.",
         "IMPORT_CANCEL_CONFIRM_TASKS": "Annuler cet import ? Aucune tâche de ce fichier ne sera créée.",

@@ -781,6 +781,7 @@
         "IMPORT_PROGRESS_REMAINING": "{{duration}} left",
         "IMPORT_PROGRESS_SAVING_DELIVERIES": "saving the deliveries",
         "IMPORT_PROGRESS_SAVING_TASKS": "saving the tasks",
+        "IMPORT_NOTHING_IMPORTED": "nothing was imported: fix the rows in error, then import the whole file again",
         "IMPORT_WAITING_FOR_MAPPING": "waiting for its columns to be mapped",
         "IMPORT_CANCEL_CONFIRM_DELIVERIES": "Cancel this import? No delivery from this file will be created.",
         "IMPORT_CANCEL_CONFIRM_TASKS": "Cancel this import? No task from this file will be created.",
