@@ -4,6 +4,7 @@ namespace AppBundle\Doctrine\EventSubscriber;
 
 use AppBundle\Domain\TaskList\Event\TaskListUpdated;
 use AppBundle\Domain\TaskList\Event\TaskListUpdatedv2;
+use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskList;
 use AppBundle\Entity\TaskList\Item;
 use AppBundle\Entity\TaskListRepository;
@@ -48,7 +49,7 @@ class TaskListSubscriber
             $coordinates[] = $taskList->getVehicle()->getWarehouse()->getAddress()->getGeo();
         }
 
-        foreach ($taskList->getTasks() as $task) {
+        foreach ($this->getOrderedTasks($taskList) as $task) {
             $tasks[] = $task;
             $coordinates[] = $task->getAddress()->getGeo();
         }
@@ -67,6 +68,24 @@ class TaskListSubscriber
             $taskList->setDuration($this->routing->getDuration(...$coordinates));
             $taskList->setPolyline($this->routing->getPolyline(...$coordinates));
         }
+    }
+
+    /**
+     * `TaskList::getTasks()` follows the collection, which is in position order
+     * when loaded, but not after `TaskListManager::reorder()` has renumbered
+     * the items in the same flush.
+     *
+     * @return array<int,Task>
+     */
+    private function getOrderedTasks(TaskList $taskList): array
+    {
+        $items = $taskList->getItems()->toArray();
+        usort($items, fn(Item $a, Item $b) => $a->getPosition() <=> $b->getPosition());
+
+        return array_merge(...array_map(
+            fn(Item $item) => is_null($item->getTask()) ? $item->getTour()->getTasks() : [$item->getTask()],
+            $items
+        ));
     }
 
     public function prePersist(LifecycleEventArgs $args)
