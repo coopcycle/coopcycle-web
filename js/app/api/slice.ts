@@ -35,6 +35,8 @@ import {
   PutRecurrenceRuleRequest,
   RecurrenceRulesGenerateOrdersRequest,
   RecurrenceRuleGeneration,
+  SubcontractRequest,
+  RejectSubcontractRequestRequest,
   CreatePricingRuleSetRequest,
   UpdatePricingRuleSetRequest,
   TimeSlotChoices,
@@ -105,6 +107,7 @@ export const apiSlice = createApi({
     'EmployeeProfile',
     'ShiftTemplate',
     'ShiftPreset',
+    'SubcontractRequest',
   ],
   // The "endpoints" represent operations and requests for this server
   // uri is passed in JSON-LD '@id' key, https://www.w3.org/TR/2014/REC-json-ld-20140116/#node-identifiers
@@ -304,6 +307,31 @@ export const apiSlice = createApi({
     }),
     getRecurrenceRuleGeneration: builder.query<RecurrenceRuleGeneration, Uri>({
       query: (uri: Uri) => uri,
+    }),
+
+    getPendingSubcontractRequests: builder.query<SubcontractRequest[], void>({
+      query: () => 'api/subcontracting/requests',
+      transformResponse: (response: HydraCollection<SubcontractRequest>) =>
+        response['hydra:member'],
+      providesTags: ['SubcontractRequest'],
+    }),
+    acceptSubcontractRequest: builder.mutation<SubcontractRequest, Uri>({
+      query: (uri: Uri) => ({
+        url: `${uri}/accept`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['SubcontractRequest'],
+    }),
+    rejectSubcontractRequest: builder.mutation<
+      SubcontractRequest,
+      RejectSubcontractRequestRequest
+    >({
+      query: ({ '@id': uri, reason }) => ({
+        url: `${uri}/reject`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['SubcontractRequest'],
     }),
 
     getInvoiceLineItemsGroupedByOrganization: builder.query<
@@ -1001,6 +1029,9 @@ export const {
   useDeleteRecurrenceRuleMutation,
   useRecurrenceRulesGenerateOrdersMutation,
   useGetRecurrenceRuleGenerationQuery,
+  useGetPendingSubcontractRequestsQuery,
+  useAcceptSubcontractRequestMutation,
+  useRejectSubcontractRequestMutation,
   useLazyGetInvoiceLineItemsGroupedByOrganizationQuery,
   useGetInvoiceLineItemsQuery,
   useGetPendingInvoiceLineItemsQuery,

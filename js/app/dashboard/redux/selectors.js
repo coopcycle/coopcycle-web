@@ -103,6 +103,8 @@ export const selectFiltersSetting = state => state.settings.filters
 export const selectMapFiltersSetting = state => state.settings.mapFilters
 export const selectHiddenCouriersSetting = state => state.settings.filters.hiddenCouriers
 export const selectAreToursEnabled = state => state.settings.toursEnabled
+
+export const selectIsSubcontractingEnabled = state => Boolean(state.config.subcontractingEnabled)
 export const selectIsRecurrenceRulesVisible = state => state.settings.isRecurrenceRulesVisible
 export const selectTaskListGroupMode = state => state.taskListGroupMode
 export const selectSplitDirection = state => state.rightPanelSplitDirection
