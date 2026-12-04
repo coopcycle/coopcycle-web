@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace AppBundle\Entity\Subcontracting;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
+use AppBundle\Api\Dto\SubcontractRequestInput;
+use AppBundle\Api\State\SubcontractRequestProcessor;
+use AppBundle\Api\State\WithdrawSubcontractRequestProcessor;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Task;
 use AppBundle\Enum\SubcontractRequestState;
@@ -20,6 +26,31 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
  *
  * @see docs/subcontracting.md
  */
+#[ApiResource(
+    operations: [
+        new Post(
+            uriTemplate: '/subcontracting/requests',
+            input: SubcontractRequestInput::class,
+            processor: SubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING')",
+            openapiContext: ['summary' => 'Receives a delivery from a contractor coop. Idempotent on remoteId.'],
+        ),
+        new Get(
+            uriTemplate: '/subcontracting/requests/{id}',
+            security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING') and is_granted('view', object)",
+        ),
+        new Post(
+            uriTemplate: '/subcontracting/requests/{id}/withdraw',
+            input: false,
+            deserialize: false,
+            status: 200,
+            processor: WithdrawSubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING')",
+            openapiContext: ['summary' => 'Withdraws a request that is still pending. 409 once accepted.'],
+        ),
+    ],
+    normalizationContext: ['groups' => ['subcontract_request']],
+)]
 class SubcontractRequest
 {
     use Timestampable;

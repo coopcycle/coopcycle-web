@@ -964,6 +964,15 @@ services:
     arguments:
       - AppBundle\Entity\Subcontracting\Contractor
 
+  AppBundle\Service\Subcontracting\RequestTaskFactory:
+    arguments:
+      $country: '%country_iso%'
+
+  # Our own host, as it appears in the chain of instances a request went through
+  AppBundle\Service\Subcontracting\RequestReceiver:
+    arguments:
+      $instanceHost: '%router.request_context.host%'
+
   AppBundle\Entity\Marketing\EmailSuppressionRepository:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
     arguments:
@@ -1679,6 +1688,9 @@ services:
   AppBundle\Embed\Context: ~
 
   AppBundle\Security\DeleteClosingRuleVoter:
+    tags: ['security.voter']
+
+  AppBundle\Security\SubcontractRequestVoter:
     tags: ['security.voter']
 
   AppBundle\Security\OrderActionsVoter:

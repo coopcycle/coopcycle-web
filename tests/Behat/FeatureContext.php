@@ -25,6 +25,9 @@ use AppBundle\Entity\Task;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Shopify\ShopifyOrder;
 use AppBundle\Entity\Shopify\ShopifyShop;
+use AppBundle\Entity\Subcontracting\AcceptanceRule;
+use AppBundle\Entity\Subcontracting\Contractor;
+use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Entity\Urbantz\Hub as UrbantzHub;
 use AppBundle\Fixtures\DatabasePurger;
 use AppBundle\Service\SettingsManager;
@@ -933,7 +936,8 @@ class FeatureContext implements Context, SnippetAcceptingContext
     }
 
     #[Given('the store with name :storeName has an OAuth client named :clientName')]
-    public function createOauthClientForStore($storeName, $clientName)
+    #[Given('the store with name :storeName has an OAuth client named :clientName with scope :scope')]
+    public function createOauthClientForStore($storeName, $clientName, $scope = null)
     {
         $store = $this->doctrine->getRepository(Store::class)->findOneByName($storeName);
 
@@ -946,9 +950,11 @@ class FeatureContext implements Context, SnippetAcceptingContext
         $clientCredentials = new Grant(OAuth2Grants::CLIENT_CREDENTIALS);
         $client->setGrants($clientCredentials);
 
-        $tasksScope = new Scope('tasks');
-        $deliveriesScope = new Scope('deliveries');
-        $client->setScopes($tasksScope, $deliveriesScope);
+        if (is_null($scope)) {
+            $client->setScopes(new Scope('tasks'), new Scope('deliveries'));
+        } else {
+            $client->setScopes(new Scope($scope));
+        }
 
         $apiApp = new ApiApp();
         $apiApp->setOauth2Client($client);
@@ -997,7 +1003,7 @@ class FeatureContext implements Context, SnippetAcceptingContext
 
         $body = [
             'grant_type' => 'client_credentials',
-            'scope' => null !== $apiApp->getShop() ? 'orders' : 'tasks deliveries',
+            'scope' => implode(' ', array_map(fn(Scope $scope) => (string) $scope, $oAuthClient->getScopes())),
         ];
 
         $request = $this->httpMessageFactory->createRequest(
@@ -1891,5 +1897,59 @@ class FeatureContext implements Context, SnippetAcceptingContext
         // Use a non-empty sentinel so importTaxes() skips the real HTTP call.
         // Products fall back to defaultTaxCategory; tests verify the HTTP response only.
         TestZeltyTaxesMapper::setStaticTaxCategoryMap(['_loaded' => null]);
+    }
+
+    #[Given('the store with name :storeName is a contractor of :baseUrl')]
+    public function createContractor(string $storeName, string $baseUrl): void
+    {
+        $store = $this->doctrine->getRepository(Store::class)->findOneByName($storeName);
+
+        $contractor = new Contractor();
+        $contractor->setStore($store);
+        $contractor->setBaseUrl($baseUrl);
+        $contractor->setEventSecret('event-secret');
+
+        $this->entityManager->persist($contractor);
+        $this->entityManager->flush();
+    }
+
+    #[Given('the contractor of the store :storeName accepts the postal codes :postalCodes automatically')]
+    public function addContractorAcceptanceRule(string $storeName, string $postalCodes): void
+    {
+        $rule = new AcceptanceRule();
+        $rule->setPostalCodes(array_map('trim', explode(',', $postalCodes)));
+
+        $this->findContractor($storeName)->addAcceptanceRule($rule);
+
+        $this->entityManager->flush();
+    }
+
+    #[Given('the contractor of the store :storeName is closed on ISO weekday :weekday')]
+    public function closeContractorOnWeekday(string $storeName, int $weekday): void
+    {
+        $contractor = $this->findContractor($storeName);
+        $contractor->setClosedWeekdays([...$contractor->getClosedWeekdays(), $weekday]);
+
+        $this->entityManager->flush();
+    }
+
+    #[Then('the subcontract request :remoteId has a delivery with an order total of :total')]
+    public function assertSubcontractRequestOrderTotal(string $remoteId, int $total): void
+    {
+        $this->entityManager->clear();
+
+        /** @var ?SubcontractRequest $request */
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['remoteId' => $remoteId]);
+
+        Assert::assertNotNull($request);
+        Assert::assertNotNull($request->getDelivery());
+        Assert::assertSame($total, $request->getDelivery()->getOrder()->getTotal());
+    }
+
+    private function findContractor(string $storeName): Contractor
+    {
+        $store = $this->doctrine->getRepository(Store::class)->findOneByName($storeName);
+
+        return $this->entityManager->getRepository(Contractor::class)->findOneBy(['store' => $store]);
     }
 }

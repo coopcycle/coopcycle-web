@@ -9,6 +9,7 @@ monolog:
       'fee_calculation',
       'push_notification',
       'real_time_message',
+      'subcontracting',
       'transporter',
       'zelty',
     ]
