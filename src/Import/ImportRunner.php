@@ -7,6 +7,7 @@ namespace AppBundle\Import;
 use AppBundle\Entity\ImportQueue;
 use AppBundle\Exception\ImportCancelledException;
 use AppBundle\Exception\ImportRolledBackException;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\ImportStatusManager;
 use AppBundle\Service\LiveUpdatesSuspension;
 use AppBundle\Service\RemotePushNotificationManager;
@@ -43,6 +44,8 @@ class ImportRunner
         private LoggerInterface $logger,
         // To get a working entity manager back once a failed flush has closed it
         private ManagerRegistry $doctrine,
+        // The live updates, webhooks and notifications about what is saved, once it is committed
+        private TransactionalMessages $transactionalMessages,
         )
     {
     }
@@ -53,8 +56,8 @@ class ImportRunner
      * @param ?int $queueId the import to run, for the callers that know it. The messages
      *                      dispatched before it was carried only have the filename.
      *
-     * @return int how many things were saved. Rows that fail validation are left out, the
-     *             others are saved, and the import is marked as failed.
+     * @return int how many things were saved: all the rows of the file, or none of them,
+     *             the import then marked as failed with the errors of its rows
      *
      * @throws ImportRolledBackException saving them failed, and none of them was saved
      */
@@ -165,6 +168,26 @@ class ImportRunner
             return 0;
         }
 
+        // A row left out would be imported again with the others once fixed, and created twice:
+        // a file is imported whole, or not at all
+        if (!$result->hasErrors()) {
+            $importHandler->validate($queue, $result);
+        }
+
+        if ($result->hasErrors()) {
+            $this->logger->info(
+                sprintf('Not importing %s, %d rows are in error', $filename, count($result->getErrors())),
+                $context
+            );
+
+            if (!is_null($queue->getTotalRows())) {
+                $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
+            }
+            $this->statusManager->failed($queue, $result->getNormalizedErrors());
+
+            return 0;
+        }
+
         $importHandler->beforeSave($queue);
 
         // All the rows are saved in a single transaction, so that a failure (a deadlock, say)
@@ -181,12 +204,17 @@ class ImportRunner
         try {
             // A live update per task and per tour is a dozen calls to Centrifugo per line,
             // while the transaction is open: the board reloads once, when it's saved
-            // Not an arrow function, which would get a copy of $rowNumber
-            $saved = $this->liveUpdatesSuspension->during(function () use ($importHandler, $queue, $result, &$rowNumber) {
-                return $importHandler->save($queue, $result, $rowNumber);
-            });
+            // Not an arrow function, which would get a copy of $rowNumber.
+            // The messages about what is saved, the incidents above all, are held until it's committed.
+            $saved = $this->transactionalMessages->run(function () use ($importHandler, $queue, $result, &$rowNumber) {
+                $saved = $this->liveUpdatesSuspension->during(function () use ($importHandler, $queue, $result, &$rowNumber) {
+                    return $importHandler->save($queue, $result, $rowNumber);
+                });
 
-            $this->entityManager->commit();
+                $this->entityManager->commit();
+
+                return $saved;
+            });
         } catch (\Throwable $e) {
             $this->logger->error(
                 sprintf('Importing %s failed on row %s, nothing was imported: %s', $filename, $rowNumber ?? '?', $e->getMessage()),
@@ -209,16 +237,7 @@ class ImportRunner
             $this->statusManager->saved($queue, $dates);
         }
 
-        // Rows can still fail validation once read, count them too
-        if (!is_null($queue->getTotalRows())) {
-            $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
-        }
-
-        if ($result->hasErrors()) {
-            $this->statusManager->failed($queue, $result->getNormalizedErrors());
-        } else {
-            $this->statusManager->completed($queue);
-        }
+        $this->statusManager->completed($queue);
 
         return count($saved);
     }

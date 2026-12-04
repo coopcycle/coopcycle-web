@@ -55,13 +55,20 @@ interface ImportHandlerInterface
     public function beforeSave(ImportQueue $queue): void;
 
     /**
-     * Saves what the file held, inside a transaction. Rows that fail validation are
-     * reported on the result and skipped, rather than failing the whole file.
+     * Checks every row once the file is read, before any is saved: a file is imported
+     * whole or not at all, and the errors of all its rows are listed at once.
+     *
+     * The errors are added to the result, for the rows they are about.
+     */
+    public function validate(ImportQueue $queue, SpreadsheetParseResult $result): void;
+
+    /**
+     * Saves what the file held, inside a transaction, once every row passed validate().
      *
      * @param ?int $rowNumber set to the row being saved, for the error to point at it
      *                        when saving fails
      *
-     * @return object[] what was saved, without the rows that failed validation
+     * @return object[] what was saved, one per row
      */
     public function save(ImportQueue $queue, SpreadsheetParseResult $result, ?int &$rowNumber): array;
 

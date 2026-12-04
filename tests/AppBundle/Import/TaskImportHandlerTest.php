@@ -211,10 +211,10 @@ class TaskImportHandlerTest extends TestCase
     }
 
     /**
-     * A row the validator refuses is reported on its row and left out, as on the delivery
-     * side: the rest of the file is still imported
+     * Every row is checked before any is saved: a row the validator refuses is reported
+     * on its row, and the runner imports none of the file
      */
-    public function testARowThatFailsValidationIsReportedAndSkipped(): void
+    public function testARowThatFailsValidationIsReported(): void
     {
         $queue = $this->createQueue();
 
@@ -231,15 +231,13 @@ class TaskImportHandlerTest extends TestCase
         $result->addData(2, $this->row($good));
         $result->addData(3, $this->row($bad));
 
-        $this->save($queue, $result);
+        $this->handler->validate($queue, $result);
 
         $this->assertTrue($result->hasErrors());
+        $this->assertSame([3], array_keys($result->getSortedErrors()));
         $this->assertSame(['address should not be blank'], $result->getSortedErrors()[3]);
 
-        // Only the good one. Counted rather than matched on the object: Prophecy compares
-        // objects loosely, and two tasks built the same way are equal to each other.
-        $this->entityManager->persist(Argument::type(Task::class))->shouldHaveBeenCalledOnce();
-        $this->assertNull($bad->getGroup());
+        $this->entityManager->persist(Argument::any())->shouldNotHaveBeenCalled();
     }
 
     /**

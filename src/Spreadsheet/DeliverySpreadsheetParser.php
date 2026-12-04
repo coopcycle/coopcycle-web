@@ -6,7 +6,6 @@ use AppBundle\Entity\Address;
 use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Model\TaggableInterface;
 use AppBundle\Entity\Delivery;
-use AppBundle\Entity\Tag;
 use AppBundle\Entity\Task;
 use AppBundle\Exception\DateTimeParseException;
 use AppBundle\Service\Geocoder;
@@ -40,10 +39,11 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
 
     /**
      * A file with a missing column, or a row failing one of the checks that don't need geocoding,
-     * is rejected as a whole, before any address is geocoded.
+     * is rejected as a whole, before any address is geocoded. An address that can't be geocoded
+     * is kept with a placeholder, and listed in the row's "addressReviews", for an incident.
      *
      * Options:
-     * - create_task_if_address_not_geocoded: keep a row whose address can't be geocoded
+     * - create_task_if_address_not_geocoded: keep a row without an address, with a placeholder
      * - on_row: called after each row with the number of rows handled so far,
      *   the number of rows in the file and the number of rows with errors so far.
      *   Whatever it throws stops the parsing.
@@ -100,49 +100,17 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
 
             $delivery = new Delivery();
 
-            if (!$record['pickup.address']) {
-                $pickupAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'pickup.address', 'pickup', $options);
-            } else {
-                try {
-                    $pickupAddress = $this->geocoder->geocode($record['pickup.address']);
-                } catch (Exception $e) {
-                    $pickupAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'pickup.address', $record['pickup.address'], $options);
-                }
-
-                if (!$pickupAddress) {
-                    $pickupAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'pickup.address', $record['pickup.address'], $options);
-                }
-            }
-
-            // TODO: Report an ADDRESS_REVIEW_NEEDED incident instead of the deprecated tag,
-            // as AppBundle\Transporter\ImportFromPoint does (here and for the dropoff below).
-            if ($pickupAddress && $pickupAddress->getGeo()->isEqualTo($this->defaultCoordinates)) {
-                $delivery->getPickup()->addTags(Tag::ADDRESS_NEED_REVIEW_TAG);
-                //TODO: Trigger a incident.
-            }
-
+            [$pickupAddress, $pickupReview] = $this->geocodeAddress($record['pickup.address']);
             $delivery->getPickup()->setAddress($pickupAddress);
 
-            if (!$record['dropoff.address']) {
-                $dropoffAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'dropoff.address', 'dropoff', $options);
-            } else {
-                try {
-                    $dropoffAddress = $this->geocoder->geocode($record['dropoff.address']);
-                } catch (Exception $e) {
-                    $dropoffAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'dropoff.address', $record['dropoff.address'], $options);
-                }
-
-                if (!$dropoffAddress) {
-                    $dropoffAddress = $this->handleFaultyAddress($parseResult, $rowNumber, 'dropoff.address', $record['dropoff.address'], $options);
-                }
-            }
-
-            if ($dropoffAddress && $dropoffAddress->getGeo()->isEqualTo($this->defaultCoordinates)) {
-                $delivery->getDropoff()->addTags(Tag::ADDRESS_NEED_REVIEW_TAG);
-                //TODO: Trigger a incident.
-            }
-
+            [$dropoffAddress, $dropoffReview] = $this->geocodeAddress($record['dropoff.address']);
             $delivery->getDropoff()->setAddress($dropoffAddress);
+
+            // Reported as incidents by DeliveryImportHandler, once the tasks are saved
+            $addressReviews = array_values(array_filter([
+                is_null($pickupReview) ? null : [$delivery->getPickup(), $pickupReview],
+                is_null($dropoffReview) ? null : [$delivery->getDropoff(), $dropoffReview],
+            ]));
 
             try {
                 [ $pickupAfter, $pickupBefore ] = $this->parseTimeRange($record, 'pickup.timeslot');
@@ -204,7 +172,7 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
             if (!$parseResult->rowHasErrors($rowNumber)) {
                 $parseResult->addData(
                     $rowNumber,
-                    ['delivery' => $delivery, 'tourName' => $tourName]
+                    ['delivery' => $delivery, 'tourName' => $tourName, 'addressReviews' => $addressReviews]
                 );
             }
 
@@ -398,12 +366,45 @@ class DeliverySpreadsheetParser extends AbstractSpreadsheetParser
         $this->defaultCoordinates = new GeoCoordinates($pos[0], $pos[1]);
     }
 
+    /**
+     * An address that can't be geocoded is kept with a placeholder, as for transporters:
+     * a dispatcher fixes it from an ADDRESS_REVIEW_NEEDED incident once the file is imported,
+     * rather than the import failing on it once the whole file is geocoded, or leaving the row out.
+     *
+     * @return array{0:Address,1:?string} the address, and the one in the file when it is to be reviewed
+     */
+    private function geocodeAddress(?string $streetAddress): array
+    {
+        // Only with create_task_if_address_not_geocoded: the preflight rejects the file otherwise
+        if (empty($streetAddress)) {
+            return [$this->placeholderAddress(), ''];
+        }
+
+        try {
+            $address = $this->geocoder->geocode($streetAddress);
+        } catch (Exception $e) {
+            $address = null;
+        }
+
+        if (is_null($address)) {
+            return [$this->placeholderAddress(), $streetAddress];
+        }
+
+        return [$address, null];
+    }
+
+    private function placeholderAddress(): Address
+    {
+        $address = new Address();
+        $address->setGeo($this->defaultCoordinates);
+        $address->setStreetAddress('INVALID ADDRESS');
+
+        return $address;
+    }
+
     private function handleFaultyAddress(SpreadsheetParseResult $parseResult, int $rowNumber, string $recordKey, string $erroredRecordString, array $options) {
         if ($options['create_task_if_address_not_geocoded']) {
-            $address = new Address();
-            $address->setGeo($this->defaultCoordinates);
-            $address->setStreetAddress('INVALID ADDRESS');
-            return $address;
+            return $this->placeholderAddress();
         } else {
             $translatedError = $this->translator->trans('import.address.geocode.error', [
                 '%failed_address%' => $erroredRecordString
