@@ -959,6 +959,11 @@ services:
     arguments:
       - AppBundle\Entity\OrderTransfer
 
+  AppBundle\Entity\Subcontracting\ContractorRepository:
+    factory: ['@doctrine.orm.default_entity_manager', getRepository]
+    arguments:
+      - AppBundle\Entity\Subcontracting\Contractor
+
   AppBundle\Entity\Marketing\EmailSuppressionRepository:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
     arguments:
@@ -2121,6 +2126,7 @@ services:
       - '@router'
       - '@translator'
       - '%secret%'
+      - '@AppBundle\Entity\Subcontracting\ContractorRepository'
 
   AppBundle\MessageHandler\Task\NotifyUrbantz: ~
 
