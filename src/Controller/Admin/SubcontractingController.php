@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AppBundle\Controller\Admin;
+
+use AppBundle\Entity\Subcontracting\Contractor;
+use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Form\Subcontracting\ContractorType;
+use AppBundle\Form\Subcontracting\SubcontractorType;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * Configuration of the coops we send deliveries to (subcontractors) and of
+ * the coops that send deliveries to us (contractors).
+ *
+ * @see docs/subcontracting.md
+ */
+class SubcontractingController extends AbstractController
+{
+    public function __construct(
+        private bool $subcontractingEnabled,
+        private EntityManagerInterface $entityManager,
+        private TranslatorInterface $translator,
+        private RequestStack $requestStack,
+    ) {}
+
+    #[Route(path: '/admin/subcontracting', name: 'admin_subcontracting', methods: ['GET'])]
+    public function indexAction(): Response
+    {
+        $this->denyUnlessAvailable();
+
+        return $this->render('admin/subcontracting/index.html.twig', [
+            'subcontractors' => $this->entityManager->getRepository(Subcontractor::class)->findBy([], ['name' => 'ASC']),
+            'contractors' => $this->entityManager->getRepository(Contractor::class)->findBy([], ['id' => 'ASC']),
+            'base_url' => $this->getBaseUrl(),
+        ]);
+    }
+
+    #[Route(path: '/admin/subcontracting/subcontractors/new', name: 'admin_subcontracting_subcontractor_new', methods: ['GET', 'POST'])]
+    public function newSubcontractorAction(Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        return $this->renderSubcontractorForm(new Subcontractor(), $request);
+    }
+
+    #[Route(path: '/admin/subcontracting/subcontractors/{id}', name: 'admin_subcontracting_subcontractor', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function subcontractorAction(int $id, Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        /** @var ?Subcontractor $subcontractor */
+        $subcontractor = $this->entityManager->getRepository(Subcontractor::class)->find($id);
+
+        if (is_null($subcontractor)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->renderSubcontractorForm($subcontractor, $request);
+    }
+
+    #[Route(path: '/admin/subcontracting/subcontractors/{id}/delete', name: 'admin_subcontracting_subcontractor_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function deleteSubcontractorAction(int $id, Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        /** @var ?Subcontractor $subcontractor */
+        $subcontractor = $this->entityManager->getRepository(Subcontractor::class)->find($id);
+
+        if (is_null($subcontractor)) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$this->isCsrfTokenValid(sprintf('delete_subcontractor_%d', $id), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        //TODO Refuse once subcontracts exist for it, and suggest disabling instead
+        $this->entityManager->remove($subcontractor);
+        $this->entityManager->flush();
+
+        $this->addFlash('notice', $this->translator->trans('subcontracting.deleted'));
+
+        return $this->redirectToRoute('admin_subcontracting');
+    }
+
+    #[Route(path: '/admin/subcontracting/contractors/new', name: 'admin_subcontracting_contractor_new', methods: ['GET', 'POST'])]
+    public function newContractorAction(Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        return $this->renderContractorForm(new Contractor(), $request);
+    }
+
+    #[Route(path: '/admin/subcontracting/contractors/{id}', name: 'admin_subcontracting_contractor', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function contractorAction(int $id, Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        /** @var ?Contractor $contractor */
+        $contractor = $this->entityManager->getRepository(Contractor::class)->find($id);
+
+        if (is_null($contractor)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->renderContractorForm($contractor, $request);
+    }
+
+    #[Route(path: '/admin/subcontracting/contractors/{id}/delete', name: 'admin_subcontracting_contractor_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function deleteContractorAction(int $id, Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        /** @var ?Contractor $contractor */
+        $contractor = $this->entityManager->getRepository(Contractor::class)->find($id);
+
+        if (is_null($contractor)) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$this->isCsrfTokenValid(sprintf('delete_contractor_%d', $id), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        //TODO Refuse once requests exist for it, and suggest disabling instead
+        $this->entityManager->remove($contractor);
+        $this->entityManager->flush();
+
+        $this->addFlash('notice', $this->translator->trans('subcontracting.deleted'));
+
+        return $this->redirectToRoute('admin_subcontracting');
+    }
+
+    private function renderSubcontractorForm(Subcontractor $subcontractor, Request $request): Response
+    {
+        $form = $this->createForm(SubcontractorType::class, $subcontractor);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->persist($subcontractor);
+            $this->entityManager->flush();
+
+            $this->addFlash('notice', $this->translator->trans('global.changesSaved'));
+
+            return $this->redirectToRoute('admin_subcontracting_subcontractor', ['id' => $subcontractor->getId()]);
+        }
+
+        return $this->render('admin/subcontracting/subcontractor.html.twig', [
+            'form' => $form->createView(),
+            'subcontractor' => $subcontractor,
+            'base_url' => $this->getBaseUrl(),
+        ]);
+    }
+
+    private function renderContractorForm(Contractor $contractor, Request $request): Response
+    {
+        $form = $this->createForm(ContractorType::class, $contractor);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->entityManager->persist($contractor);
+            $this->entityManager->flush();
+
+            $this->addFlash('notice', $this->translator->trans('global.changesSaved'));
+
+            return $this->redirectToRoute('admin_subcontracting_contractor', ['id' => $contractor->getId()]);
+        }
+
+        return $this->render('admin/subcontracting/contractor.html.twig', [
+            'form' => $form->createView(),
+            'contractor' => $contractor,
+            'base_url' => $this->getBaseUrl(),
+        ]);
+    }
+
+    private function denyUnlessAvailable(): void
+    {
+        if (!$this->subcontractingEnabled) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+    }
+
+    /**
+     * The address the other coop has to configure for us.
+     */
+    private function getBaseUrl(): string
+    {
+        return $this->requestStack->getMainRequest()->getSchemeAndHttpHost();
+    }
+}

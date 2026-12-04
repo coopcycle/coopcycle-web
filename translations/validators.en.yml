@@ -99,3 +99,5 @@ failure_reason.code.unique: This code is already in use
 marketing.campaign.field.promotionCoupon.unknown: "No promotion with this code. Check it under Promotions."
 marketing.campaign.field.scheduledAt.in_the_past: Pick a time in the future.
 gift_card.purchase.recipientEmail.mismatch: The two email addresses must match.
+subcontracting.share_percent.required: Enter the share paid to the coop.
+subcontracting.contractor.store.unique: This store is already used by another coop.

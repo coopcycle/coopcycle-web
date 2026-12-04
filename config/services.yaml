@@ -419,6 +419,14 @@ services:
     arguments:
       $loyaltyProgramEnabled: '%env(bool:LOYALTY_PROGRAM_ENABLED)%'
 
+  AppBundle\Controller\Admin\SubcontractingController:
+    arguments:
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+
+  AppBundle\Form\ApiAppType:
+    arguments:
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+
   AppBundle\Service\Loyalty\LoyaltyProgramStatus:
     arguments:
       $envEnabled: '%env(bool:LOYALTY_PROGRAM_ENABLED)%'
