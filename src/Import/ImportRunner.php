@@ -230,16 +230,40 @@ class ImportRunner
             );
         }
 
-        $importHandler->afterSave($queue);
+        // Committed: the import is over, whatever fails from now on
+        $this->afterCommit($queue, $context, 'marking the import as completed', function () use ($queue) {
+            $this->statusManager->completed($queue);
+        });
 
-        $dates = $importHandler->datesOf($saved);
-        if (!empty($dates)) {
-            $this->statusManager->saved($queue, $dates);
-        }
+        $this->afterCommit($queue, $context, 'telling about what was saved', function () use ($importHandler, $queue, $saved) {
+            $importHandler->afterSave($queue);
 
-        $this->statusManager->completed($queue);
+            $dates = $importHandler->datesOf($saved);
+            if (!empty($dates)) {
+                $this->statusManager->saved($queue, $dates);
+            }
+        });
 
         return count($saved);
+    }
+
+    /**
+     * Runs a step once what the file held is committed. An error is logged rather than
+     * thrown: failing the message would have it retried, and the import put back in line
+     * for it (see ImportFailureSubscriber), the whole file imported a second time.
+     *
+     * @param array<string,mixed> $context
+     */
+    private function afterCommit(ImportQueue $queue, array $context, string $step, callable $callback): void
+    {
+        try {
+            $callback();
+        } catch (\Throwable $e) {
+            $this->logger->error(
+                sprintf('%s is imported, but %s failed: %s', $queue->getFilename(), $step, $e->getMessage()),
+                $context
+            );
+        }
     }
 
     /**
