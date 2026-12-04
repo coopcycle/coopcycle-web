@@ -1033,6 +1033,10 @@ services:
     arguments:
       - '%routing_engine%'
 
+  AppBundle\Service\Eta\EtaCalculator:
+    arguments:
+      $routing: '@routing_service'
+
   AppBundle\Api\Filter\DeliveryOrderFilter:
     autowire: false
     autoconfigure: false
