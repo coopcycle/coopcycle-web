@@ -1489,3 +1489,30 @@ $timeline-border: $gray-100;
     pointer-events: none;
   }
 }
+
+// -- the roster chips beside a rider's name -------------------------------
+
+.shift-indicator {
+  // Deliberately still allowed to wrap. Four chips fit on one line at the
+  // width the panel usually has, but the panel is resizable and the names are
+  // not all the same length, so a narrow one should fold rather than push the
+  // vehicle and trailer badges out of the header.
+  &__more {
+    color: $white;
+    cursor: pointer;
+    background-color: $dark-gray;
+  }
+
+  // One shift a line, in order, each with what it is for. The popover is
+  // where there is finally room to say so in words rather than by colour.
+  &__all {
+    &__row {
+      display: flex;
+      align-items: center;
+
+      + .shift-indicator__all__row {
+        margin-top: 4px;
+      }
+    }
+  }
+}
