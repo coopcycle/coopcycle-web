@@ -1,6 +1,6 @@
 import _ from "lodash"
 import { selectItemAssignedTo, selectTaskIdToTourIdMap, selectTaskListByUsername, selectTourById } from "../../../shared/src/logistics/redux/selectors"
-import { setIsTourDragging, selectAllTasks } from "../../coopcycle-frontend-js/logistics/redux"
+import { setIsTourDragging } from "../../coopcycle-frontend-js/logistics/redux"
 import { clearSelectedTasks,
   insertInUnassignedTasks,
   insertInUnassignedTours,
@@ -10,10 +10,9 @@ import { clearSelectedTasks,
   unassignTasks as unassignTasksAction,
   removePreviouslyAssignedTasks,
 } from "./actions"
-import { belongsToTour, selectGroups, selectOrderOfUnassignedTasks, selectSelectedTasks } from "./selectors"
-import { isValidTasksMultiSelect, sortByPreviousChain, withOrderTasks } from "./utils"
-import { toast } from 'react-toastify'
-import i18next from "i18next"
+import { belongsToTour, selectGroups, selectOrderOfUnassignedTasks } from "./selectors"
+import { resolveDragTasks, shouldClearSelection } from "./dragShared"
+import { sortByPreviousChain } from "./utils"
 
 const parseUsername = id => id.replace('assigned:', '')
 const parseTourId   = id => id.replace('tour:', '')
@@ -87,13 +86,7 @@ function sortSelectedTasks(selectedTasks, result, getState, isTourDrag) {
 export function handleDragStart(result) {
   return function(dispatch, getState) {
 
-    const selectedTasksIds = selectSelectedTasks(getState()).map(t => t['@id'])
-
-    // If the user is starting to drag something that is not selected then we need to clear the selection.
-    // https://github.com/atlassian/@hello-pangea/dnd/blob/master/docs/patterns/multi-drag.md#dragging
-    const isDraggableSelected = selectedTasksIds.includes(result.draggableId)
-
-    if (!isDraggableSelected) {
+    if (shouldClearSelection(getState(), result.draggableId)) {
       dispatch(clearSelectedTasks())
     }
 
@@ -170,32 +163,21 @@ export function handleDragEnd(
       return
     }
 
-    const allTasks = selectAllTasks(getState()),
-      isTourDrag = result.draggableId.startsWith('tour')
+    const isTourDrag = result.draggableId.startsWith('tour')
 
-    // FIXME : if a tour or a group is selected, selectSelectedTasks yields [ undefined ] so we test > 1 no > 0
-    let selectedTasks = selectSelectedTasks(getState()).length > 1 ? selectSelectedTasks(getState()) : [_.find(allTasks, t => t['@id'] === result.draggableId)]
-
-    // we are moving a whole group, override selectedTasks
-    if (result.draggableId.startsWith('group')) {
-      let groupId = result.draggableId.split(':')[1]
-      selectedTasks = selectGroups(getState()).find(g => g['@id'] == groupId).tasks
-    }
-
-    if (selectedTasks.length === 0) return // can happen, for example dropping empty tour
-
-    const taskIdToTourIdMap = selectTaskIdToTourIdMap(getState())
-
-    if(!isTourDrag && !isValidTasksMultiSelect(selectedTasks, taskIdToTourIdMap)){
-      toast.warn(i18next.t('ADMIN_DASHBOARD_INVALID_TASKS_SELECTION'), {autoclose: 15000})
-      return
-    }
+    // we are moving a whole group, override the selection
+    const groupTasks = result.draggableId.startsWith('group')
+      ? selectGroups(getState()).find(g => g['@id'] == result.draggableId.split(':')[1]).tasks
+      : null
 
     // when we drag n drop we want all tasks of the order/delivery to move alongside
     // except from tour or group, keep them as they are organized
-    if (source.droppableId !== destination.droppableId && !result.draggableId.startsWith('tour') && !result.draggableId.startsWith('group')) {
-      selectedTasks = withOrderTasks(selectedTasks, allTasks, taskIdToTourIdMap)
-    }
+    let selectedTasks = resolveDragTasks(getState(), result.draggableId, {
+      tasks: groupTasks,
+      expandToOrder: source.droppableId !== destination.droppableId,
+    })
+
+    if (!selectedTasks) return
 
     selectedTasks = sortSelectedTasks(selectedTasks, result, getState, isTourDrag)
     if (!isTourDrag) {

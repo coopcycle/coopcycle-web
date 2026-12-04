@@ -141,9 +141,12 @@ module.exports = {
   // testLocationInResults: false,
 
   // The glob patterns Jest uses to detect test files
+  // TypeScript as well as JavaScript -- babel-jest reads the same
+  // @babel/preset-typescript the build uses, and without the ts/tsx patterns a
+  // TypeScript test is silently skipped rather than reported as not running.
   testMatch: [
-    "**/__tests__/**/*(spec|test).js?(x)",
-    "**/?(*.)+(spec|test).js?(x)"
+    "**/__tests__/**/*(spec|test).[jt]s?(x)",
+    "**/?(*.)+(spec|test).[jt]s?(x)"
   ],
 
   // An array of regexp pattern strings that are matched against all test paths, matched tests are skipped
