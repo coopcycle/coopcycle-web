@@ -946,6 +946,17 @@ $timeline-border: $gray-100;
 
 .dashboard__timeline {
 
+  // A stacking context of its own, so the layering inside stays inside.
+  //
+  // Everything here -- the sticky hour scale, the sticky row gutters, the now
+  // cursor, the drag ghost and its hint -- is stacked against its neighbours
+  // in this chart and means nothing outside it. Without a context to sit in
+  // they were compared against the whole page instead, and the hour scale at
+  // z-index 4 painted straight over the task modal, whose overlay carries no
+  // z-index at all on this page (see .ReactModal__Overlay in modals.scss).
+  position: relative;
+  z-index: 0;
+
   display: flex;
   flex-direction: column;
 
