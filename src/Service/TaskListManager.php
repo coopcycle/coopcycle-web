@@ -202,6 +202,8 @@ class TaskListManager {
             }
         }
 
+        $taskList->sortItemsByPosition();
+
         // Cascade the assignment the way `assign()` does. For a task that came
         // from another courier this is also what takes it off their list, via
         // `EntityChangeSetProcessor`.
@@ -254,6 +256,8 @@ class TaskListManager {
         foreach ($submitted as $position => $itemIri) {
             $current[$itemIri]->setPosition($position);
         }
+
+        $taskList->sortItemsByPosition();
     }
 
     /**
