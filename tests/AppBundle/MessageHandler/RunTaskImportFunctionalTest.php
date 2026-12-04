@@ -12,6 +12,7 @@ use AppBundle\Entity\Task;
 use AppBundle\Entity\Task\Group as TaskGroup;
 use AppBundle\Import\ImportRegistry;
 use AppBundle\Import\ImportRunner;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Import\TaskImportHandler;
 use AppBundle\Message\ImportTasksFromFile;
 use AppBundle\MessageHandler\RunImportHandler;
@@ -97,6 +98,7 @@ class RunTaskImportFunctionalTest extends KernelTestCase
 
         $parser = $this->prophesize(TaskSpreadsheetParser::class);
         $parser->parse(Argument::cetera())->willReturn($result);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($rows));
 
         $importHandler = new TaskImportHandler(
             $this->entityManager,
@@ -119,6 +121,7 @@ class RunTaskImportFunctionalTest extends KernelTestCase
             self::getContainer()->get(TranslatorInterface::class),
             new NullLogger(),
             self::getContainer()->get('doctrine'),
+            self::getContainer()->get(TransactionalMessages::class),
         ));
     }
 

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AppBundle\Import;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\ImportQueue;
+use AppBundle\Entity\Incident\Incident;
+use AppBundle\Entity\Task;
 use AppBundle\Message\ImportDeliveries;
 use AppBundle\Message\RunsImport;
 use AppBundle\Entity\Tour;
@@ -19,9 +22,13 @@ use AppBundle\Spreadsheet\SpreadsheetParseResult;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\Filesystem;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Saves the deliveries a file holds, with their orders and their tours.
+ *
+ * An address that can't be geocoded is not an error: the row is saved with a placeholder,
+ * and an ADDRESS_REVIEW_NEEDED incident for a dispatcher to fix it.
  */
 class DeliveryImportHandler implements ImportHandlerInterface
 {
@@ -34,6 +41,8 @@ class DeliveryImportHandler implements ImportHandlerInterface
         private readonly DeliveryManager $deliveryManager,
         private readonly TourRepository $tourRepository,
         private readonly DeliveryCreatedNotifier $deliveryCreatedNotifier,
+        private readonly CreateIncident $createIncident,
+        private readonly TranslatorInterface $translator,
     )
     {
     }
@@ -92,6 +101,20 @@ class DeliveryImportHandler implements ImportHandlerInterface
         return sprintf('deliveries.imports.error.%s', $kind);
     }
 
+    public function validate(ImportQueue $queue, SpreadsheetParseResult $result): void
+    {
+        foreach ($result->getData() as $rowNumber => $deliveryImportData) {
+            foreach ($this->validator->validate($deliveryImportData['delivery']) as $violation) {
+                if ($violation->getInvalidValue() instanceof \Stringable) {
+                    $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
+                } else {
+                    $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
+                }
+                $result->addErrorToRow($rowNumber, $errorMessage);
+            }
+        }
+    }
+
     public function save(ImportQueue $queue, SpreadsheetParseResult $result, ?int &$rowNumber): array
     {
         $store = $queue->getStore();
@@ -101,21 +124,6 @@ class DeliveryImportHandler implements ImportHandlerInterface
         foreach ($result->getData() as $rowNumber => $deliveryImportData) {
 
             $delivery = $deliveryImportData['delivery'];
-
-            // Validate data
-            $violations = $this->validator->validate($delivery);
-            if (count($violations) > 0) {
-                foreach ($violations as $violation) {
-                    if ($violation->getInvalidValue() instanceof \Stringable) {
-                        $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
-                    } else {
-                        $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
-                    }
-                    $result->addErrorToRow($rowNumber, $errorMessage);
-                }
-
-                continue;
-            }
 
             $this->deliveryManager->setDefaults($delivery);
 
@@ -152,10 +160,41 @@ class DeliveryImportHandler implements ImportHandlerInterface
             // the next row, a failure would point at that row
             $this->entityManager->flush();
 
+            foreach ($deliveryImportData['addressReviews'] ?? [] as [$task, $streetAddress]) {
+                $this->reportAddressReview($queue, $rowNumber, $task, $streetAddress);
+            }
+
             $saved[] = $delivery;
         }
 
         return $saved;
+    }
+
+    /**
+     * As AppBundle\Transporter\ImportFromPoint does for a transporter's: the task is saved
+     * with a placeholder, for a dispatcher to fix it from the incident.
+     *
+     * TODO: Close the incident once the task address is fixed, as for transporters.
+     */
+    private function reportAddressReview(ImportQueue $queue, int $rowNumber, Task $task, string $streetAddress): void
+    {
+        $incident = new Incident();
+        $incident->setTask($task);
+        $incident->setFailureReasonCode('ADDRESS_REVIEW_NEEDED');
+        $incident->setPriority(Incident::PRIORITY_HIGH);
+        $incident->setTitle($this->translator->trans('deliveries.imports.address_review.title', [
+            '%address%' => $streetAddress,
+        ]));
+        $incident->setDescription($this->translator->trans('deliveries.imports.address_review.not_found', [
+            '%address%' => $streetAddress,
+            // The rows are counted from the first under the header, the file's lines from the header
+            '%row%' => $rowNumber + 1,
+            '%filename%' => $queue->getFilename(),
+        ]));
+        // To start from on the incident page, as the address sent by a transporter
+        $incident->setMetadata([['imported_address' => $streetAddress]]);
+
+        ($this->createIncident)($incident, null);
     }
 
     /**
