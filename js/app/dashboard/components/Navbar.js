@@ -134,7 +134,11 @@ const ImportButton = ({ onClick }) => {
   )
 }
 
-const Filters = ({ withOpenLabel = false, withClearLabel = false }) => {
+const Filters = ({
+  withOpenLabel = false,
+  withClearLabel = false,
+  withHiddenCount = false,
+}) => {
   const { t } = useTranslation()
   const dispatch = useDispatch()
 
@@ -144,7 +148,7 @@ const Filters = ({ withOpenLabel = false, withClearLabel = false }) => {
 
   return (
     <Space>
-      {hiddenTasksCount > 0 && (
+      {withHiddenCount && hiddenTasksCount > 0 && (
         <Tooltip title={t('ADMIN_DASHBOARD_NAV_FILTERS_HIDDEN_TASKS_HELP')}>
           <Tag color="warning" className="m-0">
             {t('ADMIN_DASHBOARD_NAV_FILTERS_HIDDEN_TASKS', {
@@ -175,7 +179,7 @@ const Filters = ({ withOpenLabel = false, withClearLabel = false }) => {
   )
 }
 
-const CreateNewOrderButton = () => {
+const CreateNewOrderButton = ({ withLabel = false }) => {
   const { t } = useTranslation()
   const stores = useSelector(selectStores)
 
@@ -187,8 +191,15 @@ const CreateNewOrderButton = () => {
       }}
       openInNewTab
       buttonComponent={
-        <Button type="text" icon={<PlusOutlined />}>
-          {t('CREATE_NEW_ORDER')}
+        // `title` rather than an antd Tooltip: DeliveryCreateNewButton clones
+        // this element to attach its own onClick, so a wrapper would take the
+        // handler and the button would stop opening anything.
+        <Button
+          type="text"
+          icon={<PlusOutlined />}
+          title={withLabel ? undefined : t('CREATE_NEW_ORDER')}
+          aria-label={t('CREATE_NEW_ORDER')}>
+          {withLabel ? t('CREATE_NEW_ORDER') : null}
         </Button>
       }
     />
@@ -338,11 +349,15 @@ const NavbarAntd = () => {
 
           <SearchInput />
 
-          <Filters withOpenLabel withClearLabel={screens.xxl} />
+          <Filters
+            withOpenLabel
+            withClearLabel={screens.xxl}
+            withHiddenCount={screens.xxl}
+          />
         </Space>
 
         <Space>
-          <CreateNewOrderButton />
+          <CreateNewOrderButton withLabel={screens.xxl} />
           <LegacyCreateNewButtons />
         </Space>
 
@@ -418,7 +433,7 @@ const NavbarAntd = () => {
         <>
           <ExportButton onClick={() => setIsOverflowMenuVisible(false)} />
           <ImportButton onClick={() => setIsOverflowMenuVisible(false)} />
-          <CreateNewOrderButton />
+          <CreateNewOrderButton withLabel />
           <Button
             type="text"
             block
