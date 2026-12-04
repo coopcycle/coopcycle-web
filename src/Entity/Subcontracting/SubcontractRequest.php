@@ -6,8 +6,13 @@ namespace AppBundle\Entity\Subcontracting;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use AppBundle\Api\Dto\RejectSubcontractRequestInput;
 use AppBundle\Api\Dto\SubcontractRequestInput;
+use AppBundle\Api\State\AcceptSubcontractRequestProcessor;
+use AppBundle\Api\State\PendingSubcontractRequestsProvider;
+use AppBundle\Api\State\RejectSubcontractRequestProcessor;
 use AppBundle\Api\State\SubcontractRequestProcessor;
 use AppBundle\Api\State\WithdrawSubcontractRequestProcessor;
 use AppBundle\Entity\Delivery;
@@ -48,6 +53,31 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
             security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING')",
             openapiContext: ['summary' => 'Withdraws a request that is still pending. 409 once accepted.'],
         ),
+        new GetCollection(
+            uriTemplate: '/subcontracting/requests',
+            paginationEnabled: false,
+            provider: PendingSubcontractRequestsProvider::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            normalizationContext: ['groups' => ['subcontract_request', 'subcontract_request_inbox']],
+            openapiContext: ['summary' => 'The requests waiting for a dispatcher, soonest to expire first.'],
+        ),
+        new Post(
+            uriTemplate: '/subcontracting/requests/{id}/accept',
+            input: false,
+            deserialize: false,
+            status: 200,
+            processor: AcceptSubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            openapiContext: ['summary' => 'Accepts a pending request and creates its delivery.'],
+        ),
+        new Post(
+            uriTemplate: '/subcontracting/requests/{id}/reject',
+            input: RejectSubcontractRequestInput::class,
+            status: 200,
+            processor: RejectSubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            openapiContext: ['summary' => 'Rejects a pending request, with a reason sent to the contractor.'],
+        ),
     ],
     normalizationContext: ['groups' => ['subcontract_request']],
 )]
@@ -85,6 +115,7 @@ class SubcontractRequest
     /**
      * In cents, before tax. Null when we price the delivery ourselves.
      */
+    #[Groups(['subcontract_request_inbox'])]
     private ?int $price = null;
 
     /**
@@ -174,6 +205,7 @@ class SubcontractRequest
         return $this->chain;
     }
 
+    #[Groups(['subcontract_request_inbox'])]
     public function getExpiresAt(): ?\DateTimeInterface
     {
         return $this->expiresAt;
@@ -222,6 +254,32 @@ class SubcontractRequest
         $this->assertPending();
 
         $this->state = SubcontractRequestState::WITHDRAWN;
+    }
+
+    /**
+     * The name of the store we created for the contractor, as dispatchers know it.
+     */
+    #[Groups(['subcontract_request_inbox'])]
+    public function getContractorName(): string
+    {
+        return $this->contractor?->getStore()?->getName() ?? '';
+    }
+
+    /**
+     * What dispatchers need to decide, before any task exists.
+     *
+     * @return array<int,array{type:string,streetAddress:string,after:?string,before:string,comments:?string}>
+     */
+    #[Groups(['subcontract_request_inbox'])]
+    public function getRequestedTasks(): array
+    {
+        return array_map(fn(array $task) => [
+            'type' => $task['type'],
+            'streetAddress' => $task['address']['streetAddress'],
+            'after' => $task['after'] ?? null,
+            'before' => $task['before'],
+            'comments' => $task['comments'] ?? null,
+        ], $this->getPayloadTasks());
     }
 
     /**

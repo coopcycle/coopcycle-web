@@ -9,7 +9,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Enum\SubcontractRequestState;
-use Doctrine\ORM\EntityManagerInterface;
+use AppBundle\Service\Subcontracting\RequestLocker;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -25,7 +25,7 @@ class WithdrawSubcontractRequestProcessor implements ProcessorInterface
     public function __construct(
         private ItemProvider $provider,
         private AuthorizationCheckerInterface $authorizationChecker,
-        private EntityManagerInterface $entityManager,
+        private RequestLocker $locker,
         private LoggerInterface $subcontractingLogger,
     ) {
     }
@@ -54,8 +54,8 @@ class WithdrawSubcontractRequestProcessor implements ProcessorInterface
             return $request;
         }
 
-        $request->withdraw();
-        $this->entityManager->flush();
+        // A dispatcher of ours may be accepting it right now
+        $this->locker->whilePending($request, fn(SubcontractRequest $request) => $request->withdraw());
 
         $this->subcontractingLogger->info('Subcontract request withdrawn', [
             'contractor' => $request->getContractor()->getHost(),
