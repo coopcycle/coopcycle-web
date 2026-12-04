@@ -14,6 +14,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
+/**
+ * A method that moves items to new positions must end with
+ * `TaskList::sortItemsByPosition()`. Otherwise the `items` collection keeps
+ * the old order until the list is reloaded, and everything reading it in the
+ * same request gets the old order.
+ */
 class TaskListManager {
 
     private LoggerInterface $logger;
