@@ -1383,6 +1383,17 @@ $timeline-border: $gray-100;
     }
   }
 
+  // -- locked ----------------------------------------------------------------
+
+  // The blocks are still clickable -- that is the whole point of the lock --
+  // so they keep a pointer cursor and lose only the grab hand. The resize
+  // handles are not rendered at all while locked, so there is nothing to undo
+  // about their cursor.
+  &--locked &__block,
+  &--locked &__tour {
+    cursor: pointer;
+  }
+
   // -- the gesture in flight -----------------------------------------------
 
   // Grabbing holds for the whole timeline, not just the block: the pointer is

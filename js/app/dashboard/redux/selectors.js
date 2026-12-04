@@ -107,6 +107,7 @@ export const selectDashboardView = state => state.settings.dashboardView
 export const selectIsTimelineView = state => state.settings.dashboardView === 'timeline'
 export const selectTimelineZoom = state => state.settings.timelineZoom
 export const selectTimelineFullDay = state => state.settings.timelineFullDay
+export const selectTimelineLocked = state => state.settings.timelineLocked
 
 export const selectIsShiftPlanningEnabled = state => state.config.shiftPlanningEnabled === true
 export const selectIsRecurrenceRulesVisible = state => state.settings.isRecurrenceRulesVisible

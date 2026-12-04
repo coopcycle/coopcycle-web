@@ -46,6 +46,7 @@ export const defaultSettings = {
   dashboardView: 'map', // 'map' | 'timeline'
   timelineZoom: 72, // px per hour
   timelineFullDay: false, // show 00:00-24:00 rather than just the hours in use
+  timelineLocked: false, // block dragging, for reading the board without editing it
 }
 
 export const defaultMapFilters = {

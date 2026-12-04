@@ -83,6 +83,8 @@
         "ADMIN_DASHBOARD_VIEW_TIMELINE": "Timeline",
         "ADMIN_DASHBOARD_TIMELINE_UNASSIGNED": "Unassigned",
         "ADMIN_DASHBOARD_TIMELINE_NO_COURIERS": "No messenger has a task list for this day yet.",
+        "ADMIN_DASHBOARD_TIMELINE_LOCK": "Lock (disables moving tasks)",
+        "ADMIN_DASHBOARD_TIMELINE_UNLOCK": "Unlock (re-enables moving tasks)",
         "ADMIN_DASHBOARD_TIMELINE_ZOOM_IN": "Zoom in",
         "ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT": "Zoom out",
         "ADMIN_DASHBOARD_TIMELINE_RANGE_AUTO": "Working hours",

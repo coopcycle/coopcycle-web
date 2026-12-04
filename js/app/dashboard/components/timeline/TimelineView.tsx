@@ -2,7 +2,12 @@ import React, { useCallback, useMemo, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Button, Empty, Segmented, Space, Tooltip } from 'antd'
-import { ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
+import {
+  LockOutlined,
+  UnlockOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
+} from '@ant-design/icons'
 import { useContextMenu } from 'react-contexify'
 import clsx from 'clsx'
 import moment from 'moment'
@@ -14,6 +19,7 @@ import {
   selectTaskLists,
   selectTaskListsLoading,
   selectTimelineFullDay,
+  selectTimelineLocked,
   selectTimelineZoom,
   selectTimezone,
 } from '../../redux/selectors'
@@ -59,6 +65,7 @@ export default function TimelineView() {
   const taskListsLoading = useSelector(selectTaskListsLoading)
   const zoom = useSelector(selectTimelineZoom)
   const fullDay = useSelector(selectTimelineFullDay)
+  const locked = useSelector(selectTimelineLocked)
   const allTasks = useSelector(selectAllTasks)
   const visibleTaskIds = useSelector(selectVisibleTaskIds)
 
@@ -150,7 +157,9 @@ export default function TimelineView() {
     rowAt,
     bodyLeft,
     onCommit,
-    disabled: taskListsLoading,
+    // Locked is the dispatcher's own choice; loading is the board's. Either
+    // one means this gesture must not start.
+    disabled: locked || taskListsLoading,
   })
 
   const onPointerDown = useCallback((
@@ -196,6 +205,7 @@ export default function TimelineView() {
   return (
     <div className={ clsx('dashboard__timeline', {
       'dashboard__timeline--dragging': drag !== null,
+      'dashboard__timeline--locked': locked,
     }) }>
 
       <div className="dashboard__timeline__toolbar">
@@ -212,6 +222,24 @@ export default function TimelineView() {
           { /* Left, not the default top: these two sit hard against the right
                edge of the window, where a tooltip opening outwards widens the
                page and brings up a horizontal scrollbar. */ }
+          { /* Reading the board means clicking about on it, and on a chart
+               where everything is draggable a click that slips by three
+               pixels is an edit. The lock puts the day beyond reach so it can
+               be read without that risk. */ }
+          <Tooltip
+            title={ locked
+              ? t('ADMIN_DASHBOARD_TIMELINE_UNLOCK')
+              : t('ADMIN_DASHBOARD_TIMELINE_LOCK') }
+            placement="left">
+            <Button
+              size="small"
+              type={ locked ? 'primary' : 'default' }
+              aria-pressed={ locked }
+              icon={ locked ? <LockOutlined /> : <UnlockOutlined /> }
+              onClick={ () => updateSettings({ timelineLocked: !locked }) }
+            />
+          </Tooltip>
+
           <Space.Compact>
             <Tooltip
               title={ t('ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT') }
@@ -274,7 +302,7 @@ export default function TimelineView() {
                   ? []
                   : shiftsByUsername.get(row.username) ?? [] }
                 activities={ activities }
-                draggable={ !taskListsLoading }
+                draggable={ !locked && !taskListsLoading }
                 onPointerDown={ onPointerDown }
                 onContextMenu={ onContextMenu }
                 didDrag={ didDrag }

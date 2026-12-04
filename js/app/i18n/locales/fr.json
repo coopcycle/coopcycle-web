@@ -101,6 +101,8 @@
         "ADMIN_DASHBOARD_VIEW_TIMELINE": "Planning",
         "ADMIN_DASHBOARD_TIMELINE_UNASSIGNED": "Non assignées",
         "ADMIN_DASHBOARD_TIMELINE_NO_COURIERS": "Aucun coursier n'a encore de liste de tâches pour cette journée.",
+        "ADMIN_DASHBOARD_TIMELINE_LOCK": "Verrouiller (désactive le déplacement)",
+        "ADMIN_DASHBOARD_TIMELINE_UNLOCK": "Déverrouiller (réactive le déplacement)",
         "ADMIN_DASHBOARD_TIMELINE_ZOOM_IN": "Zoom avant",
         "ADMIN_DASHBOARD_TIMELINE_ZOOM_OUT": "Zoom arrière",
         "ADMIN_DASHBOARD_TIMELINE_RANGE_AUTO": "Heures travaillées",
