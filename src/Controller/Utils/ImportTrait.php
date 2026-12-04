@@ -6,6 +6,7 @@ use AppBundle\Entity\ImportQueue;
 use AppBundle\Entity\Store;
 use AppBundle\Form\ImportMappingType;
 use AppBundle\Import\ImportRegistry;
+use AppBundle\Import\ImportRunner;
 use AppBundle\Service\ImportStatusManager;
 use AppBundle\Spreadsheet\Column\ColumnDetector;
 use AppBundle\Spreadsheet\Column\ColumnMapping;
@@ -37,12 +38,6 @@ trait ImportTrait
      * Dropping an uploaded file is a form of its own, next to the mapping one
      */
     const CANCEL_IMPORT_TOKEN_ID = 'import_cancel';
-
-    /**
-     * Above that many rows, a file is checked by the worker alone: the whole file is loaded
-     * to check it, and on the web request a large one could run out of time or memory
-     */
-    const CHECK_ON_CONFIRM_MAX_ROWS = 1000;
 
     /**
      * Keeps an uploaded file and sends its uploader off to map its columns.
@@ -183,6 +178,9 @@ trait ImportTrait
             $tempnam = $this->toTempFile($filesystem, $queue);
 
             $preview = $parser->preview($tempnam);
+
+            // Before the columns are matched, for nobody to match those of a file that won't be imported
+            $isTooLarge = $parser->countDataRows($tempnam, ImportRunner::MAX_ROWS) > ImportRunner::MAX_ROWS;
         } catch (\Exception $e) {
             $logger->error('Could not read an import file to map its columns', [
                 'exception' => $e,
@@ -198,6 +196,16 @@ trait ImportTrait
             if (!is_null($tempnam) && file_exists($tempnam)) {
                 unlink($tempnam);
             }
+        }
+
+        if ($isTooLarge) {
+            $statusManager->cancel($queue);
+
+            $this->addFlash('error', $this->translator->trans('imports.too_many_rows', [
+                '%max%' => ImportRunner::MAX_ROWS,
+            ]));
+
+            return $this->redirectToRoute($routeTo, ['section' => 'imports']);
         }
 
         $columns = $parser->getColumns();
@@ -261,7 +269,8 @@ trait ImportTrait
      * rather than in the list of imports once the worker has rejected the file.
      *
      * The worker still makes them, for the files it gets otherwise. It is left to it when the
-     * file is too large to be read here, or can't be.
+     * file can't be read here. A file too large to be read here is not imported at all, and
+     * was turned down before its columns were matched.
      */
     private function checkBeforeQueueing(
         Filesystem $filesystem,
@@ -275,11 +284,6 @@ trait ImportTrait
 
         try {
             $tempnam = $this->toTempFile($filesystem, $queue);
-
-            // The header row on top of the rows
-            if ($parser->countRows($tempnam) > self::CHECK_ON_CONFIRM_MAX_ROWS + 1) {
-                return null;
-            }
 
             return $parser->parse($tempnam, [
                 'column_mapping' => $mapping,

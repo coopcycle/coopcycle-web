@@ -98,6 +98,7 @@ class RunTaskImportFunctionalTest extends KernelTestCase
 
         $parser = $this->prophesize(TaskSpreadsheetParser::class);
         $parser->parse(Argument::cetera())->willReturn($result);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($rows));
 
         $importHandler = new TaskImportHandler(
             $this->entityManager,

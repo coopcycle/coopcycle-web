@@ -116,6 +116,7 @@ class ImportRunnerFunctionalTest extends KernelTestCase
         ]);
 
         $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($result->getData()));
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         return $parser->reveal();
@@ -166,6 +167,7 @@ class ImportRunnerFunctionalTest extends KernelTestCase
         ]);
 
         $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($result->getData()));
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         $order = $this->prophesize(OrderInterface::class)->reveal();

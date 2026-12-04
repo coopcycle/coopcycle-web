@@ -1610,6 +1610,7 @@ tasks.imports.error.stalled: "La importación se detuvo porque no avanzaba desde
 tasks.imports.error.rolled_back: "Guardar las tareas falló en esta línea, y no se importó ninguna. Por favor, vuelve a importar el fichero."
 deliveries.imports.address_review.title: "Dirección a revisar: %address%"
 deliveries.imports.address_review.not_found: "Ningún resultado para la dirección «%address%», en la línea %row% del fichero importado %filename%."
+imports.too_many_rows: "Este archivo tiene más de %max% líneas, el máximo para una sola importación. No se ha importado nada: divídelo en varios archivos e impórtalos uno por uno."
 business.account.settings.link: Asociar a mi cuenta
 form.business_restaurant_group.restaurants_with_menu: Restaurantes con menú
 form.business_restaurant_group.restaurant: Restaurante

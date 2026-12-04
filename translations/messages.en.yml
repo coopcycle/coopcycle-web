@@ -1814,6 +1814,7 @@ tasks.imports.error.stalled: "The import was stopped because it had not made any
 tasks.imports.error.rolled_back: "Saving the tasks failed on this line, and none were imported. Please import the file again."
 deliveries.imports.address_review.title: "Address to review: %address%"
 deliveries.imports.address_review.not_found: "No result for the address \"%address%\", on line %row% of the imported file %filename%."
+imports.too_many_rows: "That file has more than %max% rows, the most a single import can hold. Nothing was imported: please split it into several files, and import each of them."
 business.account.settings.link: Link with my account
 form.business_restaurant_group.restaurants_with_menu: Restaurants with menu
 form.business_restaurant_group.restaurant: Restaurant
