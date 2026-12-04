@@ -372,11 +372,8 @@ checkout.breadcrumb.payment: Płatność
 form.geojson_upload.file: Plik
 form.store_type.pricing_rule_set.label: Cennik
 form.store_type.create_orders.label: Utwórz zamówienia
-form.delivery.vehicle.VEHICLE_BIKE: Rower
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Rower cargo
 form.store_type.setAsDefault.label: Ustaw jako domyślny adres
 form.store_type.time_slot.label: Przedział czasu
-form.delivery.vehicle.placeholder: Wybierz rodzaj pojazdu
 task.type.PICKUP: Odbiór
 form.store_type.pricing_rule_set.placeholder: Wybierz cennik
 form.delivery.pickup.label: Adres odbioru
@@ -385,7 +382,6 @@ form.delivery.pickup.address_placeholder: Nazwa ulicy i numer domu, dzielnica, k
 form.delivery.dropoff.label: Adres dostawy
 form.delivery.weight.label: Waga
 form.delivery.weight.help: Proszę wskazać wagę w gramach (1kg = 1000g)
-form.delivery.vehicle.label: Rowe czy rower cargo?
 form.delivery.pickup.doneBefore.label: Data i czas odbioru
 form.delivery.dropoff.doneBefore.label: Data i czas dostawy
 form.delivery.distance.label: Dystans
@@ -474,8 +470,6 @@ form.settings.currency_code.label: Waluta
 form.delivery_embed.name.label: Imię
 form.delivery_embed.name.help: Twoje imię lub nazwa firmy
 form.delivery_embed.telephone.label: Numer telefonu
-form.delivery_embed.vehicle.disclaimer: Rowerem cargo dostarczamy przedmioty większe
-  niż 50x40x20cm i/lub powyżej 6kg.
 form.registration.username.help: "Twoja nazwa użytkownika nie może być dłuższa niż\
   \ 15 znaków. Nazwa użytkownika może zawierać tylko znaki alfanumeryczne (litery\
   \ A-Z, cyfry 0-9) z wyjątkiem znaku podkreślenia.\n"
@@ -524,7 +518,6 @@ stores.manage: Zarządzaj
 stores.settings: Ustawienia
 form.credit_note.name.help: Nazwa promocji, która będzie wyświetlana w koszyku
 form.resend_confirmation_email.submit.label: Wyślij email ponownie
-form.embed_settings.with_vehicle.label: Dodaj wybór pojazdu
 form.embed_settings.with_weight.label: Zapytaj o wagę towarów
 form.time_slot.name.label: Nazwa
 form.time_slot.interval.label: Przedział

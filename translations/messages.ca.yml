@@ -290,17 +290,13 @@ form.store_type.pricing_rule_set.label: Preu
 form.store_type.prefill_pickup_address.label: Omple l’adreça de recollida automàtica
   prèviament
 form.store_type.create_orders.label: Crear comandes
-form.delivery.vehicle.VEHICLE_BIKE: Bicicleta
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Bicicleta de càrrega
 form.store_type.pricing_rule_set.placeholder: Trieu un preu
 form.store_type.setAsDefault.label: Definiu com a adreça predeterminada
 form.store_type.defaultAddress.label: Adreça predeterminada
 form.store_type.time_slot.label: Franja horària
-form.delivery.vehicle.placeholder: Trieu un tipus de vehicle
 form.delivery.pickup.label: Direcció de recollida
 form.delivery.dropoff.label: Adreça de lliurament
 form.delivery.weight.label: Pes
-form.delivery.vehicle.label: Bicicleta normal o bicicleta de càrrega?
 form.delivery.pickup.doneBefore.label: Data i horari de recollida
 form.delivery.dropoff.doneBefore.label: Data i horari de lliurament
 form.delivery.distance.label: Distància
@@ -411,8 +407,6 @@ form.settings.currency_code.label: Moneda
 form.delivery_embed.name.label: Nom
 form.delivery_embed.name.help: El vostre nom o nom de l'empresa
 form.delivery_embed.telephone.label: Número de telèfon
-form.delivery_embed.vehicle.disclaimer: Lliurem amb bicicleta de càrrega articles
-  de més de 50x40x20 (cm) i/o el pes dels quals excedeixi els 6 kg.
 form.registration.username.help: "El vostre nom d’usuari no pot ser superior a 15\
   \ caràcters. Un nom d'usuari només pot contenir caràcters alfanumèrics (lletres\
   \ A-Z, números 0-9) a excepció dels guions baixos.\n"
@@ -489,7 +483,6 @@ form.credit_note.amount.label: Import
 form.credit_note.name.label: Nom
 form.credit_note.name.help: El nom de la promoció que es mostrarà al Cistell de compra
 form.resend_confirmation_email.submit.label: Torna a enviar el correu electrònic
-form.embed_settings.with_vehicle.label: Afegiu l'opció del vehicle
 form.time_slot.name.label: Nom
 form.time_slot_choice.start_time.label: Hora d'inici
 form.time_slot_choice.end_time.label: Temps de finalització

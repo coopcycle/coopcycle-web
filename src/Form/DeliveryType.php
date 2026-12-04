@@ -9,7 +9,6 @@ use AppBundle\Entity\TimeSlot;
 use AppBundle\Service\RoutingInterface;
 use Carbon\Carbon;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvents;
@@ -30,17 +29,6 @@ class DeliveryType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        if (true === $options['with_vehicle']) {
-            $builder->add('vehicle', ChoiceType::class, [
-                'required' => true,
-                'choices'  => $this->getVehicleChoices(),
-                'placeholder' => 'form.delivery.vehicle.placeholder',
-                'label' => 'form.delivery.vehicle.label',
-                'multiple' => false,
-                'expanded' => true,
-            ]);
-        }
-
         $builder->addEventListener(FormEvents::POST_SET_DATA, function (FormEvent $event) use ($options) {
 
             $form = $event->getForm();
@@ -127,7 +115,6 @@ class DeliveryType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Delivery::class,
-            'with_vehicle' => false,
             'with_weight' => true,
             'with_time_slot' => null,
             'with_package_set' => null,
@@ -136,14 +123,6 @@ class DeliveryType extends AbstractType
 
         $resolver->setAllowedTypes('with_time_slot', ['null', TimeSlot::class]);
         $resolver->setAllowedTypes('with_package_set', ['null', PackageSet::class]);
-    }
-
-    private function getVehicleChoices()
-    {
-        return [
-            $this->translator->trans('form.delivery.vehicle.VEHICLE_BIKE') => Delivery::VEHICLE_BIKE,
-            $this->translator->trans('form.delivery.vehicle.VEHICLE_CARGO_BIKE') => Delivery::VEHICLE_CARGO_BIKE,
-        ];
     }
 
     public function getBlockPrefix()

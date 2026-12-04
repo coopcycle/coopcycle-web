@@ -373,8 +373,6 @@ form.geojson_upload.file: Arquivo
 form.store_type.pricing_rule_set.label: Precificação
 form.store_type.prefill_pickup_address.label: Preencher endereço de coleta automaticamente
 form.store_type.create_orders.label: Criar pedidos
-form.delivery.vehicle.VEHICLE_BIKE: Bicicleta
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Bicicleta de carga
 form.store_type.pricing_rule_set.placeholder: Escolher precificação
 form.store_type.setAsDefault.label: Marcar como endereço padrão
 form.store_type.defaultAddress.label: Endereço padrão
@@ -382,7 +380,6 @@ form.store_type.time_slot.label: Horário
 form.store_type.package_set.label: Conjunto de embalagem
 form.store_type.weight_required.label: Exigir preenchimento de peso
 form.store_type.packages_required.label: Exigir preenchimento de embalagem
-form.delivery.vehicle.placeholder: Escolhe tipo de veículo
 form.delivery.pickup.label: Endereço de coleta
 form.delivery.pickup.address_placeholder: Número da casa e nome da rua, bairro, CEP,
   cidade
@@ -391,7 +388,6 @@ form.delivery.dropoff.address_placeholder: Número da casa e nome da rua, bairro
   cidade
 form.delivery.weight.label: Peso
 form.delivery.weight.help: Favor especificar peso em gramas (1 quilo = 1000 gramas)
-form.delivery.vehicle.label: Bicicleta ao bicicleta de carga?
 form.delivery.pickup.doneBefore.label: Data e hora de coleta
 form.delivery.dropoff.doneBefore.label: Data e hora de entrega
 form.delivery.distance.label: Distância
@@ -512,8 +508,6 @@ form.settings.currency_code.label: Moeda
 form.delivery_embed.name.label: Nome
 form.delivery_embed.name.help: Seu nome o nome da empresa
 form.delivery_embed.telephone.label: Telefone
-form.delivery_embed.vehicle.disclaimer: Nós entregamos por bicliceta de carga itens
-  maiores que 50x40x20cm e/ou mais pesados que 6kg.
 form.registration.username.help: "Seu nome de usuário não pode ser maior que 15 caracteres.\
   \ Um nome de usuário pode apenas conter caracteres alfanuméricos (letras A-Z, números\
   \ 0-9) com excessão de sublinhados (_).\n"
@@ -618,7 +612,6 @@ form.credit_note.name.help: O nome da promoção que será exibido no carrinho
 form.credit_note.restaurant.help: A promoção será utilizável apenas quando pedindo
   neste restaurante. Deixe em branco para aplicar para todos os restaurantes.
 form.resend_confirmation_email.submit.label: Enviar email novamente
-form.embed_settings.with_vehicle.label: Adicionar opção de veículo
 form.embed_settings.with_weight.label: Solicitar peso das mercadorias
 form.time_slot.name.label: Nome
 form.time_slot.interval.label: Intervalo

@@ -13,6 +13,7 @@ use AppBundle\Entity\Sylius\OrderRepository;
 use AppBundle\Entity\Sylius\PricingRulesBasedPrice;
 use AppBundle\Form\Checkout\CheckoutPayment;
 use AppBundle\Form\Checkout\CheckoutPaymentType;
+use AppBundle\Form\DeliveryEmbedFlow;
 use AppBundle\Form\DeliveryEmbedType;
 use AppBundle\Pricing\PricingManager;
 use AppBundle\Service\OrderManager;
@@ -56,13 +57,19 @@ class EmbedController extends AbstractController
         return [];
     }
 
-    private function doCreateDeliveryForm(Request $request, bool $readRequest = true): FormInterface
+    /**
+     * A form covering every field of the delivery at once, which is what the
+     * summary page needs to replay a finished submission in a single submit.
+     * The steps of the flow each know only their own slice.
+     *
+     * @see DeliveryEmbedFlow
+     */
+    private function doCreateDeliveryForm(Request $request): FormInterface
     {
         $deliveryForm = $this->getDeliveryForm($request);
 
         $options = [
             'with_weight'      => $deliveryForm->getWithWeight(),
-            'with_vehicle'     => $deliveryForm->getWithVehicle(),
             'with_time_slot'   => $deliveryForm->getTimeSlot(),
             'with_package_set' => $deliveryForm->getPackageSet(),
         ];
@@ -70,15 +77,8 @@ class EmbedController extends AbstractController
         // When a store is configured on the form, the deliveries it creates are
         // attached to it instead of staying standalone. Forms without a store
         // keep the previous behaviour.
-        $delivery = $deliveryForm->createDelivery();
-
-        if ($readRequest) {
-            if ($d = $this->getDeliveryFromRequest($request)) {
-                $delivery = $d;
-            }
-        }
-
-        return $this->formFactory->createNamed('delivery', DeliveryEmbedType::class, $delivery, $options);
+        return $this->formFactory->createNamed(
+            'delivery', DeliveryEmbedType::class, $deliveryForm->createDelivery(), $options);
     }
 
     private function findOrCreateCustomer($email, PhoneNumber $telephone, CanonicalizerInterface $canonicalizer)
@@ -147,6 +147,7 @@ class EmbedController extends AbstractController
 
     #[Route(path: '/forms/{hashid}', name: 'embed_delivery_start')]
     public function deliveryStartAction($hashid, Request $request,
+        DeliveryEmbedFlow $flow,
         PricingManager $pricingManager,
         EntityManagerInterface $entityManager)
     {
@@ -154,50 +155,156 @@ class EmbedController extends AbstractController
             $this->container->get('profiler')->disable();
         }
 
-        $form = $this->doCreateDeliveryForm($request);
+        $deliveryForm = $this->getDeliveryForm($request);
 
-        $form->handleRequest($request);
+        $flow->setDeliveryForm($deliveryForm);
+        // A fresh Delivery: the flow replays the data of every previous step
+        // onto it when it binds.
+        $flow->bind($deliveryForm->createDelivery());
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        $form = $flow->createForm();
 
-            $delivery = $form->getData();
+        if ($flow->isValid($form)) {
 
-            $price = $pricingManager->getPrice($delivery, $this->getPricingRuleSet($request));
+            $flow->saveCurrentStepData($form);
+
+            if ($flow->nextStep()) {
+
+                // Redirect rather than render, so that every step gets its own
+                // URL and a refresh does not resubmit the step.
+                return $this->redirectToRoute('embed_delivery_start', [
+                    'hashid' => $hashid,
+                    'data'   => $flow->getStorage()->getHashid(),
+                    'step'   => $flow->getCurrentStepNumber(),
+                ]);
+            }
+
+            $delivery = $flow->getFormData();
+
+            $price = $pricingManager->getPrice($delivery, $deliveryForm->getPricingRuleSet());
 
             if (null === $price) {
 
                 $message = $this->translator->trans('delivery.price.error.priceCalculation', [], 'validators');
                 $form->addError(new FormError($message));
 
-            } else  {
+            } else {
 
-                $submission = new DeliveryFormSubmission();
-                $submission->setDeliveryForm($this->getDeliveryForm($request));
-                $submission->setData(serialize($request->request->all($form->getName())));
+                $submission = $flow->getStorage()->getSubmission();
+                $submissionHashid = $flow->getStorage()->getHashid();
+
+                // Capture the payload before reset(), which drops the step data
+                // through the storage.
+                $data = $this->mergeStepData($flow);
+
+                $flow->reset();
+
+                $submission->setData(serialize($data));
                 $submission->setPrice($price);
+                $submission->setFlowData(null);
 
-                $entityManager->persist($submission);
                 $entityManager->flush();
-
-                $hashids = new Hashids($this->getParameter('secret'), 12);
 
                 return $this->redirectToRoute('embed_delivery_summary', [
                     'hashid' => $hashid,
-                    'data' => $hashids->encode($submission->getId()),
+                    'data' => $submissionHashid,
                 ]);
-
             }
         }
 
         return $this->render('embed/delivery/start.html.twig', [
             'form' => $form->createView(),
+            'flow' => $flow,
             'hashid' => $hashid,
-            'delivery_form' => $this->getDeliveryForm($request),
+            'steps' => $this->breadcrumbSteps($flow, $flow->getCurrentStepNumber()),
+            'delivery_form' => $deliveryForm,
         ]);
+    }
+
+    /**
+     * Flattens the per-step payloads into the single "delivery[...]" array the
+     * summary page replays through DeliveryEmbedType.
+     *
+     * array_replace_recursive, not array_merge_recursive: the latter turns
+     * scalars sharing a key into arrays, which would corrupt the task data.
+     */
+    private function mergeStepData(DeliveryEmbedFlow $flow): array
+    {
+        $merged = [];
+
+        foreach ($flow->getStepData() as $stepData) {
+            $merged = array_replace_recursive($merged, $stepData);
+        }
+
+        return $merged;
+    }
+
+    /**
+     * An icon per breadcrumb step, so that narrow screens can show those
+     * instead of the labels, which do not fit side by side.
+     */
+    private const BREADCRUMB_ICONS = [
+        'embed.step.itinerary'      => 'lucide:map-pin',
+        'embed.step.packages'       => 'lucide:package',
+        'embed.step.contact'        => 'lucide:user',
+        'embed.breadcrumb.summary'  => 'lucide:receipt',
+        'embed.breadcrumb.confirm'  => 'lucide:circle-check',
+    ];
+
+    /**
+     * The steps shown in the breadcrumb: the flow's own steps, minus the
+     * skipped ones, followed by the summary and confirmation pages, which are
+     * not part of the flow.
+     *
+     * $currentStepNumber is the step being shown, or 0 once the flow is behind
+     * us and the summary page is showing.
+     *
+     * @return array<int, array{label: string, icon: string|null, done: bool, current: bool}>
+     */
+    private function breadcrumbSteps(DeliveryEmbedFlow $flow, int $currentStepNumber): array
+    {
+        $onSummary = 0 === $currentStepNumber;
+        $steps = [];
+
+        foreach ($flow->getSteps() as $step) {
+            // Skipping is normally evaluated while binding; on the summary page
+            // there is no bound flow, so evaluate it here.
+            $step->evaluateSkipping(max($currentStepNumber, 1), $flow);
+
+            if ($step->isSkipped()) {
+                continue;
+            }
+
+            $label = (string) $step->getLabel();
+
+            $steps[] = [
+                'label' => $label,
+                'icon' => self::BREADCRUMB_ICONS[$label] ?? null,
+                'done' => $onSummary || $step->getNumber() <= $currentStepNumber,
+                'current' => !$onSummary && $step->getNumber() === $currentStepNumber,
+            ];
+        }
+
+        // The flow ends once the delivery is priced; these two are plain pages.
+        $steps[] = [
+            'label' => 'embed.breadcrumb.summary',
+            'icon' => self::BREADCRUMB_ICONS['embed.breadcrumb.summary'],
+            'done' => $onSummary,
+            'current' => $onSummary,
+        ];
+        $steps[] = [
+            'label' => 'embed.breadcrumb.confirm',
+            'icon' => self::BREADCRUMB_ICONS['embed.breadcrumb.confirm'],
+            'done' => false,
+            'current' => false,
+        ];
+
+        return $steps;
     }
 
     #[Route(path: '/forms/{hashid}/summary', name: 'embed_delivery_summary')]
     public function deliverySummaryAction($hashid, Request $request,
+        DeliveryEmbedFlow $flow,
         OrderRepository $orderRepository,
         OrderManager $orderManager,
         OrderFactory $orderFactory,
@@ -212,10 +319,17 @@ class EmbedController extends AbstractController
 
         $submission = $this->getDeliverySubmissionFromRequest($request);
 
-        if (null === $submission) {
+        // An incomplete submission is a wizard still in progress: it has no
+        // price yet and its data holds an empty payload.
+        if (null === $submission || !$submission->isComplete()) {
 
             return $this->redirectToRoute('embed_delivery_start', ['hashid' => $hashid]);
         }
+
+        // Only used to render the breadcrumb; the summary page itself is not a
+        // step of the flow.
+        $flow->setDeliveryForm($this->getDeliveryForm($request));
+        $steps = $this->breadcrumbSteps($flow, 0);
 
         $form = $this->doCreateDeliveryForm($request);
 
@@ -294,6 +408,7 @@ class EmbedController extends AbstractController
 
                         return $this->render('embed/delivery/summary.html.twig', [
                             'hashid' => $hashid,
+                            'steps' => $steps,
                             'delivery' => $delivery,
                             'price' => $price,
                             'price_excluding_tax' => ($order->getTotal() - $order->getTaxTotal()),
@@ -317,6 +432,7 @@ class EmbedController extends AbstractController
                 } else {
                     return $this->render('embed/delivery/summary.html.twig', [
                         'hashid' => $hashid,
+                        'steps' => $steps,
                         'delivery' => $delivery,
                         'price' => $price,
                         'price_excluding_tax' => ($order->getTotal() - $order->getTaxTotal()),
@@ -350,6 +466,7 @@ class EmbedController extends AbstractController
 
             return $this->render('embed/delivery/summary.html.twig', [
                 'hashid' => $hashid,
+                'steps' => $steps,
                 'delivery' => $delivery,
                 'price' => $price,
                 'price_excluding_tax' => ($order->getTotal() - $order->getTaxTotal()),
@@ -370,33 +487,6 @@ class EmbedController extends AbstractController
     private function getDeliveryForm(Request $request): ?DeliveryForm
     {
         return $this->decode($request->get('hashid'));
-    }
-
-    private function getDeliveryFromRequest(Request $request): ?Delivery
-    {
-        $submission = $this->getDeliverySubmissionFromRequest($request);
-
-        if (null === $submission) {
-
-            return null;
-        }
-
-        $form = $this->doCreateDeliveryForm($request, false);
-        $formData = unserialize($submission->getData());
-
-        $form->submit($formData);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            return $form->getData();
-        }
-
-        return null;
-    }
-
-    private function getPricingRuleSet(Request $request)
-    {
-        return $this->getDeliveryForm($request)->getPricingRuleSet();
     }
 
     private function getDeliverySubmissionFromRequest(Request $request): ?DeliveryFormSubmission

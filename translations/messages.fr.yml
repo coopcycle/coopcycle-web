@@ -387,8 +387,6 @@ form.store_type.pricing_rule_set.warning.list: La tarification n'est pas configu
 form.store_type.prefill_pickup_address.label: Remplir automatiquement l'adresse de
   retrait
 form.store_type.create_orders.label: Créer des commandes
-form.delivery.vehicle.VEHICLE_BIKE: Vélo
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Vélo cargo
 form.store_type.pricing_rule_set.placeholder: Choisissez une tarification
 form.store_type.setAsDefault.label: Définir comme adresse par défaut
 form.store_type.defaultAddress.label: Adresse par défaut
@@ -396,14 +394,12 @@ form.store_type.time_slot.label: Tranche horaire
 form.store_type.weight_required.label: Exiger le poids
 form.store_type.packages_required.label: Exiger la marchandise
 form.store_type.packages_required.disabled_help: Veuillez configurer un ensemble de paquets dʼabord
-form.delivery.vehicle.placeholder: Choisissez un type de véhicule
 form.delivery.pickup.label: Retrait
 form.delivery.pickup.address_placeholder: Entrez l'adresse de retrait
 form.delivery.dropoff.label: Dépôt
 form.delivery.dropoff.address_placeholder: Entrez l'adresse de dépôt
 form.delivery.weight.label: Poids
 form.delivery.weight.help: Veuillez indiquer le poids en grammes (1kg = 1000g)
-form.delivery.vehicle.label: Vélo classique, ou vélo cargo ?
 form.delivery.pickup.doneBefore.label: Heure de retrait
 form.delivery.dropoff.doneBefore.label: Heure de dépôt
 form.delivery.distance.label: Distance
@@ -434,8 +430,6 @@ form.payment.refund_amount.help: Le montant que vous indiquez sera remboursé au
 form.delivery_embed.name.label: Nom
 form.delivery_embed.name.help: Votre nom ou le nom de l'entreprise
 form.delivery_embed.telephone.label: Numéro de téléphone
-form.delivery_embed.vehicle.disclaimer: Nous livrons en vélo cargo les objets de plus
-  de 50x40x20 (cm) ou dont le poids excède 6kg.
 form.address.streetAddress.label: Adresse
 form.address.streetAddress.error.noLatLng: Veuillez sélectionner une adresse dans
   la liste déroulante
@@ -682,7 +676,6 @@ form.embed_settings.name.help: Visible uniquement par les administrateurs, pour 
 form.embed_settings.store.label: Magasin
 form.embed_settings.store.placeholder: Aucun magasin
 form.embed_settings.store.help: Les livraisons commandées via ce formulaire seront rattachées à ce magasin
-form.embed_settings.with_vehicle.label: Ajouter le choix du type de véhicule
 form.embed_settings.with_weight.label: Demander le poids de la marchandise
 form.embed_settings.banner_content.label: "Message personnalisé"
 form.embed_settings.banner_content.preview: "Aperçu du message personnalisé"
@@ -820,6 +813,12 @@ embed.delivery.iframe_code: Utilisez le code HTML ci-dessous pour intégrer le f
 embed.breadcrumb.start: Information
 embed.breadcrumb.summary: Résumé
 embed.breadcrumb.confirm: Confirmation
+embed.step.itinerary: Adresses
+embed.step.packages: Colis
+embed.step.contact: Contact
+embed.flow.back: Retour
+embed.flow.next: Suivant
+embed.flow.finish: Suivant
 embed.payment.heading: Payer ma commande
 embed.delivery.summary.title: Résumé de votre commande
 embed.delivery.use_form_below: Utilisez le formulaire ci-dessous pour payer votre

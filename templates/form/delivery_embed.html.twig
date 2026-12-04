@@ -1,11 +1,22 @@
 {% extends 'form/delivery.html.twig' %}
 
+{# The task is split across steps of the flow: the address and its timing on one,
+   what is being delivered on the next. @see AppBundle\Form\DeliveryEmbedFlow
+
+   On the packages step a pickup carries no fields at all, since packages and
+   weight belong to the dropoff -- so it would render as a bare "Pickup"
+   heading. And with only the dropoff left to show, naming it "Dropoff" says
+   nothing either. The "Pickup"/"Dropoff" headings only earn their place where
+   both tasks are on screen, i.e. on the addresses step. #}
 {% block task_embed_row %}
+{% if form.address is defined or form.packages is defined or form.weight is defined %}
 <div id="{{ form.vars.id }}" data-form="task">
 
-  {{ form_label(form) }}
+  {% if form.address is defined %}
+    {{ form_label(form) }}
 
-  {{ form_row(form.address, { label: false }) }}
+    {{ form_row(form.address, { label: false }) }}
+  {% endif %}
 
   {% if form.doneBefore is defined %}
     {{ form_row(form.doneBefore, { label: 'form.delivery.' ~ (form.vars.data.type|lower) ~ '.doneBefore.label' }) }}
@@ -24,13 +35,7 @@
   {% endif %}
 
 </div>
-{% endblock %}
-
-{% block _delivery_vehicle_widget %}
-<div class="alert alert-info mb-4">
-  {{ 'form.delivery_embed.vehicle.disclaimer'|trans }}
-</div>
-{{ block('delivery_vehicle_widget') }}
+{% endif %}
 {% endblock %}
 
 {% block _delivery_tasks_entry_row %}
