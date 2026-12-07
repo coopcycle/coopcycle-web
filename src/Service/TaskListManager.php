@@ -3,6 +3,7 @@
 namespace AppBundle\Service;
 
 use ApiPlatform\Api\IriConverterInterface;
+use ApiPlatform\Metadata\Exception\ItemNotFoundException;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskList;
 use AppBundle\Entity\TaskList\Item;
@@ -501,7 +502,23 @@ class TaskListManager {
 
         return array_values(array_filter($newItemsIris, function ($newItemIri) use ($taskList, $date) {
 
-            $taskOrTour = $this->iriConverter->getResourceFromIri($newItemIri);
+            try {
+                $taskOrTour = $this->iriConverter->getResourceFromIri($newItemIri);
+            } catch (ItemNotFoundException $e) {
+                // The item is gone. A board left open while someone else
+                // deleted a task still holds its IRI, and drags it. Dropping
+                // it is the same answer as for a task from another day: the
+                // rest of the gesture goes through, and the client finds out
+                // what happened the next time it loads.
+                $this->logger->warning(sprintf(
+                    'Skipping %s on %s\'s task list for %s: no such item',
+                    $newItemIri,
+                    $taskList->getCourier()->getUsername(),
+                    $date
+                ));
+
+                return false;
+            }
 
             // Tours carry their own date; only tasks are checked here.
             if (!$taskOrTour instanceof Task) {
