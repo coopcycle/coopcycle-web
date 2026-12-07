@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Sylius\ProductVariant;
 use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Entity\Sylius\TaxRate;
+use AppBundle\Form\Type\ProductTaxCategoryChoiceLoader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -38,6 +39,8 @@ class MigrateLegacyTaxesCommand extends Command
      */
     private const SERVICE_CATEGORIES = ['SERVICE', 'SERVICE_TAX_EXEMPT'];
 
+    private const BATCH_SIZE = 500;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly string $country
@@ -67,10 +70,12 @@ class MigrateLegacyTaxesCommand extends Command
 
         $legacy = $this->getLegacyCategoriesInUse();
 
+        // Still worth checking what is stranded: an instance can have no legacy
+        // category left and yet not be ready for the flag.
         if (empty($legacy)) {
-            $io->success('No product uses a legacy tax category, nothing to migrate.');
+            $io->text('No product uses a legacy tax category, nothing to migrate.');
 
-            return Command::SUCCESS;
+            return $this->reportStranded($io);
         }
 
         $baseRates = $this->getBaseRatesByAmount();
@@ -89,7 +94,14 @@ class MigrateLegacyTaxesCommand extends Command
 
         foreach ($legacy as $row) {
 
-            $amount = self::normalizeAmount($row['amount']);
+            // A category carrying several different amounts has no single rate
+            // to be equivalent to, so there is nothing to match it on.
+            if (count($row['amounts']) !== 1) {
+                $unmatched[] = $row;
+                continue;
+            }
+
+            $amount = $row['amounts'][0];
 
             if (!isset($baseRates[$amount])) {
                 $unmatched[] = $row;
@@ -103,8 +115,8 @@ class MigrateLegacyTaxesCommand extends Command
             ['legacy category', 'rate', 'amount', 'products', 'target category', 'target rate'],
             array_map(fn (array $row): array => [
                 $row['category_code'],
-                $row['rate_code'],
-                sprintf('%s%%', $row['amount'] * 100),
+                $row['rate_codes'],
+                self::formatAmounts($row['amounts']),
                 $row['variants'],
                 $row['target']->getCategory()->getCode(),
                 $row['target']->getCode(),
@@ -120,8 +132,8 @@ class MigrateLegacyTaxesCommand extends Command
                 ['legacy category', 'rate', 'amount', 'products'],
                 array_map(fn (array $row): array => [
                     $row['category_code'],
-                    $row['rate_code'],
-                    sprintf('%s%%', $row['amount'] * 100),
+                    $row['rate_codes'],
+                    self::formatAmounts($row['amounts']),
                     $row['variants'],
                 ], $unmatched)
             );
@@ -135,17 +147,40 @@ class MigrateLegacyTaxesCommand extends Command
                 array_sum(array_column($plan, 'variants'))
             ));
 
+            // What would still be stranded afterwards. Worth knowing before the
+            // write rather than after it, since it decides whether migrating is
+            // enough to take this instance off the flag.
+            $remaining = array_filter(
+                $this->getStrandedCategories(),
+                fn (array $row): bool => !in_array(
+                    $row['category_code'],
+                    array_column($plan, 'category_code'),
+                    true
+                )
+            );
+
+            if (!empty($remaining)) {
+                $io->warning(
+                    'These would still be on a category the form will not offer, '
+                        . 'and this command cannot move them:'
+                );
+                $io->table(
+                    ['category', 'products'],
+                    array_map(fn (array $row): array => [
+                        $row['category_code'],
+                        $row['variants'],
+                    ], $remaining)
+                );
+            }
+
             return Command::SUCCESS;
         }
 
         $migrated = 0;
         foreach ($plan as $row) {
-            $migrated += $this->migrate($row['category_code'], $row['target']->getCategory());
-            $io->writeln(sprintf(
-                '  %s -> %s',
-                $row['category_code'],
-                $row['target']->getCategory()->getCode()
-            ));
+            $targetCode = $row['target']->getCategory()->getCode();
+            $migrated += $this->migrate($row['category_code'], $targetCode);
+            $io->writeln(sprintf('  %s -> %s', $row['category_code'], $targetCode));
         }
 
         $io->success(sprintf(
@@ -154,11 +189,48 @@ class MigrateLegacyTaxesCommand extends Command
             $migrated
         ));
 
+        return $this->reportStranded($io);
+    }
+
+    /**
+     * Says plainly whether the instance is now safe to take off the flag.
+     * Without it the only signal is the absence of an error, which does not
+     * cover a category the legacy query never looked at — nor an instance that
+     * had nothing to migrate in the first place.
+     */
+    private function reportStranded(SymfonyStyle $io): int
+    {
+        $stranded = $this->getStrandedCategories();
+
+        if (!empty($stranded)) {
+            $io->error(
+                'Products remain on categories the form will not offer once '
+                    . 'COOPCYCLE_LEGACY_TAXES is 0. Do not flip the flag yet:'
+            );
+            $io->table(
+                ['category', 'products'],
+                array_map(fn (array $row): array => [
+                    $row['category_code'],
+                    $row['variants'],
+                ], $stranded)
+            );
+
+            return Command::FAILURE;
+        }
+
+        $io->success('Every product is on a category the form offers; the flag can be set to 0.');
+
         return Command::SUCCESS;
     }
 
     /**
      * Categories with a country-less rate and at least one product on them.
+     *
+     * Grouped by category, not by rate: a category holding more than one
+     * country-less rate would otherwise appear once per rate, be migrated once
+     * per rate, and have its products counted once per rate in the dry run.
+     * Such a category is reported with every amount it carries, so that
+     * execute() can refuse it rather than pick one of them.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -166,23 +238,33 @@ class MigrateLegacyTaxesCommand extends Command
     {
         $sql = <<<SQL
             SELECT c.code AS category_code,
-                   r.code AS rate_code,
-                   r.amount AS amount,
+                   string_agg(DISTINCT r.code, ', ') AS rate_codes,
+                   array_agg(DISTINCT r.amount) AS amounts,
                    count(DISTINCT v.id) AS variants
             FROM sylius_tax_category c
             JOIN sylius_tax_rate r ON r.category_id = c.id
             JOIN sylius_product_variant v ON v.tax_category_id = c.id
             WHERE (r.country IS NULL OR r.country = '')
               AND c.code NOT IN (:service_categories)
-            GROUP BY c.code, r.code, r.amount
+            GROUP BY c.code
             ORDER BY count(DISTINCT v.id) DESC
             SQL;
 
-        return $this->entityManager->getConnection()->executeQuery(
+        $rows = $this->entityManager->getConnection()->executeQuery(
             $sql,
             ['service_categories' => self::SERVICE_CATEGORIES],
             ['service_categories' => \Doctrine\DBAL\ArrayParameterType::STRING]
         )->fetchAllAssociative();
+
+        return array_map(function (array $row): array {
+            // array_agg comes back as the Postgres literal "{0.10000,0.20000}".
+            $row['amounts'] = array_map(
+                self::normalizeAmount(...),
+                explode(',', trim((string) $row['amounts'], '{}'))
+            );
+
+            return $row;
+        }, $rows);
     }
 
     /**
@@ -221,32 +303,99 @@ class MigrateLegacyTaxesCommand extends Command
         return number_format((float) $amount, 5, '.', '');
     }
 
+    private static function formatAmounts(array $amounts): string
+    {
+        return implode(', ', array_map(
+            fn (string $amount): string => sprintf('%s%%', (float) $amount * 100),
+            $amounts
+        ));
+    }
+
     /**
      * Repointed through the ORM rather than with an UPDATE, so that the entity
      * listeners a product change normally triggers still run.
+     *
+     * Done in batches, each one flushed and then cleared: the largest instance
+     * on the list has 23k products, and holding every one of them in the unit
+     * of work for the length of the run is what would make this fall over.
+     * The ids are collected up front rather than iterated, because clearing
+     * while walking a result set is not safe.
      */
-    private function migrate(string $legacyCategoryCode, TaxCategory $target): int
+    private function migrate(string $legacyCategoryCode, string $targetCategoryCode): int
     {
-        $variants = $this->entityManager->getRepository(ProductVariant::class)
+        $ids = $this->entityManager->getRepository(ProductVariant::class)
             ->createQueryBuilder('v')
+            ->select('v.id')
             ->join(TaxCategory::class, 'c', \Doctrine\ORM\Query\Expr\Join::WITH, 'v.taxCategory = c.id')
             ->andWhere('c.code = :code')
             ->setParameter('code', $legacyCategoryCode)
             ->getQuery()
-            ->toIterable();
+            ->getSingleColumnResult();
 
         $count = 0;
-        foreach ($variants as $variant) {
-            $variant->setTaxCategory($target);
-            $count++;
 
-            if (0 === $count % 500) {
-                $this->entityManager->flush();
+        foreach (array_chunk($ids, self::BATCH_SIZE) as $chunk) {
+
+            // Re-read on every batch: the clear() below detaches it, and a
+            // detached category cannot be assigned to the next batch.
+            $target = $this->entityManager->getRepository(TaxCategory::class)
+                ->findOneBy(['code' => $targetCategoryCode]);
+
+            $variants = $this->entityManager->getRepository(ProductVariant::class)
+                ->createQueryBuilder('v')
+                ->andWhere('v.id IN (:ids)')
+                ->setParameter('ids', $chunk)
+                ->getQuery()
+                ->getResult();
+
+            foreach ($variants as $variant) {
+                $variant->setTaxCategory($target);
+                $count++;
             }
+
+            $this->entityManager->flush();
+            $this->entityManager->clear();
         }
 
-        $this->entityManager->flush();
-
         return $count;
+    }
+
+    /**
+     * Products left on a category the form will not offer once the flag is
+     * dropped. These are not legacy in the sense this command migrates — their
+     * rate has a country — but they are just as stranded: the category vanishes
+     * from the dropdown, and PriceWithTaxType requires one, so the shop cannot
+     * save the product at all.
+     *
+     * The service categories are excluded, as everywhere else here: every
+     * on-demand delivery ever ordered leaves a variant on SERVICE or
+     * SERVICE_TAX_EXEMPT (ProductVariantFactory::createForOnDemandDelivery),
+     * and those are not shop products and never reach the form.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getStrandedCategories(): array
+    {
+        $sql = <<<SQL
+            SELECT c.code AS category_code, count(DISTINCT v.id) AS variants
+            FROM sylius_tax_category c
+            JOIN sylius_product_variant v ON v.tax_category_id = c.id
+            WHERE c.code NOT IN (:product_categories)
+              AND c.code NOT IN (:service_categories)
+            GROUP BY c.code
+            ORDER BY count(DISTINCT v.id) DESC
+            SQL;
+
+        return $this->entityManager->getConnection()->executeQuery(
+            $sql,
+            [
+                'product_categories' => ProductTaxCategoryChoiceLoader::PRODUCT_TAX_CATEGORIES,
+                'service_categories' => self::SERVICE_CATEGORIES,
+            ],
+            [
+                'product_categories' => \Doctrine\DBAL\ArrayParameterType::STRING,
+                'service_categories' => \Doctrine\DBAL\ArrayParameterType::STRING,
+            ]
+        )->fetchAllAssociative();
     }
 }

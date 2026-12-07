@@ -16,12 +16,19 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ProductTaxCategoryChoiceLoader implements ChoiceLoaderInterface
 {
-    private static $serviceTaxCategories = [
+    public const SERVICE_TAX_CATEGORIES = [
         'SERVICE',
         'SERVICE_TAX_EXEMPT',
     ];
 
-    private static $otherTaxCategories = [
+    /**
+     * The categories a product may be taxed with once an instance is off
+     * COOPCYCLE_LEGACY_TAXES. Public because it is also what decides whether a
+     * product is still editable after the flag is dropped: anything outside
+     * this list disappears from the form, and MigrateLegacyTaxesCommand checks
+     * against it so the two cannot drift apart.
+     */
+    public const PRODUCT_TAX_CATEGORIES = [
         'DRINK',
         'DRINK_ALCOHOL',
         'FOOD',
@@ -47,12 +54,12 @@ class ProductTaxCategoryChoiceLoader implements ChoiceLoaderInterface
     public function loadChoiceList(?callable $value = null): ChoiceListInterface
     {
         $qb = $this->taxCategoryRepository->createQueryBuilder('c');
-        $qb->andWhere($qb->expr()->notIn('c.code', self::$serviceTaxCategories));
+        $qb->andWhere($qb->expr()->notIn('c.code', self::SERVICE_TAX_CATEGORIES));
 
         if ($this->legacyTaxes) {
-            $qb->andWhere($qb->expr()->notIn('c.code', self::$otherTaxCategories));
+            $qb->andWhere($qb->expr()->notIn('c.code', self::PRODUCT_TAX_CATEGORIES));
         } else {
-            $qb->andWhere($qb->expr()->in('c.code', self::$otherTaxCategories));
+            $qb->andWhere($qb->expr()->in('c.code', self::PRODUCT_TAX_CATEGORIES));
         }
 
         $categories = $qb->getQuery()->getResult();
