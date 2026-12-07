@@ -15,7 +15,7 @@ import {
   retimeTasks,
   unassignTasks,
 } from './actions'
-import { dragTaskSet, resolveDragTasks } from './dragShared'
+import { canRetime, dragTaskSet, resolveDragTasks } from './dragShared'
 
 const parseTourId = id => id.replace('tour:', '')
 
@@ -135,6 +135,16 @@ export function commitTimelineDrag(result, startMinuteOf) {
       return
     }
 
+    // What is already done keeps the window it was done against, even when it
+    // is carried along by a selection or by the tour it belongs to. Those two
+    // are the ways a finished task reaches this point at all: a block of its
+    // own is not draggable and has no resize handles.
+    const movable = tasks.filter(canRetime)
+
+    if (movable.length === 0) {
+      return
+    }
+
     if (result.mode === 'move') {
       // Nothing to do when the block only changed rows. `delta` is the whole
       // story for a move -- it is not for a resize, where the right handle
@@ -143,7 +153,7 @@ export function commitTimelineDrag(result, startMinuteOf) {
         return
       }
 
-      await dispatch(retimeTasks(tasks.map(task => ({
+      await dispatch(retimeTasks(movable.map(task => ({
         task,
         after: moveIso(task.after ?? task.doneAfter, delta),
         before: moveIso(task.before ?? task.doneBefore, delta),
@@ -156,7 +166,7 @@ export function commitTimelineDrag(result, startMinuteOf) {
     // selection or an order.
     const task = _.find(selectAllTasks(getState()), t => t['@id'] === subject.id)
 
-    if (!task) {
+    if (!task || !canRetime(task)) {
       return
     }
 

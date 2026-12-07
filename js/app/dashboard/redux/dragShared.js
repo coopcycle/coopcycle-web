@@ -26,6 +26,25 @@ import { isValidTasksMultiSelect, withOrderTasks } from './utils'
  */
 
 /**
+ * The statuses whose time window a dispatcher may still change.
+ *
+ * A task that is done, failed or cancelled has already happened, and the
+ * window on it is the record of when it was meant to happen. Moving that is
+ * rewriting history rather than planning: the courier's proof of delivery and
+ * the customer's notifications were all issued against the old window, and
+ * nothing downstream is told the dates moved.
+ *
+ * The server does not stop it -- TaskValidator only guards `type`, so a plain
+ * PUT of `after`/`before` goes through whatever the status -- so this is the
+ * guard.
+ */
+export const RETIMEABLE_STATUSES = [ 'TODO', 'DOING' ]
+
+export function canRetime(task) {
+  return RETIMEABLE_STATUSES.includes(task.status)
+}
+
+/**
  * Whether starting this drag should drop the current selection.
  *
  * Dragging something that is not part of the selection moves what the

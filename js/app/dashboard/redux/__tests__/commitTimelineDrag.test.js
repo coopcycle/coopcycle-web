@@ -3,6 +3,7 @@ import moment from 'moment'
 import { commitTimelineDrag } from '../commitTimelineDrag'
 import { createClient } from '../../utils/client'
 import { createStoreFromPreloadedState } from '../store'
+import { selectTasksByIds } from '../actions'
 import { dragTaskSet } from '../dragShared'
 import { storeFixture } from './storeFixture'
 
@@ -36,6 +37,10 @@ const moveOf = (overrides = {}) => ({
   alone: false,
   ...overrides,
 })
+
+const findTask = (store, iri) =>
+  Object.values(store.getState().logistics.entities.tasks.entities)
+    .find(task => task['@id'] === iri)
 
 const mockRequest = () => {
   const request = jest.fn(({ url, data }) =>
@@ -85,6 +90,66 @@ describe('commitTimelineDrag', () => {
 
     expect(urls).toEqual([ PICKUP ])
     expect(urls).not.toContain(DROPOFF)
+  })
+
+  /*
+   * A finished task keeps the window it was done against. Its own block
+   * offers no grab handle, so it only reaches a commit by being carried --
+   * inside a selection, or inside the tour it belongs to.
+   */
+
+  it('leaves a completed task alone when a selection carries it along', async () => {
+    const store = createStore()
+    const request = mockRequest()
+
+    // The dropoff is done; the pickup, still to do, is what gets dragged.
+    store.dispatch({
+      type: 'UPDATE_TASK',
+      task: { ...findTask(store, DROPOFF), status: 'DONE' },
+    })
+    store.dispatch(selectTasksByIds([ PICKUP, DROPOFF ]))
+
+    // The selection really is both halves, or this would pass for the wrong
+    // reason: dragging one half alone moves only that half anyway.
+    expect(store.getState().selectedTasks).toEqual([ PICKUP, DROPOFF ])
+
+    await store.dispatch(commitTimelineDrag(moveOf(), () => null))
+
+    const urls = request.mock.calls.map(([ sent ]) => sent.url)
+
+    expect(urls).toEqual([ PICKUP ])
+    expect(urls).not.toContain(DROPOFF)
+  })
+
+  it('does nothing when everything dragged is already finished', async () => {
+    const store = createStore()
+    const request = mockRequest()
+
+    store.dispatch({
+      type: 'UPDATE_TASK',
+      task: { ...findTask(store, PICKUP), status: 'CANCELLED' },
+    })
+
+    await store.dispatch(commitTimelineDrag(moveOf(), () => null))
+
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('refuses to resize a completed task', async () => {
+    const store = createStore()
+    const request = mockRequest()
+
+    store.dispatch({
+      type: 'UPDATE_TASK',
+      task: { ...findTask(store, PICKUP), status: 'DONE' },
+    })
+
+    await store.dispatch(commitTimelineDrag(
+      moveOf({ mode: 'resize-end', start: 0, end: 1379 }),
+      () => null,
+    ))
+
+    expect(request).not.toHaveBeenCalled()
   })
 
   it('moves the dragged window by the distance travelled', async () => {

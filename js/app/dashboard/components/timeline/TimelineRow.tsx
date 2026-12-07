@@ -10,6 +10,7 @@ import { netHours } from '../../../admin/shift-planning/utils/date'
 import {
   selectTaskListWeight,
 } from '../../../../shared/src/logistics/redux/selectors'
+import { canRetime } from '../../redux/dragShared'
 import { selectTourIdToColorMap } from '../../redux/selectors'
 import { selectTasksWithColor } from '../../../coopcycle-frontend-js/logistics/redux'
 import { setCurrentTask, toggleTask } from '../../redux/actions'
@@ -48,7 +49,10 @@ const entryId = (entry: Entry) => entry.kind === 'tour'
   ? `tour:${entry.item.tour['@id']}`
   : entry.item.task['@id']
 
-const MOVEABLE_STATUSES = [ 'TODO', 'DOING' ]
+// Declared in a JavaScript module, so it arrives here with no signature. The
+// same rule decides whether a block offers a grab handle and whether a commit
+// is allowed to move it, so the two cannot drift apart.
+const isRetimeable = canRetime as unknown as (task: Task) => boolean
 
 // Declared in a JavaScript module, so it arrives here with no signature.
 const taskListWeight = selectTaskListWeight as unknown as
@@ -191,7 +195,7 @@ export default function TimelineRow({
             selected={ selectedTasks.includes(entry.item.task['@id']) }
             loading={ false }
             dragging={ preview?.moving.has(entryId(entry)) ?? false }
-            draggable={ draggable && MOVEABLE_STATUSES.includes(entry.item.task.status) }
+            draggable={ draggable && isRetimeable(entry.item.task) }
             username={ username }
             label={ taskLabel(entry.item.task) }
             onPointerDown={ onPointerDown }
