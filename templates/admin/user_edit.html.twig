@@ -23,6 +23,27 @@
     <div class="tab-content pt-4">
       <div role="tabpanel" class="tab-pane active" id="profile">
     {% endif %}
+    {% if merge_candidate is defined and merge_candidate is not null %}
+      <div class="alert alert-warning">
+        <h4>
+          <i class="fa fa-exclamation-triangle"></i>
+          {% trans %}user.edit.email.merge.title{% endtrans %}
+        </h4>
+        <p>
+          {{ 'user.edit.email.merge.body'|trans({
+            '%email%': merge_candidate.email,
+            '%count%': merge_candidate_order_count
+          }) }}
+        </p>
+        <form method="post" action="{{ path('admin_user_merge_guest_customer', { username: user.username }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('admin_user_merge_guest_customer') }}">
+          <input type="hidden" name="email" value="{{ merge_candidate.email }}">
+          <button type="submit" class="btn btn-warning">
+            {% trans %}user.edit.email.merge.confirm{% endtrans %}
+          </button>
+        </form>
+      </div>
+    {% endif %}
     {{ form_start(form) }}
       {{ form_row(form.username) }}
       {% if form.email is defined %}

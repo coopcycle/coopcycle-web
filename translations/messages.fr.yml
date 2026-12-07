@@ -719,6 +719,17 @@ roles.ROLE_USER: Utilisateur
 user.edit.roles.help: Configurez les autorisations de l'utilisateur
 user.edit.enabled.label: Activé
 user.edit.disabled.label: Désactivé
+user.edit.email.already_used_by_account: >-
+  Cette adresse e-mail appartient déjà à un autre compte utilisateur. Deux
+  comptes ne peuvent pas être fusionnés ici.
+user.edit.email.merge.title: Cette adresse e-mail appartient à un client invité
+user.edit.email.merge.body: >-
+  « %email% » a été utilisée pour passer %count% commande(s) sans compte. La
+  fusion rattachera ces commandes, ainsi que les adresses enregistrées, à ce
+  compte utilisateur, puis changera l'adresse e-mail. La fiche client invité
+  est supprimée. Cette action est irréversible.
+user.edit.email.merge.confirm: Fusionner le client invité et changer l'e-mail
+user.edit.email.merge_done: Le client invité a été fusionné dans ce compte.
 user.edit.enabled.help: Un utilisateur désactivé est déconnecté et ne peut plus se
   connecter à la plateforme.
 user.profile.familyName: Nom

@@ -890,6 +890,17 @@ user.edit.enabled.label: Enabled
 user.edit.enabled.help: A deactivated user will be logged out and can't login back
   on the platform.
 user.edit.disabled.label: Disabled
+user.edit.email.already_used_by_account: >-
+  This email address already belongs to another user account. Two accounts
+  cannot be merged from here.
+user.edit.email.merge.title: This email address belongs to a guest customer
+user.edit.email.merge.body: >-
+  "%email%" was used to place %count% order(s) without an account. Merging
+  will attach those orders, and any saved addresses, to this user account,
+  and then change the email address. The guest customer record is deleted.
+  This cannot be undone.
+user.edit.email.merge.confirm: Merge the guest customer and change the email
+user.edit.email.merge_done: The guest customer was merged into this account.
 user.profile.familyName: Family name
 user.profile.givenName: Given name
 roles.ROLE_ADMIN.help: "Administrator: Full access to all features\n"

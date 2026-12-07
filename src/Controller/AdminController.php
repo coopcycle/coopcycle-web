@@ -89,6 +89,7 @@ use AppBundle\Message\ExportOrders;
 use AppBundle\Pricing\PricingManager;
 use AppBundle\Serializer\ApplicationsNormalizer;
 use AppBundle\Service\ActivityManager;
+use AppBundle\Service\CustomerMerger;
 use AppBundle\Service\DeliveryManager;
 use AppBundle\Service\EmailManager;
 use AppBundle\Service\OrderManager;
@@ -102,6 +103,7 @@ use AppBundle\Service\TimeSlotManager;
 use AppBundle\Sylius\Customer\CustomerInterface;
 use AppBundle\Sylius\Order\OrderInterface;
 use AppBundle\Sylius\Order\OrderFactory;
+use AppBundle\Validator\Constraints\GuestCustomerWithSameEmailExists;
 use AppBundle\Utils\Settings;
 use AppBundle\SearchQuery\Orders as OrdersSearchQuery;
 use Carbon\Carbon;
@@ -135,6 +137,8 @@ use Sylius\Component\Taxation\Resolver\TaxRateResolverInterface;
 use Sylius\Component\Taxation\Repository\TaxCategoryRepositoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bridge\Twig\Mime\BodyRenderer;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -746,7 +750,7 @@ class AdminController extends AbstractController
 
     #[Route(path: '/admin/user/{username}/edit', name: 'admin_user_edit')]
     public function userEditAction($username, Request $request, UserManagerInterface $userManager,
-        EntityManagerInterface $entityManager)
+        EntityManagerInterface $entityManager, CanonicalizerInterface $canonicalizer)
     {
         $user = $userManager->findUserByUsername($username);
         $this->accessControl($user);
@@ -830,13 +834,161 @@ class AdminController extends AbstractController
             $holidayRequests = $holidayRequestRepository->findByUser($user);
         }
 
+        [$mergeCandidate, $mergeCandidateOrderCount] =
+            $this->findGuestCustomerToMerge($editForm, $entityManager, $canonicalizer);
+
         return $this->render('admin/user_edit.html.twig', [
             'form' => $editForm->createView(),
             'user' => $user,
             'is_hr_admin' => $isHrAdmin,
             'employee_profile_form' => $employeeProfileForm?->createView(),
             'holiday_requests' => $holidayRequests,
+            'merge_candidate' => $mergeCandidate,
+            'merge_candidate_order_count' => $mergeCandidateOrderCount,
         ]);
+    }
+
+    /**
+     * The address the admin just typed belongs to a guest who ordered without
+     * ever creating an account. GuestCustomerWithSameEmailExistsValidator has
+     * already failed the form; this digs the guest out again so the template
+     * can offer to merge them in rather than leaving a dead end.
+     *
+     * @return array{0: ?CustomerInterface, 1: int}
+     */
+    private function findGuestCustomerToMerge(
+        FormInterface $editForm,
+        EntityManagerInterface $entityManager,
+        CanonicalizerInterface $canonicalizer): array
+    {
+        if (!$editForm->isSubmitted() || $editForm->isValid() || !$editForm->has('email')) {
+            return [null, 0];
+        }
+
+        $found = false;
+        foreach ($editForm->get('email')->getErrors() as $error) {
+            $cause = $error->getCause();
+            if ($cause instanceof ConstraintViolationInterface
+                && $cause->getCode() === GuestCustomerWithSameEmailExists::GUEST_CUSTOMER_WITH_SAME_EMAIL_EXISTS_ERROR) {
+                $found = true;
+                break;
+            }
+        }
+
+        if (!$found) {
+            return [null, 0];
+        }
+
+        $email = $editForm->get('email')->getData();
+
+        if (empty($email)) {
+            return [null, 0];
+        }
+
+        $customer = $entityManager->getRepository(Customer::class)->findOneBy([
+            'emailCanonical' => $canonicalizer->canonicalize($email),
+        ]);
+
+        if (null === $customer || $customer->hasUser()) {
+            return [null, 0];
+        }
+
+        return [$customer, $this->countRealOrders($entityManager, $customer)];
+    }
+
+    /**
+     * Carts are orders too, as far as the mapping is concerned. Telling an
+     * admin a guest has "4 past orders" when three of them are abandoned
+     * carts would be worse than saying nothing.
+     */
+    private function countRealOrders(EntityManagerInterface $entityManager, CustomerInterface $customer): int
+    {
+        return (int) $entityManager->getRepository(Order::class)
+            ->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->andWhere('o.customer = :customer')
+            ->andWhere('o.state != :cart')
+            ->setParameter('customer', $customer)
+            ->setParameter('cart', OrderInterface::STATE_CART)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Folds a guest's customer row into this user's, then applies the email
+     * change that collided with it in the first place.
+     */
+    #[Route(path: '/admin/user/{username}/merge-guest-customer', name: 'admin_user_merge_guest_customer', methods: ['POST'])]
+    public function userMergeGuestCustomerAction(
+        $username,
+        Request $request,
+        UserManagerInterface $userManager,
+        EntityManagerInterface $entityManager,
+        CustomerMerger $customerMerger,
+        CanonicalizerInterface $canonicalizer)
+    {
+        if (!$this->isCsrfTokenValid('admin_user_merge_guest_customer', $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $user = $userManager->findUserByUsername($username);
+
+        if (!$user) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->accessControl($user);
+
+        $email = $request->request->get('email');
+
+        if (empty($email)) {
+            throw $this->createNotFoundException();
+        }
+
+        // Re-run every check the form made. The posted address is just as
+        // untrusted here as it was there, and the database may have moved on
+        // since the warning was rendered.
+        $emailCanonical = $canonicalizer->canonicalize($email);
+
+        $guest = $entityManager->getRepository(Customer::class)
+            ->findOneBy(['emailCanonical' => $emailCanonical]);
+
+        if (null === $guest || $guest->getId() === $user->getCustomer()->getId()) {
+            throw $this->createNotFoundException();
+        }
+
+        if ($guest->hasUser() || null !== $userManager->findUserByEmail($email)) {
+            $this->addFlash('error', $this->translator->trans('user.edit.email.already_used_by_account'));
+
+            return $this->redirectToRoute('admin_user_edit', ['username' => $user->getUsername()]);
+        }
+
+        $userId = $user->getId();
+
+        $entityManager->wrapInTransaction(function () use (
+            $entityManager, $userManager, $customerMerger, $user, $guest, $email, $userId
+        ) {
+            // Raw SQL, and it deletes the guest row itself. That ordering is
+            // load-bearing: Doctrine commits UPDATEs before DELETEs, so
+            // letting a single flush do both would run the colliding email
+            // UPDATE while the guest row still held the address -- the very
+            // constraint violation this whole flow exists to avoid.
+            $customerMerger->merge($user->getCustomer(), $guest);
+
+            // Everything in memory is now stale: the orders we just
+            // re-pointed still reference a customer row that no longer
+            // exists, and $user->getCustomer() is a cached copy.
+            $entityManager->clear();
+
+            $reloaded = $entityManager->getRepository(User::class)->find($userId);
+
+            $reloaded->setEmail($email);
+            $userManager->updateUser($reloaded);
+        });
+
+        $this->addFlash('notice', $this->translator->trans('user.edit.email.merge_done'));
+
+        return $this->redirectToRoute('admin_user_edit', ['username' => $username]);
     }
 
     #[Route(path: '/admin/user/{username}/delete', name: 'admin_user_delete', methods: ['POST'])]

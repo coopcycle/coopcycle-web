@@ -6,6 +6,7 @@ use AppBundle\Entity\User;
 use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Store;
 use AppBundle\LoopEat\Client as LoopeatClient;
+use AppBundle\Validator\Constraints\GuestCustomerWithSameEmailExists as AssertGuestCustomerWithSameEmailExists;
 use libphonenumber\PhoneNumberFormat;
 use Misd\PhoneNumberBundle\Form\Type\PhoneNumberType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -22,6 +23,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\OptionsResolver\Options;
 
 class UpdateProfileType extends AbstractType
 {
@@ -75,6 +77,12 @@ class UpdateProfileType extends AbstractType
                 $form = $event->getForm();
                 $user = $event->getData();
 
+                // Only an admin may retype the address. Keep this in
+                // lockstep with the AssertGuestCustomerWithSameEmailExists
+                // gate in configureOptions(): Symfony silently drops
+                // violations aimed at a *disabled* field, so a constraint
+                // added while this is disabled would fail the form with
+                // nothing on screen to explain it.
                 $form
                     ->add('email', EmailType::class, [
                         'label' => 'profile.email',
@@ -160,5 +168,16 @@ class UpdateProfileType extends AbstractType
            'with_admin_controls' => true,
            'editable_roles' => []
         ));
+
+        // Scoped to this form on purpose, *not* registered globally on User:
+        // RegistrationInitializeListener adopts a returning guest's Customer
+        // at REGISTRATION_SUCCESS, which fires *after* validation -- a global
+        // constraint would reject every returning guest who signs up.
+        // Mirrors the email field's own 'disabled' => !$isAdmin.
+        $resolver->setDefault('constraints', function (Options $options) {
+            return $this->authorizationChecker->isGranted('ROLE_ADMIN')
+                ? [new AssertGuestCustomerWithSameEmailExists()]
+                : [];
+        });
     }
 }
