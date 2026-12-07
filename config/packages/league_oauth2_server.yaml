@@ -18,6 +18,7 @@ league_oauth2_server:
             - orders
             - orders:all
             - tasks:all
+            - subcontracting
         default:
             - deliveries
     persistence:

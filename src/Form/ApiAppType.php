@@ -26,6 +26,10 @@ use League\Bundle\OAuth2ServerBundle\OAuth2Grants;
 
 class ApiAppType extends AbstractType
 {
+    public function __construct(
+        private bool $subcontractingEnabled = false,
+    ) {}
+
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
@@ -38,6 +42,20 @@ class ApiAppType extends AbstractType
 
             $form = $event->getForm();
             $apiApp = $event->getData();
+
+            $scopeChoices = [
+                'form.api_app.scope.deliveries' => 'deliveries',
+                'form.api_app.scope.tasks' => 'tasks',
+                // The "orders" scope does not belong here,
+                // It is automatically added when in restaurant context
+                // 'form.api_app.scope.orders' => 'orders',
+                'form.api_app.scope.orders_all' => 'orders:all',
+                'form.api_app.scope.tasks_all' => 'tasks:all',
+            ];
+
+            if ($this->subcontractingEnabled) {
+                $scopeChoices['form.api_app.scope.subcontracting'] = 'subcontracting';
+            }
 
             $storeOptions = [
                 'class' => Store::class,
@@ -105,15 +123,7 @@ class ApiAppType extends AbstractType
                     ->add('scopes', ChoiceType::class, [
                         'label' => 'form.api_app.scopes.label',
                         'help' => 'form.api_app.scopes.help',
-                        'choices' => [
-                            'form.api_app.scope.deliveries' => 'deliveries',
-                            'form.api_app.scope.tasks' => 'tasks',
-                            // The "orders" scope does not belong here,
-                            // It is automatically added when in restaurant context
-                            // 'form.api_app.scope.orders' => 'orders',
-                            'form.api_app.scope.orders_all' => 'orders:all',
-                            'form.api_app.scope.tasks_all' => 'tasks:all',
-                        ],
+                        'choices' => $scopeChoices,
                         'expanded' => true,
                         'multiple' => true,
                         'mapped' => false,

@@ -1,0 +1,32 @@
+<script>
+(function () {
+  const removeLabel = {{ 'basics.delete'|trans|json_encode|raw }};
+
+  document.querySelectorAll('[data-collection]').forEach(function (collectionEl) {
+    const addButton = collectionEl.parentElement.querySelector('[data-collection-add]');
+
+    addButton.addEventListener('click', function () {
+      const index = parseInt(collectionEl.dataset.index, 10);
+      collectionEl.dataset.index = index + 1;
+
+      const item = document.createElement('div');
+      item.className = 'panel panel-default';
+      item.setAttribute('data-collection-item', '');
+      item.innerHTML = '<div class="panel-body">'
+        + collectionEl.dataset.prototype.replace(/__name__label__/g, '').replace(/__name__/g, index)
+        + '<button type="button" class="btn btn-link text-danger px-0" data-collection-remove>'
+        + '<i class="fa fa-trash mr-1"></i>' + removeLabel
+        + '</button></div>';
+
+      collectionEl.appendChild(item);
+    });
+
+    collectionEl.addEventListener('click', function (event) {
+      const removeButton = event.target.closest('[data-collection-remove]');
+      if (removeButton) {
+        removeButton.closest('[data-collection-item]').remove();
+      }
+    });
+  });
+})();
+</script>
