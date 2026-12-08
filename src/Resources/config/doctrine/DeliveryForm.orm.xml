@@ -7,6 +7,10 @@
     <field name="name" type="string" column="name" nullable="true"/>
     <field name="withWeight" type="boolean" column="with_weight"/>
     <field name="showHomepage" type="boolean" column="show_homepage"/>
+    <field name="overridePricingRuleSet" type="boolean" column="override_pricing_rule_set"/>
+    <field name="overrideTimeSlot" type="boolean" column="override_time_slot"/>
+    <field name="overridePackageSet" type="boolean" column="override_package_set"/>
+    <field name="overrideWithWeight" type="boolean" column="override_with_weight"/>
     <field name="bannerContent" type="text" column="banner_content" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">
       <gedmo:timestampable on="create"/>

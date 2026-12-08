@@ -178,16 +178,16 @@ class DeliveryEmbedFlow extends FormFlow
 
     private function getTimeSlot()
     {
-        return null !== $this->deliveryForm ? $this->deliveryForm->getTimeSlot() : null;
+        return null !== $this->deliveryForm ? $this->deliveryForm->getEffectiveTimeSlot() : null;
     }
 
     private function getPackageSet()
     {
-        return null !== $this->deliveryForm ? $this->deliveryForm->getPackageSet() : null;
+        return null !== $this->deliveryForm ? $this->deliveryForm->getEffectivePackageSet() : null;
     }
 
     private function getWithWeight(): bool
     {
-        return null !== $this->deliveryForm && (bool) $this->deliveryForm->getWithWeight();
+        return null !== $this->deliveryForm && $this->deliveryForm->getEffectiveWithWeight();
     }
 }

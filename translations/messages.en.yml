@@ -821,6 +821,14 @@ form.embed_settings.name.help: Only visible to administrators, to tell the forms
 form.embed_settings.store.label: Store
 form.embed_settings.store.placeholder: No store
 form.embed_settings.store.help: Deliveries ordered through this form will be attached to this store
+form.embed_settings.store.error.no_pricing_rule_set: The store "%store%" has no pricing configured; configure one on the store, or override it on this form
+form.embed_settings.pricing_rule_set.error.required: Choose a pricing
+form.embed_settings.override_pricing_rule_set.label: Override the store's pricing
+form.embed_settings.override_time_slot.label: Override the store's time slot
+form.embed_settings.override_package_set.label: Override the store's package set
+form.embed_settings.override_with_weight.label: Override the store's weight setting
+form.embed_settings.inherited: "Inherited from the store:"
+form.embed_settings.inherited.title: inherited from the store
 form.embed_settings.with_weight.label: Ask for weight of goods
 form.embed_settings.show_home_page.label: Show on Home Page
 form.embed_settings.banner_content.label: Custom message

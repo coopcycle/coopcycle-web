@@ -676,6 +676,14 @@ form.embed_settings.name.help: Visible uniquement par les administrateurs, pour 
 form.embed_settings.store.label: Magasin
 form.embed_settings.store.placeholder: Aucun magasin
 form.embed_settings.store.help: Les livraisons commandées via ce formulaire seront rattachées à ce magasin
+form.embed_settings.store.error.no_pricing_rule_set: Le magasin « %store% » n'a pas de tarification ; configurez-en une sur le magasin, ou remplacez-la sur ce formulaire
+form.embed_settings.pricing_rule_set.error.required: Choisissez une tarification
+form.embed_settings.override_pricing_rule_set.label: Remplacer la tarification du magasin
+form.embed_settings.override_time_slot.label: Remplacer la tranche horaire du magasin
+form.embed_settings.override_package_set.label: Remplacer l'ensemble de paquets du magasin
+form.embed_settings.override_with_weight.label: Remplacer le réglage de poids du magasin
+form.embed_settings.inherited: "Hérité du magasin :"
+form.embed_settings.inherited.title: hérité du magasin
 form.embed_settings.with_weight.label: Demander le poids de la marchandise
 form.embed_settings.banner_content.label: "Message personnalisé"
 form.embed_settings.banner_content.preview: "Aperçu du message personnalisé"

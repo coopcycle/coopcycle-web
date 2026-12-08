@@ -69,9 +69,9 @@ class EmbedController extends AbstractController
         $deliveryForm = $this->getDeliveryForm($request);
 
         $options = [
-            'with_weight'      => $deliveryForm->getWithWeight(),
-            'with_time_slot'   => $deliveryForm->getTimeSlot(),
-            'with_package_set' => $deliveryForm->getPackageSet(),
+            'with_weight'      => $deliveryForm->getEffectiveWithWeight(),
+            'with_time_slot'   => $deliveryForm->getEffectiveTimeSlot(),
+            'with_package_set' => $deliveryForm->getEffectivePackageSet(),
         ];
 
         // When a store is configured on the form, the deliveries it creates are
@@ -181,7 +181,13 @@ class EmbedController extends AbstractController
 
             $delivery = $flow->getFormData();
 
-            $price = $pricingManager->getPrice($delivery, $deliveryForm->getPricingRuleSet());
+            $pricingRuleSet = $deliveryForm->getEffectivePricingRuleSet();
+
+            // PricingManager prices a delivery with no rule set at 0. The admin
+            // form makes sure there is one, but an inherited rule set can still
+            // go away later on the store's side: refuse rather than deliver for
+            // free.
+            $price = null !== $pricingRuleSet ? $pricingManager->getPrice($delivery, $pricingRuleSet) : null;
 
             if (null === $price) {
 

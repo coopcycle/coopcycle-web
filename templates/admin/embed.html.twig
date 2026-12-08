@@ -13,7 +13,39 @@
   <h3>{% trans %}embed.delivery.title{% endtrans %}</h3>
 
   {{ form_start(embed_settings_form) }}
-    {{ form_widget(embed_settings_form) }}
+    {{ form_row(embed_settings_form.name) }}
+    {{ form_row(embed_settings_form.store) }}
+
+    {#
+      Each setting comes from the store, unless overridden. Without a store,
+      the override checkbox is hidden and the setting always applies.
+      The toggling is done by js/app/admin/embed-form.js.
+    #}
+    {% set settings = [
+      { key: 'pricing-rule-set', override: 'overridePricingRuleSet', field: 'pricingRuleSet' },
+      { key: 'time-slot',        override: 'overrideTimeSlot',       field: 'timeSlot' },
+      { key: 'package-set',      override: 'overridePackageSet',     field: 'packageSet' },
+      { key: 'with-weight',      override: 'overrideWithWeight',     field: 'withWeight' },
+    ] %}
+    {% for setting in settings %}
+      <div class="well well-sm" data-embed-setting="{{ setting.key }}">
+        <div data-embed-setting-override>
+          {{ form_row(embed_settings_form[setting.override]) }}
+        </div>
+        <p class="help-block mb-0" data-embed-setting-inherited>
+          {{ 'form.embed_settings.inherited'|trans }}
+          <strong data-embed-setting-inherited-value
+            data-none="{{ 'basics.none'|trans }}"
+            data-yes="{{ 'basics.yes'|trans }}"
+            data-no="{{ 'basics.no'|trans }}"></strong>
+        </p>
+        <div data-embed-setting-field>
+          {{ form_row(embed_settings_form[setting.field]) }}
+        </div>
+      </div>
+    {% endfor %}
+
+    {{ form_rest(embed_settings_form) }}
     <div class="form-group">
       <label>{{ 'form.embed_settings.banner_content.preview'|trans }}</label>
       <div class="border p-4" style="max-height: 400px; overflow: auto;">

@@ -50,19 +50,21 @@
       <td>
         {{ form.store ? form.store.name : '' }}
       </td>
-      <td>
-        {{ form.pricingRuleSet.name }}
+      {# What the form actually runs with; inherited settings are greyed out #}
+      {% set inherited_title = 'form.embed_settings.inherited.title'|trans %}
+      <td class="{{ form.store and not form.overridePricingRuleSet ? 'text-muted' }}" {% if form.store and not form.overridePricingRuleSet %}title="{{ inherited_title }}"{% endif %}>
+        {{ form.effectivePricingRuleSet ? form.effectivePricingRuleSet.name : '' }}
       </td>
-      <td>
-        {{ form.timeSlot ? form.timeSlot.name : '' }}
+      <td class="{{ form.store and not form.overrideTimeSlot ? 'text-muted' }}" {% if form.store and not form.overrideTimeSlot %}title="{{ inherited_title }}"{% endif %}>
+        {{ form.effectiveTimeSlot ? form.effectiveTimeSlot.name : '' }}
       </td>
-      <td>
-        {{ form.packageSet ? form.packageSet.name : '' }}
+      <td class="{{ form.store and not form.overridePackageSet ? 'text-muted' }}" {% if form.store and not form.overridePackageSet %}title="{{ inherited_title }}"{% endif %}>
+        {{ form.effectivePackageSet ? form.effectivePackageSet.name : '' }}
       </td>
       <td>
         <ul class="list-unstyled">
-          <li>
-            <i class="fa fa-{{ form.withWeight ? 'check' : 'times' }}"></i>
+          <li class="{{ form.store and not form.overrideWithWeight ? 'text-muted' }}" {% if form.store and not form.overrideWithWeight %}title="{{ inherited_title }}"{% endif %}>
+            <i class="fa fa-{{ form.effectiveWithWeight ? 'check' : 'times' }}"></i>
             {{ 'form.embed_settings.with_weight.label'|trans }}
           </li>
         </ul>

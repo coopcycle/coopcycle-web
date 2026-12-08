@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiFilter;
+use AppBundle\Entity\Delivery\PricingRuleSet;
 use Doctrine\Common\Collections\ArrayCollection;
 use Gedmo\Timestampable\Traits\Timestampable;
 
@@ -34,6 +35,23 @@ class DeliveryForm
     private ?string $bannerContent = null;
     private $withWeight = false;
     private $showHomepage = false;
+
+    /**
+     * When a store is configured, each of these says whether the form uses its
+     * own setting (true) or the store's (false).
+     *
+     * New forms inherit everything from their store; forms that existed before
+     * inheritance was introduced were migrated with every flag set, so that
+     * they keep using their own settings.
+     *
+     * Without a store, the flags are ignored and the form's own settings apply.
+     *
+     * @see https://github.com/coopcycle/coopcycle-web/issues/5432
+     */
+    private bool $overridePricingRuleSet = false;
+    private bool $overrideTimeSlot = false;
+    private bool $overridePackageSet = false;
+    private bool $overrideWithWeight = false;
     private $submissions;
 
     public function __construct()
@@ -219,6 +237,93 @@ class DeliveryForm
         $this->showHomepage = $showHomepage;
 
         return $this;
+    }
+
+    public function isOverridePricingRuleSet(): bool
+    {
+        return $this->overridePricingRuleSet;
+    }
+
+    public function setOverridePricingRuleSet(bool $overridePricingRuleSet): self
+    {
+        $this->overridePricingRuleSet = $overridePricingRuleSet;
+
+        return $this;
+    }
+
+    public function isOverrideTimeSlot(): bool
+    {
+        return $this->overrideTimeSlot;
+    }
+
+    public function setOverrideTimeSlot(bool $overrideTimeSlot): self
+    {
+        $this->overrideTimeSlot = $overrideTimeSlot;
+
+        return $this;
+    }
+
+    public function isOverridePackageSet(): bool
+    {
+        return $this->overridePackageSet;
+    }
+
+    public function setOverridePackageSet(bool $overridePackageSet): self
+    {
+        $this->overridePackageSet = $overridePackageSet;
+
+        return $this;
+    }
+
+    public function isOverrideWithWeight(): bool
+    {
+        return $this->overrideWithWeight;
+    }
+
+    public function setOverrideWithWeight(bool $overrideWithWeight): self
+    {
+        $this->overrideWithWeight = $overrideWithWeight;
+
+        return $this;
+    }
+
+    /**
+     * Whether the given setting comes from the store rather than from the form.
+     */
+    private function inheritsFromStore(bool $override): bool
+    {
+        return null !== $this->store && !$override;
+    }
+
+    /**
+     * The settings the form actually runs with: the store's when one is
+     * configured and the setting is not overridden, the form's own otherwise.
+     *
+     * Use these, not the plain getters, anywhere the form is put to use; the
+     * plain getters only expose what is stored on the form itself.
+     */
+    public function getEffectivePricingRuleSet(): ?PricingRuleSet
+    {
+        return $this->inheritsFromStore($this->overridePricingRuleSet) ?
+            $this->store->getPricingRuleSet() : $this->pricingRuleSet;
+    }
+
+    public function getEffectiveTimeSlot(): ?TimeSlot
+    {
+        return $this->inheritsFromStore($this->overrideTimeSlot) ?
+            $this->store->getTimeSlot() : $this->timeSlot;
+    }
+
+    public function getEffectivePackageSet(): ?PackageSet
+    {
+        return $this->inheritsFromStore($this->overridePackageSet) ?
+            $this->store->getPackageSet() : $this->packageSet;
+    }
+
+    public function getEffectiveWithWeight(): bool
+    {
+        return (bool) ($this->inheritsFromStore($this->overrideWithWeight) ?
+            $this->store->isWeightRequired() : $this->withWeight);
     }
 
     /**

@@ -46,7 +46,7 @@ class DeliveryForm
     public function createDeliveryFormView(DeliveryFormEntity $deliveryForm): FormView
     {
         return $this->formFactory->create(DeliveryEmbedItineraryType::class, $deliveryForm->createDelivery(), [
-            'with_time_slot' => $deliveryForm->getTimeSlot(),
+            'with_time_slot' => $deliveryForm->getEffectiveTimeSlot(),
         ])->createView();
     }
 
