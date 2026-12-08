@@ -14,6 +14,15 @@ class DeliveryFormSubmission
     private $price;
 
     /**
+     * Serialized step data of the multi-step form flow, while the wizard is in
+     * progress. Reset to null once the submission is complete, at which point
+     * $data holds the merged payload.
+     *
+     * @see \AppBundle\Form\FlowStorage\DeliveryFormFlowStorage
+     */
+    private ?string $flowData = null;
+
+    /**
      * @return mixed
      */
     public function getId()
@@ -79,5 +88,26 @@ class DeliveryFormSubmission
         $this->price = $price;
 
         return $this;
+    }
+
+    public function getFlowData(): ?string
+    {
+        return $this->flowData;
+    }
+
+    public function setFlowData(?string $flowData): self
+    {
+        $this->flowData = $flowData;
+
+        return $this;
+    }
+
+    /**
+     * A submission is complete once the whole flow has been walked, priced and
+     * merged into $data. Incomplete submissions are abandoned wizards.
+     */
+    public function isComplete(): bool
+    {
+        return null !== $this->price;
     }
 }

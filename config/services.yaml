@@ -1922,6 +1922,23 @@ services:
   AppBundle\Form\BusinessAccountRegistrationFlow:
     autoconfigure: true
 
+  # The embedded delivery form keeps its flow state in a DeliveryFormSubmission
+  # row keyed by a hashid in the URL, not in the session, so that it keeps
+  # working inside a third-party iframe with cookies blocked.
+  # @see AppBundle\Form\FlowStorage\DeliveryFormFlowStorage
+  AppBundle\Form\FlowStorage\DeliveryFormFlowStorage:
+    arguments:
+      $secret: '%secret%'
+
+  app.form.flow.data_manager.delivery_embed:
+    class: Craue\FormFlowBundle\Storage\DataManager
+    arguments: [ '@AppBundle\Form\FlowStorage\DeliveryFormFlowStorage' ]
+
+  AppBundle\Form\DeliveryEmbedFlow:
+    autoconfigure: true
+    arguments:
+      $embedDataManager: '@app.form.flow.data_manager.delivery_embed'
+
   proj4php\Proj4php:
     calls:
       - method: addDef

@@ -5,7 +5,8 @@
       <generator strategy="IDENTITY"/>
     </id>
     <field name="data" type="text" column="data"/>
-    <field name="price" type="integer" column="price"/>
+    <field name="price" type="integer" column="price" nullable="true"/>
+    <field name="flowData" type="text" column="flow_data" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">
       <gedmo:timestampable on="create"/>
     </field>
