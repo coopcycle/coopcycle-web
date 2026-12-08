@@ -3459,7 +3459,7 @@ class AdminController extends AbstractController
     }
 
     #[Route(path: '/admin/shifts', name: 'admin_shift_planning')]
-    public function shiftPlanningAction()
+    public function shiftPlanningAction(CubeJsTokenFactory $tokenFactory)
     {
         if (!$this->getParameter('shift_planning_enabled')) {
             throw $this->createNotFoundException();
@@ -3467,7 +3467,10 @@ class AdminController extends AbstractController
 
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        return $this->render('admin/shift_planning.html.twig', $this->auth([]));
+        return $this->render('admin/shift_planning.html.twig', $this->auth([
+            // For the Reports tab, which reads ClickHouse through Cube.js
+            'cube_token' => $tokenFactory->createToken(),
+        ]));
     }
 
     #[Route(path: '/admin/shop-collections/preview/{component}', name: 'admin_shop_collection_preview')]

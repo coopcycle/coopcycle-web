@@ -693,3 +693,101 @@
     margin: 0;
   }
 }
+
+// Reports tab
+.shift-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.shift-reports__muted {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.shift-reports__chart {
+  position: relative;
+  height: 300px;
+}
+
+.shift-reports__pie {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > canvas {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.shift-reports__pie-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 8px;
+  color: rgba(0, 0, 0, 0.65);
+
+  strong {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.88);
+  }
+}
+
+.shift-reports__card-toolbar {
+  margin-bottom: 8px;
+}
+
+.shift-reports__heatmap {
+  overflow-x: auto;
+
+  table {
+    border-collapse: separate;
+    border-spacing: 2px;
+    width: 100%;
+  }
+
+  th {
+    font-size: 11px;
+    font-weight: normal;
+    color: rgba(0, 0, 0, 0.45);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  tbody th {
+    text-align: right;
+    padding-right: 6px;
+  }
+
+  td {
+    height: 26px;
+    min-width: 12px;
+    border-radius: 2px;
+    background: #fafafa;
+
+    &:hover {
+      outline: 2px solid rgba(0, 0, 0, 0.65);
+      outline-offset: -1px;
+    }
+  }
+}
+
+.shift-reports__heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.shift-reports__heatmap-ramp {
+  display: inline-block;
+  width: 120px;
+  height: 8px;
+  border-radius: 4px;
+}

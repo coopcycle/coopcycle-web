@@ -40,6 +40,7 @@ import ActivitiesManager from './components/ActivitiesManager';
 import EmployeesManager from './components/EmployeesManager';
 import PublishWeekButton from './components/PublishWeekButton';
 import TimeTrackingView from './components/TimeTrackingView';
+import ReportsView from './components/reports/ReportsView';
 import { syncWeekToUrl, weekFromParams } from './utils/weekUrl';
 
 type View =
@@ -49,7 +50,8 @@ type View =
   | 'timesheet'
   | 'skills'
   | 'activities'
-  | 'hr';
+  | 'hr'
+  | 'reports';
 
 dayjs.extend(isoWeek);
 
@@ -195,7 +197,9 @@ const Planning = () => {
   const section =
     view === 'hr' || view === 'skills' || view === 'activities'
       ? 'employees'
-      : 'planning';
+      : view === 'reports'
+        ? 'reports'
+        : 'planning';
 
   return (
     <div className="shift-planning">
@@ -216,6 +220,14 @@ const Planning = () => {
             }
             onClick={() => setView('hr')}>
             {t('SHIFT_PLANNING_NAV_EMPLOYEES')}
+          </button>
+          <button
+            type="button"
+            className={
+              section === 'reports' ? 'shift-planning__nav-link--active' : ''
+            }
+            onClick={() => setView('reports')}>
+            {t('SHIFT_PLANNING_NAV_REPORTS')}
           </button>
         </nav>
         <Space>
@@ -312,6 +324,7 @@ const Planning = () => {
       {view === 'skills' && <SkillsManager />}
       {view === 'activities' && <ActivitiesManager />}
       {view === 'hr' && <EmployeesManager />}
+      {view === 'reports' && <ReportsView />}
       {isPlanningView && <ComplianceAlert weekStart={weekStart} />}
       {view === 'timesheet' && <TimeTrackingView weekStart={weekStart} />}
       {view === 'employee' && (

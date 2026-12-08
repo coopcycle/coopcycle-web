@@ -57,7 +57,7 @@ final class PayrollExporter
                 continue;
             }
 
-            $planned = self::netHours($shift->getStartsAt(), $shift->getEndsAt(), $shift->getBreakMinutes());
+            $planned = ShiftHours::netHours($shift->getStartsAt(), $shift->getEndsAt(), $shift->getBreakMinutes());
 
             foreach ($shift->getAssignments() as $assignment) {
                 /** @var User $user */
@@ -67,7 +67,7 @@ final class PayrollExporter
 
                 $adjustment = $assignment->getAdjustment();
                 $worked = null !== $adjustment
-                    ? self::netHours($adjustment->getStartsAt(), $adjustment->getEndsAt(), $adjustment->getBreakMinutes())
+                    ? ShiftHours::netHours($adjustment->getStartsAt(), $adjustment->getEndsAt(), $adjustment->getBreakMinutes())
                     : $planned;
 
                 $byUser[$username]['plannedHours'] += $planned;
@@ -109,13 +109,6 @@ final class PayrollExporter
         }
 
         return $rows;
-    }
-
-    private static function netHours(\DateTime $start, \DateTime $end, int $breakMinutes): float
-    {
-        $hours = ($end->getTimestamp() - $start->getTimestamp()) / 3600 - $breakMinutes / 60;
-
-        return max(0.0, $hours);
     }
 
     /**

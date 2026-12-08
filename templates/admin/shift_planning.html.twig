@@ -9,7 +9,9 @@
 {% endblock %}
 
 {% block content %}
-  <div id="react-root">
+  <div id="react-root"
+    data-cube-api-url="{{ cubejs_api_url }}"
+    data-cube-token="{{ cube_token }}">
     {# Managed with React #}
   </div>
 {% endblock %}

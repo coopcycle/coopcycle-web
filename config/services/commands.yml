@@ -256,6 +256,13 @@ services:
     tags:
       - { name: 'console.command', command: 'coopcycle:export:orders' }
 
+  AppBundle\Command\ExportShiftsCommand:
+    arguments:
+      $appName: '%env(COOPCYCLE_APP_NAME)%'
+      $shiftPlanningEnabled: '%shift_planning_enabled%'
+    tags:
+      - { name: 'console.command', command: 'coopcycle:export:shifts' }
+
   AppBundle\Command\MigrateLegacyTaxesCommand:
     arguments:
       $country: '%region_iso%'
