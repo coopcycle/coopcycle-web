@@ -168,6 +168,47 @@ Feature: Time tracking
       """
     Then the response status code should be 200
     And the JSON node "onDuty" should be false
+    # The courier's own clock-ins; the week isn't published, so no shift link
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "sarah" sends a "GET" request to "/api/me/time_tracking?week=2026-07-13"
+    Then the response status code should be 200
+    And the JSON should match:
+      """
+      {
+        "@context":"/api/contexts/ShiftTimeTracking",
+        "@id":"@string@",
+        "@type":"ShiftTimeTracking",
+        "week":"2026-07-13",
+        "enabled":true,
+        "entries":[],
+        "sessions":[
+          {
+            "startedAt":"@string@.startsWith('2026-07-13T08:52:00')",
+            "endedAt":"@string@.startsWith('2026-07-13T17:20:00')",
+            "workedMinutes":508,
+            "shift":null,
+            "activity":null
+          }
+        ]
+      }
+      """
+    Given the user "bob" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/shifts/publish_week" with body:
+      """
+      { "week": "2026-07-13" }
+      """
+    Then the response status code should be 204
+    Given the user "sarah" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "sarah" sends a "GET" request to "/api/me/time_tracking?week=2026-07-13"
+    Then the response status code should be 200
+    And the JSON node "entries[0].shift" should be equal to "/api/shifts/1"
+    And the JSON node "sessions[0].shift" should be equal to "/api/shifts/1"
+    And the JSON node "sessions[0].activity" should be equal to "delivery"
     Given the user "bob" is authenticated
     # Alice never clocked in: nothing to validate without explicit times
     When I add "Content-Type" header equal to "application/ld+json"

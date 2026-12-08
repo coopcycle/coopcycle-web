@@ -38,6 +38,7 @@ final class ShiftTimeTrackingProvider implements ProviderInterface
         $user = $me ? $this->security->getUser() : null;
 
         $entries = $this->timeTracker->entriesBetween($monday, $nextMonday, $user);
+        $sessions = [];
 
         if ($me) {
             // Couriers only see their published shifts (like /me/shifts)
@@ -46,12 +47,28 @@ final class ShiftTimeTrackingProvider implements ProviderInterface
             );
             $iris = array_map(fn (Shift $shift) => sprintf('/api/shifts/%d', $shift->getId()), $published);
             $entries = array_values(array_filter($entries, fn (array $entry) => in_array($entry['shift'], $iris, true)));
+
+            $sessions = array_map(function (array $session) use ($iris) {
+                $shift = $session['shift'];
+                $iri = null !== $shift ? sprintf('/api/shifts/%d', $shift->getId()) : null;
+                // Don't leak a shift from a week that isn't published yet
+                $visible = null !== $iri && in_array($iri, $iris, true);
+
+                return [
+                    'startedAt' => $session['startedAt'],
+                    'endedAt' => $session['endedAt'],
+                    'workedMinutes' => $session['workedMinutes'],
+                    'shift' => $visible ? $iri : null,
+                    'activity' => $visible ? $shift->getActivity() : null,
+                ];
+            }, $this->timeTracker->sessionsFor($user, $monday, $nextMonday));
         }
 
         return new ShiftTimeTracking(
             $monday->format('Y-m-d'),
             $this->config->isEnabled(),
-            $entries
+            $entries,
+            $sessions
         );
     }
 }

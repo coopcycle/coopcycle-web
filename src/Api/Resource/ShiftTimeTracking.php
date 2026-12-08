@@ -28,7 +28,8 @@ use Symfony\Component\Serializer\Annotation\Groups;
             uriTemplate: '/me/time_tracking',
             provider: ShiftTimeTrackingProvider::class,
             security: 'is_granted(\'ROLE_COURIER\')',
-            extraProperties: ['me' => true]
+            extraProperties: ['me' => true],
+            normalizationContext: ['groups' => ['shift_time_tracking', 'shift_time_tracking_me']]
         ),
         new Post(
             uriTemplate: '/shifts/time_tracking/validate',
@@ -55,10 +56,21 @@ final class ShiftTimeTracking
     #[Groups(['shift_time_tracking'])]
     public array $entries;
 
-    public function __construct(?string $week, bool $enabled, array $entries)
+    /**
+     * The courier's own duty sessions of the week (/me/time_tracking only),
+     * most recent first: [{startedAt, endedAt, workedMinutes, shift, activity}].
+     * shift/activity are the published shift the session counts against.
+     *
+     * @var array<int, array<string, mixed>>
+     */
+    #[Groups(['shift_time_tracking_me'])]
+    public array $sessions;
+
+    public function __construct(?string $week, bool $enabled, array $entries, array $sessions = [])
     {
         $this->week = $week;
         $this->enabled = $enabled;
         $this->entries = $entries;
+        $this->sessions = $sessions;
     }
 }

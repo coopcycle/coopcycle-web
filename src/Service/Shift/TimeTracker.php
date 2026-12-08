@@ -66,6 +66,49 @@ class TimeTracker
     }
 
     /**
+     * A user's own duty sessions (clock-in/out) overlapping [start, end), most
+     * recent first, each with the shift it counts against (null when none).
+     *
+     * @return array<int, array{startedAt: ?string, endedAt: ?string, workedMinutes: int, shift: ?Shift}>
+     */
+    public function sessionsFor(User $user, \DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        $sessions = $this->entityManager->getRepository(DutySession::class)
+            ->findOverlappingRange($start, $end, [$user]);
+
+        if (count($sessions) === 0) {
+            return [];
+        }
+
+        // Same matching as the timesheet, so both screens agree on which
+        // shift a session belongs to
+        $tolerance = new \DateInterval(sprintf('PT%dM', self::MATCH_TOLERANCE_MINUTES));
+        $assignments = $this->findAssignments(
+            \DateTime::createFromInterface($start)->sub($tolerance),
+            \DateTime::createFromInterface($end)->add($tolerance),
+            $user
+        );
+
+        $now = $this->now();
+
+        $shiftBySession = [];
+        foreach (self::match($assignments, $sessions, $now) as $entry) {
+            foreach ($entry['sessions'] as $session) {
+                $shiftBySession[spl_object_id($session)] = $entry['assignmentObject']->getShift();
+            }
+        }
+
+        $rows = array_map(fn (DutySession $session) => [
+            'startedAt' => self::format($session->getStartedAt()),
+            'endedAt' => self::format($session->getEndedAt()),
+            'workedMinutes' => self::minutesBetween($session->getStartedAt(), $session->getEndedAt() ?? $now),
+            'shift' => $shiftBySession[spl_object_id($session)] ?? null,
+        ], $sessions);
+
+        return array_reverse($rows);
+    }
+
+    /**
      * The normalized entry for a single assignment.
      */
     public function entryFor(ShiftAssignment $assignment): array
