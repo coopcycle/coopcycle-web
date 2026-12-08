@@ -8,6 +8,7 @@ import {
   Select,
   Slider,
   Space,
+  Switch,
   Tooltip,
 } from 'antd';
 import { SettingOutlined, UndoOutlined } from '@ant-design/icons';
@@ -19,7 +20,11 @@ import {
 import { LegalRules } from '../../../api/types';
 
 // Editable legal rules, in display order, with their unit and input step
-const LEGAL_RULES: { key: string; unit: 'h' | 'min' | 'weeks' | 'days'; step: number }[] = [
+const LEGAL_RULES: {
+  key: string;
+  unit: 'h' | 'min' | 'weeks' | 'days';
+  step: number;
+}[] = [
   { key: 'maxDailyHours', unit: 'h', step: 0.5 },
   { key: 'maxWeeklyHours', unit: 'h', step: 1 },
   { key: 'maxAvgWeeklyHours', unit: 'h', step: 1 },
@@ -40,6 +45,7 @@ export default function ShiftSettingsModal() {
   const [serviceLevel, setServiceLevel] = useState<number>(0.8);
   const [legalTemplate, setLegalTemplate] = useState<string | null>(null);
   const [legalOverrides, setLegalOverrides] = useState<LegalRules>({});
+  const [timeTracking, setTimeTracking] = useState<boolean>(false);
 
   const { data } = useGetShiftSettingsQuery();
   const [putShiftSettings, { isLoading }] = usePutShiftSettingsMutation();
@@ -50,6 +56,7 @@ export default function ShiftSettingsModal() {
       setServiceLevel(data.serviceLevel);
       setLegalTemplate(data.legal?.template ?? null);
       setLegalOverrides(data.legal?.rules ?? {});
+      setTimeTracking(!!data.timeTracking);
     }
   }, [open, data]);
 
@@ -59,6 +66,7 @@ export default function ShiftSettingsModal() {
         throughput,
         serviceLevel,
         legal: { template: legalTemplate, rules: legalOverrides },
+        timeTracking,
       }).unwrap();
       message.success(t('SHIFT_PLANNING_SAVED'));
       setOpen(false);
@@ -74,7 +82,9 @@ export default function ShiftSettingsModal() {
   // Effective value shown for a rule: the override if present (null = rule
   // disabled), otherwise the template default
   const legalValue = (key: string): number | null =>
-    key in legalOverrides ? legalOverrides[key] : (templateDefaults[key] ?? null);
+    key in legalOverrides
+      ? legalOverrides[key]
+      : (templateDefaults[key] ?? null);
 
   const setLegalValue = (key: string, value: number | null) => {
     setLegalOverrides(overrides => {
@@ -115,6 +125,28 @@ export default function ShiftSettingsModal() {
             {t('SHIFT_PLANNING_SAVE')}
           </Button>,
         ]}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+          }}>
+          <div>
+            <strong>{t('SHIFT_TIME_TRACKING_SETTING')}</strong>
+            <div className="text-muted">
+              {t('SHIFT_TIME_TRACKING_SETTING_HELP')}
+            </div>
+          </div>
+          <Switch
+            checked={timeTracking}
+            onChange={setTimeTracking}
+            aria-label={t('SHIFT_TIME_TRACKING_SETTING')}
+          />
+        </div>
+
+        <Divider />
+
         <p>{t('SHIFT_PLANNING_DEMAND_SETTINGS_HELP')}</p>
         <div
           style={{
@@ -206,7 +238,9 @@ export default function ShiftSettingsModal() {
                         icon={<UndoOutlined />}
                         disabled={!(key in legalOverrides)}
                         onClick={() =>
-                          setLegalOverrides(({ [key]: _removed, ...rest }) => rest)
+                          setLegalOverrides(
+                            ({ [key]: _removed, ...rest }) => rest,
+                          )
                         }
                       />
                     </Tooltip>

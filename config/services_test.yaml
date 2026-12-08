@@ -16,6 +16,12 @@ services:
 
     Tests\Behat\FeatureContext: ~
 
+    # The suite exercises time tracking whatever SHIFT_PLANNING_ENABLED says
+    # (.env.dist ships it off); the setting itself is still toggled per scenario
+    AppBundle\Service\Shift\TimeTrackingConfig:
+        arguments:
+            $shiftPlanningEnabled: true
+
     Fidry\AliceDataFixtures\LoaderInterface $fixturesLoader: '@fidry_alice_data_fixtures.loader.doctrine'
 
     AppBundle\EventListener\CarbonListener:

@@ -48,6 +48,13 @@ final class ShiftSettings
     public array $legal;
 
     /**
+     * Time tracking: couriers go on duty from the app, a shift counts from
+     * the moment they do.
+     */
+    #[Groups(['shift_settings'])]
+    public bool $timeTracking;
+
+    /**
      * The shipped templates with their default rule values, so the UI can
      * offer choices and show/reset defaults.
      *
@@ -60,11 +67,13 @@ final class ShiftSettings
         float $throughput = 0.0,
         float $serviceLevel = 0.0,
         array $legal = ['template' => null, 'rules' => []],
-        array $legalTemplates = [])
+        array $legalTemplates = [],
+        bool $timeTracking = false)
     {
         $this->throughput = $throughput;
         $this->serviceLevel = $serviceLevel;
         $this->legal = $legal;
         $this->legalTemplates = $legalTemplates;
+        $this->timeTracking = $timeTracking;
     }
 }

@@ -66,6 +66,8 @@ import {
   PlanningUser,
   ShiftSettings,
   PutShiftSettingsRequest,
+  ShiftTimeTracking,
+  ValidateShiftTimeRequest,
   EmployeeProfile,
   EmployeeProfilePayload,
   ReportShiftTimeRequest,
@@ -96,6 +98,7 @@ export const apiSlice = createApi({
   tagTypes: [
     'PricingRuleSet',
     'Shift',
+    'TimeTracking',
     'HolidayRequest',
     'AvailabilityRule',
     'ShiftSettings',
@@ -859,7 +862,27 @@ export const apiSlice = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: ['ShiftSettings'],
+      invalidatesTags: ['ShiftSettings', 'TimeTracking'],
+    }),
+
+    getShiftTimeTracking: builder.query<ShiftTimeTracking, { week: string }>({
+      query: ({ week }) => `api/shifts/time_tracking?week=${week}`,
+      providesTags: ['TimeTracking'],
+    }),
+    getMyTimeTracking: builder.query<ShiftTimeTracking, { week: string }>({
+      query: ({ week }) => `api/me/time_tracking?week=${week}`,
+      providesTags: ['TimeTracking'],
+    }),
+    validateShiftTime: builder.mutation<
+      ShiftTimeTracking,
+      ValidateShiftTimeRequest
+    >({
+      query: body => ({
+        url: 'api/shifts/time_tracking/validate',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['TimeTracking', 'Shift'],
     }),
 
     generateSchedule: builder.mutation<
@@ -961,7 +984,7 @@ export const apiSlice = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: ['Shift'],
+      invalidatesTags: ['Shift', 'TimeTracking'],
     }),
     unapplyFromShift: builder.mutation<Shift, Uri>({
       query: uri => ({
@@ -1050,6 +1073,9 @@ export const {
   useGetPlanningUsersQuery,
   useGetShiftSettingsQuery,
   usePutShiftSettingsMutation,
+  useGetShiftTimeTrackingQuery,
+  useGetMyTimeTrackingQuery,
+  useValidateShiftTimeMutation,
   useGenerateScheduleMutation,
   useBatchCreateShiftsMutation,
   useSyncDispatchMutation,

@@ -12,8 +12,9 @@ import {
   Popconfirm,
   Select,
   TimePicker,
+  Tooltip,
 } from 'antd';
-import { EllipsisOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, EllipsisOutlined } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
@@ -205,9 +206,7 @@ export default function ShiftModal({
     ? selectedUsers
         .map(uri => {
           const user = users.find(u => u['@id'] === uri);
-          const userSkillIds = new Set(
-            (user?.skills ?? []).map(s => s['@id']),
-          );
+          const userSkillIds = new Set((user?.skills ?? []).map(s => s['@id']));
           const missing = selectedSkills.filter(
             skillUri => !userSkillIds.has(skillUri),
           );
@@ -498,6 +497,15 @@ export default function ShiftModal({
                           end: wallClockTime(a.adjustment.endsAt),
                           break: a.adjustment.breakMinutes,
                         })}
+                        {a.adjustment.validatedAt && (
+                          <Tooltip
+                            title={t('SHIFT_TIME_TRACKING_STATUS_VALIDATED')}>
+                            <CheckCircleFilled
+                              className="shift-worked-time__validated"
+                              style={{ color: '#52c41a', marginLeft: 4 }}
+                            />
+                          </Tooltip>
+                        )}
                       </span>
                     ) : (
                       <span className="text-muted">

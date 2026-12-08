@@ -34,6 +34,22 @@ class ShiftTimeAdjustment
     #[Groups(['shift'])]
     protected ?UserInterface $reportedBy = null;
 
+    public const SOURCE_REPORT = 'report';
+    public const SOURCE_DUTY = 'duty';
+
+    #[Groups(['shift'])]
+    protected string $source = self::SOURCE_REPORT;
+
+    /**
+     * Set when a dispatcher validated these hours; cleared whenever they are
+     * changed afterwards by someone else's report.
+     */
+    #[Groups(['shift'])]
+    protected ?\DateTime $validatedAt = null;
+
+    #[Groups(['shift'])]
+    protected ?UserInterface $validatedBy = null;
+
     protected $createdAt;
 
     #[Groups(['shift'])]
@@ -112,6 +128,49 @@ class ShiftTimeAdjustment
     public function setReportedBy(?UserInterface $reportedBy): self
     {
         $this->reportedBy = $reportedBy;
+
+        return $this;
+    }
+
+    public function getSource(): string
+    {
+        return $this->source;
+    }
+
+    public function setSource(string $source): self
+    {
+        $this->source = $source;
+
+        return $this;
+    }
+
+    public function getValidatedAt(): ?\DateTime
+    {
+        return $this->validatedAt;
+    }
+
+    public function getValidatedBy(): ?UserInterface
+    {
+        return $this->validatedBy;
+    }
+
+    public function isValidated(): bool
+    {
+        return null !== $this->validatedAt;
+    }
+
+    public function validate(UserInterface $by, \DateTime $at): self
+    {
+        $this->validatedBy = $by;
+        $this->validatedAt = $at;
+
+        return $this;
+    }
+
+    public function invalidate(): self
+    {
+        $this->validatedBy = null;
+        $this->validatedAt = null;
 
         return $this;
     }

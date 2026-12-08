@@ -44,6 +44,7 @@ Feature: Settings
         "guest_checkout_enabled":@boolean@,
         "split_terms_and_conditions_and_privacy_policy":@boolean@,
         "shift_planning_enabled":@boolean@,
+        "shift_time_tracking_enabled":@boolean@,
         "average_preparation_time": @number@,
         "average_shipping_time": @number@,
         "motto": "@string@||@null@",

@@ -780,6 +780,10 @@ export type ShiftTimeAdjustment = {
   comment: string | null;
   reportedBy: PlanningUser | null;
   updatedAt: string;
+  // 'duty' = written from validated clock-in/out, 'report' = declared
+  source?: 'report' | 'duty';
+  validatedAt?: string | null;
+  validatedBy?: PlanningUser | null;
 };
 
 export type ShiftAssignment = {
@@ -979,12 +983,68 @@ export type ShiftSettings = JsonLdEntity & {
   serviceLevel: number;
   legal: LegalConfig;
   legalTemplates: Record<string, LegalTemplate>;
+  timeTracking: boolean;
 };
 
 export type PutShiftSettingsRequest = {
   throughput?: number;
   serviceLevel?: number;
   legal?: LegalConfig;
+  timeTracking?: boolean;
+};
+
+export type TimeTrackingStatus =
+  | 'upcoming'
+  | 'missing'
+  | 'open'
+  | 'pending'
+  | 'reported'
+  | 'validated';
+
+// Planned assignment vs the courier's duty sessions (clock-in/out)
+export type TimeTrackingEntry = {
+  assignment: number;
+  shift: Uri;
+  activity: string;
+  username: string;
+  fullName: string | null;
+  plannedStartsAt: string;
+  plannedEndsAt: string;
+  plannedBreakMinutes: number;
+  plannedMinutes: number;
+  clockIn: string | null;
+  clockOut: string | null;
+  startDeltaMinutes: number | null;
+  endDeltaMinutes: number | null;
+  workedMinutes: number;
+  gapMinutes: number;
+  sessions: { startedAt: string; endedAt: string | null }[];
+  status: TimeTrackingStatus;
+  adjustment: {
+    startsAt: string;
+    endsAt: string;
+    breakMinutes: number;
+    comment: string | null;
+    source: 'report' | 'duty';
+    validatedAt: string | null;
+    validatedBy: string | null;
+  } | null;
+};
+
+export type ShiftTimeTracking = JsonLdEntity & {
+  week: string | null;
+  enabled: boolean;
+  entries: TimeTrackingEntry[];
+};
+
+export type ValidateShiftTimeRequest = {
+  entries: {
+    assignment: number;
+    startsAt?: string;
+    endsAt?: string;
+    breakMinutes?: number;
+    comment?: string | null;
+  }[];
 };
 
 export type ComplianceViolation = {

@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { Button, Empty, Spin, Tooltip } from 'antd';
-import { FieldTimeOutlined, StarFilled } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  FieldTimeOutlined,
+  StarFilled,
+} from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
   useGetBankHolidaysQuery,
   useGetMeQuery,
   useGetMyShiftsQuery,
+  useGetMyTimeTrackingQuery,
+  useGetShiftSettingsQuery,
   useGetShiftActivitiesQuery,
 } from '../../../api/slice';
 import WeekNavigator from '../../../admin/shift-planning/components/WeekNavigator';
@@ -26,6 +32,12 @@ export default function MyShiftsWeek() {
 
   const [weekStart, setWeekStart] = useState<Dayjs>(() =>
     dayjs().startOf('isoWeek'),
+  );
+
+  const { data: shiftSettings } = useGetShiftSettingsQuery();
+  const { data: timeTracking } = useGetMyTimeTrackingQuery(
+    { week: weekStart.format('YYYY-MM-DD') },
+    { skip: !shiftSettings?.timeTracking },
   );
 
   const after = weekStart.format('YYYY-MM-DD');
@@ -88,10 +100,29 @@ export default function MyShiftsWeek() {
                   const adjustment = shift.assignments.find(
                     a => a.user.username === me?.username,
                   )?.adjustment;
+                  const clock = timeTracking?.entries.find(
+                    e => e.shift === shift['@id'],
+                  );
                   return (
                     <div key={shift['@id']}>
                       <ShiftCard shift={shift} activities={activities} />
                       <div className="my-shift-actual">
+                        {clock?.clockIn && (
+                          <span className="my-shift-actual__clock text-muted">
+                            {t('SHIFT_TIME_TRACKING_MY_CLOCK', {
+                              start: wallClockTime(clock.clockIn),
+                              end: clock.clockOut
+                                ? wallClockTime(clock.clockOut)
+                                : '…',
+                            })}
+                          </span>
+                        )}
+                        {adjustment?.validatedAt && (
+                          <Tooltip
+                            title={t('SHIFT_TIME_TRACKING_STATUS_VALIDATED')}>
+                            <CheckCircleFilled style={{ color: '#52c41a' }} />
+                          </Tooltip>
+                        )}
                         {adjustment && (
                           <span className="my-shift-actual__summary">
                             {t('SHIFT_TIME_REPORT_SUMMARY', {
