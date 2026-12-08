@@ -1220,6 +1220,10 @@ services:
       $edenredAuthorizationEndpoint: '%env(EDENRED_AUTHENTICATION_BASE_URL)%'
       $shiftPlanningEnabled: '%shift_planning_enabled%'
 
+  AppBundle\Service\Shift\TimeTrackingConfig:
+    arguments:
+      $shiftPlanningEnabled: '%shift_planning_enabled%'
+
   AppBundle\Transporter\ImportFromPoint: ~
   AppBundle\Transporter\ReportFromCC: ~
   AppBundle\Transporter\ImportFailureNotifier: ~

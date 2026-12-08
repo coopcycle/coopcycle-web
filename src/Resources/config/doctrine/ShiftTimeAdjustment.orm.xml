@@ -12,6 +12,12 @@
       </options>
     </field>
     <field name="comment" type="text" column="comment" nullable="true"/>
+    <field name="source" type="string" column="source" length="16" nullable="false">
+      <options>
+        <option name="default">report</option>
+      </options>
+    </field>
+    <field name="validatedAt" type="datetime" column="validated_at" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">
       <gedmo:timestampable on="create"/>
     </field>
@@ -24,6 +30,11 @@
     <many-to-one field="reportedBy" target-entity="AppBundle\Entity\User">
       <join-columns>
         <join-column name="reported_by_id" referenced-column-name="id" nullable="true" on-delete="SET NULL"/>
+      </join-columns>
+    </many-to-one>
+    <many-to-one field="validatedBy" target-entity="AppBundle\Entity\User">
+      <join-columns>
+        <join-column name="validated_by_id" referenced-column-name="id" nullable="true" on-delete="SET NULL"/>
       </join-columns>
     </many-to-one>
   </entity>

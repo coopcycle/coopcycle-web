@@ -826,7 +826,8 @@ Feature: Shifts
         "throughput":@double@,
         "serviceLevel":@double@,
         "legal":{"template":null,"rules":"@*@"},
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -848,7 +849,8 @@ Feature: Shifts
         "throughput":3.5,
         "serviceLevel":@double@,
         "legal":{"template":null,"rules":"@*@"},
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
 
@@ -1179,7 +1181,8 @@ Feature: Shifts
           "template":"ccn_transport_fr",
           "rules":{"maxDailyHours":11}
         },
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -1325,6 +1328,9 @@ Feature: Shifts
                 "@type":"User",
                 "username":"sarah"
               },
+              "source":"report",
+              "validatedAt":null,
+              "validatedBy":null,
               "updatedAt":"@string@.isDateTime()"
             }
           }

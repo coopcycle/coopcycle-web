@@ -13,6 +13,7 @@ import {
   useGetHolidayRequestsQuery,
   useGetPlanningUsersQuery,
   useGetShiftActivitiesQuery,
+  useGetShiftSettingsQuery,
   useGetShiftsQuery,
 } from '../../api/slice';
 import { Shift, Uri } from '../../api/types';
@@ -38,9 +39,17 @@ import SkillsManager from './components/SkillsManager';
 import ActivitiesManager from './components/ActivitiesManager';
 import EmployeesManager from './components/EmployeesManager';
 import PublishWeekButton from './components/PublishWeekButton';
+import TimeTrackingView from './components/TimeTrackingView';
 import { syncWeekToUrl, weekFromParams } from './utils/weekUrl';
 
-type View = 'employee' | 'calendar' | 'type' | 'skills' | 'activities' | 'hr';
+type View =
+  | 'employee'
+  | 'calendar'
+  | 'type'
+  | 'timesheet'
+  | 'skills'
+  | 'activities'
+  | 'hr';
 
 dayjs.extend(isoWeek);
 
@@ -171,8 +180,14 @@ const Planning = () => {
   // The week grids (employee/calendar/type) share the week navigator, the
   // week overview strip and the planning toolbar; skills/hr are standalone
   // management views
+  const { data: shiftSettings } = useGetShiftSettingsQuery();
+  const timeTrackingEnabled = !!shiftSettings?.timeTracking;
+
   const isPlanningView =
-    view === 'employee' || view === 'calendar' || view === 'type';
+    view === 'employee' ||
+    view === 'calendar' ||
+    view === 'type' ||
+    view === 'timesheet';
 
   // "Planning" covers the week grids; "Employees" groups the HR section
   // together with skills (a competency is an employee attribute) and
@@ -234,11 +249,19 @@ const Planning = () => {
                 value: 'calendar',
               },
               { label: t('SHIFT_PLANNING_VIEW_TYPE'), value: 'type' },
+              ...(timeTrackingEnabled || view === 'timesheet'
+                ? [
+                    {
+                      label: t('SHIFT_PLANNING_VIEW_TIMESHEET'),
+                      value: 'timesheet',
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>
       )}
-      {isPlanningView && (
+      {isPlanningView && view !== 'timesheet' && (
         <div className="shift-planning__toolbar">
           <Space wrap>
             <Badge count={pendingCount}>
@@ -290,6 +313,7 @@ const Planning = () => {
       {view === 'activities' && <ActivitiesManager />}
       {view === 'hr' && <EmployeesManager />}
       {isPlanningView && <ComplianceAlert weekStart={weekStart} />}
+      {view === 'timesheet' && <TimeTrackingView weekStart={weekStart} />}
       {view === 'employee' && (
         <Spin spinning={isFetching}>
           <EmployeeGrid
