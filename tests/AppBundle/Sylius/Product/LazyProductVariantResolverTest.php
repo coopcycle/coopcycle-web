@@ -83,15 +83,18 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $drink = new ProductOption();
         $drink->setCode(Uuid::uuid4()->toString());
         $drink->setCurrentLocale('en');
+        $drink->setFallbackLocale('en');
 
         $accompaniement = new ProductOption();
         $accompaniement->setCode(Uuid::uuid4()->toString());
         $accompaniement->setCurrentLocale('en');
+        $accompaniement->setFallbackLocale('en');
 
         $product->addOption($drink);
         $product->addOption($accompaniement);
@@ -99,21 +102,25 @@ class LazyProductVariantResolverTest extends KernelTestCase
         $soda = new ProductOptionValue();
         $soda->setCode(Uuid::uuid4()->toString());
         $soda->setCurrentLocale('en');
+        $soda->setFallbackLocale('en');
         $soda->setOption($drink);
 
         $beer = new ProductOptionValue();
         $beer->setCode(Uuid::uuid4()->toString());
         $beer->setCurrentLocale('en');
+        $beer->setFallbackLocale('en');
         $beer->setOption($drink);
 
         $salad = new ProductOptionValue();
         $salad->setCode(Uuid::uuid4()->toString());
         $salad->setCurrentLocale('en');
+        $salad->setFallbackLocale('en');
         $salad->setOption($accompaniement);
 
         $fries = new ProductOptionValue();
         $fries->setCode(Uuid::uuid4()->toString());
         $fries->setCurrentLocale('en');
+        $fries->setFallbackLocale('en');
         $fries->setOption($accompaniement);
 
         $variantWithSodaAndSalad = new ProductVariant();
@@ -185,30 +192,36 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $drink = new ProductOption();
         $drink->setCode(Uuid::uuid4()->toString());
         $drink->setCurrentLocale('en');
+        $drink->setFallbackLocale('en');
 
         $sauces = new ProductOption();
         $sauces->setCode(Uuid::uuid4()->toString());
         $sauces->setCurrentLocale('en');
+        $sauces->setFallbackLocale('en');
         $sauces->setAdditional(true);
 
         $soda = new ProductOptionValue();
         $soda->setCode(Uuid::uuid4()->toString());
         $soda->setCurrentLocale('en');
+        $soda->setFallbackLocale('en');
         $soda->setOption($drink);
 
         $ketchup = new ProductOptionValue();
         $ketchup->setCode(Uuid::uuid4()->toString());
         $ketchup->setCurrentLocale('en');
+        $ketchup->setFallbackLocale('en');
         $ketchup->setOption($sauces);
 
         $mustard = new ProductOptionValue();
         $mustard->setCode(Uuid::uuid4()->toString());
         $mustard->setCurrentLocale('en');
+        $mustard->setFallbackLocale('en');
         $mustard->setOption($sauces);
 
         $variantWithDrinksOnly = new ProductVariant();
@@ -266,30 +279,36 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $size = new ProductOption();
         $size->setCurrentLocale('en');
+        $size->setFallbackLocale('en');
         $size->setCode(Uuid::uuid4()->toString());
         $size->setAdditional(true);
 
         $sauces = new ProductOption();
         $sauces->setCurrentLocale('en');
+        $sauces->setFallbackLocale('en');
         $sauces->setCode(Uuid::uuid4()->toString());
         $sauces->setAdditional(true);
 
         $kingSize = new ProductOptionValue();
         $kingSize->setCurrentLocale('en');
+        $kingSize->setFallbackLocale('en');
         $kingSize->setCode(Uuid::uuid4()->toString());
         $kingSize->setOption($size);
 
         $ketchup = new ProductOptionValue();
         $ketchup->setCurrentLocale('en');
+        $ketchup->setFallbackLocale('en');
         $ketchup->setCode(Uuid::uuid4()->toString());
         $ketchup->setOption($sauces);
 
         $mustard = new ProductOptionValue();
         $mustard->setCurrentLocale('en');
+        $mustard->setFallbackLocale('en');
         $mustard->setCode(Uuid::uuid4()->toString());
         $mustard->setOption($sauces);
 
@@ -345,21 +364,25 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $ingredients = new ProductOption();
         $ingredients->setCurrentLocale('en');
+        $ingredients->setFallbackLocale('en');
         $ingredients->setCode(Uuid::uuid4()->toString());
         $ingredients->setAdditional(true);
         // setValuesRange
 
         $avocado = new ProductOptionValue();
         $avocado->setCurrentLocale('en');
+        $avocado->setFallbackLocale('en');
         $avocado->setCode(Uuid::uuid4()->toString());
         $avocado->setOption($ingredients);
 
         $bacon = new ProductOptionValue();
         $bacon->setCurrentLocale('en');
+        $bacon->setFallbackLocale('en');
         $bacon->setCode(Uuid::uuid4()->toString());
         $bacon->setOption($ingredients);
 
@@ -383,6 +406,7 @@ class LazyProductVariantResolverTest extends KernelTestCase
             ->will(function ($args) use ($product) {
                 $variant = new ProductVariant();
                 $variant->setCurrentLocale('en');
+                $variant->setFallbackLocale('en');
                 $variant->setProduct($product);
 
                 return $variant;
@@ -408,21 +432,25 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $ingredients = new ProductOption();
         $ingredients->setCurrentLocale('en');
+        $ingredients->setFallbackLocale('en');
         $ingredients->setCode(Uuid::uuid4()->toString());
         $ingredients->setAdditional(true);
         // setValuesRange
 
         $avocado = new ProductOptionValue();
         $avocado->setCurrentLocale('en');
+        $avocado->setFallbackLocale('en');
         $avocado->setCode(Uuid::uuid4()->toString());
         $avocado->setOption($ingredients);
 
         $bacon = new ProductOptionValue();
         $bacon->setCurrentLocale('en');
+        $bacon->setFallbackLocale('en');
         $bacon->setCode(Uuid::uuid4()->toString());
         $bacon->setOption($ingredients);
 
@@ -463,21 +491,25 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $ingredients = new ProductOption();
         $ingredients->setCurrentLocale('en');
+        $ingredients->setFallbackLocale('en');
         $ingredients->setCode(Uuid::uuid4()->toString());
         $ingredients->setAdditional(true);
         // setValuesRange
 
         $avocado = new ProductOptionValue();
         $avocado->setCurrentLocale('en');
+        $avocado->setFallbackLocale('en');
         $avocado->setCode(Uuid::uuid4()->toString());
         $avocado->setOption($ingredients);
 
         $bacon = new ProductOptionValue();
         $bacon->setCurrentLocale('en');
+        $bacon->setFallbackLocale('en');
         $bacon->setCode(Uuid::uuid4()->toString());
         $bacon->setOption($ingredients);
 
@@ -509,6 +541,7 @@ class LazyProductVariantResolverTest extends KernelTestCase
             ->will(function ($args) use ($product) {
                 $variant = new ProductVariant();
                 $variant->setCurrentLocale('en');
+                $variant->setFallbackLocale('en');
                 $variant->setProduct($product);
 
                 return $variant;
@@ -538,45 +571,54 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $option1 = new ProductOption();
         $option1->setCurrentLocale('en');
+        $option1->setFallbackLocale('en');
         $option1->setCode(Uuid::uuid4()->toString());
         $option1->setAdditional(false);
 
         $option2 = new ProductOption();
         $option2->setCurrentLocale('en');
+        $option2->setFallbackLocale('en');
         $option2->setCode(Uuid::uuid4()->toString());
         $option2->setAdditional(false);
 
         $option3 = new ProductOption();
         $option3->setCurrentLocale('en');
+        $option3->setFallbackLocale('en');
         $option3->setCode(Uuid::uuid4()->toString());
         $option3->setAdditional(false);
 
         $option4 = new ProductOption();
         $option4->setCurrentLocale('en');
+        $option4->setFallbackLocale('en');
         $option4->setCode(Uuid::uuid4()->toString());
         $option4->setAdditional(false);
 
         $optionValue1 = new ProductOptionValue();
         $optionValue1->setCurrentLocale('en');
+        $optionValue1->setFallbackLocale('en');
         $optionValue1->setCode(Uuid::uuid4()->toString());
         $optionValue1->setOption($option1);
 
         $optionValue2 = new ProductOptionValue();
         $optionValue2->setCurrentLocale('en');
+        $optionValue2->setFallbackLocale('en');
         $optionValue2->setCode(Uuid::uuid4()->toString());
         $optionValue2->setOption($option2);
 
         $optionValue3 = new ProductOptionValue();
         $optionValue3->setCurrentLocale('en');
+        $optionValue3->setFallbackLocale('en');
         $optionValue3->setCode(Uuid::uuid4()->toString());
         $optionValue3->setOption($option3);
 
         $optionValue4 = new ProductOptionValue();
         $optionValue4->setCurrentLocale('en');
+        $optionValue4->setFallbackLocale('en');
         $optionValue4->setCode(Uuid::uuid4()->toString());
         $optionValue4->setOption($option4);
 
@@ -613,6 +655,7 @@ class LazyProductVariantResolverTest extends KernelTestCase
             ->will(function ($args) use ($product) {
                 $variant = new ProductVariant();
                 $variant->setCurrentLocale('en');
+                $variant->setFallbackLocale('en');
                 $variant->setProduct($product);
 
                 return $variant;
@@ -634,45 +677,54 @@ class LazyProductVariantResolverTest extends KernelTestCase
     {
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $option1 = new ProductOption();
         $option1->setCurrentLocale('en');
+        $option1->setFallbackLocale('en');
         $option1->setCode(Uuid::uuid4()->toString());
         $option1->setAdditional(false);
 
         $option2 = new ProductOption();
         $option2->setCurrentLocale('en');
+        $option2->setFallbackLocale('en');
         $option2->setCode(Uuid::uuid4()->toString());
         $option2->setAdditional(false);
 
         $option3 = new ProductOption();
         $option3->setCurrentLocale('en');
+        $option3->setFallbackLocale('en');
         $option3->setCode(Uuid::uuid4()->toString());
         $option3->setAdditional(false);
 
         $option4 = new ProductOption();
         $option4->setCurrentLocale('en');
+        $option4->setFallbackLocale('en');
         $option4->setCode(Uuid::uuid4()->toString());
         $option4->setAdditional(false);
 
         $optionValue1 = new ProductOptionValue();
         $optionValue1->setCurrentLocale('en');
+        $optionValue1->setFallbackLocale('en');
         $optionValue1->setCode(Uuid::uuid4()->toString());
         $optionValue1->setOption($option1);
 
         $optionValue2 = new ProductOptionValue();
         $optionValue2->setCurrentLocale('en');
+        $optionValue2->setFallbackLocale('en');
         $optionValue2->setCode(Uuid::uuid4()->toString());
         $optionValue2->setOption($option2);
 
         $optionValue3 = new ProductOptionValue();
         $optionValue3->setCurrentLocale('en');
+        $optionValue3->setFallbackLocale('en');
         $optionValue3->setCode(Uuid::uuid4()->toString());
         $optionValue3->setOption($option3);
 
         $optionValue4 = new ProductOptionValue();
         $optionValue4->setCurrentLocale('en');
+        $optionValue4->setFallbackLocale('en');
         $optionValue4->setCode(Uuid::uuid4()->toString());
         $optionValue4->setOption($option4);
 
@@ -709,6 +761,7 @@ class LazyProductVariantResolverTest extends KernelTestCase
             ->will(function ($args) use ($product) {
                 $variant = new ProductVariant();
                 $variant->setCurrentLocale('en');
+                $variant->setFallbackLocale('en');
                 $variant->setProduct($product);
 
                 return $variant;
@@ -742,6 +795,7 @@ class LazyProductVariantResolverTest extends KernelTestCase
 
         $product = new Product();
         $product->setCurrentLocale('en');
+        $product->setFallbackLocale('en');
         $product->setCode(Uuid::uuid4()->toString());
 
         $defaultVariant = new ProductVariant();

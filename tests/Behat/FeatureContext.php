@@ -846,8 +846,8 @@ class FeatureContext implements Context, SnippetAcceptingContext
             $item->setVariant($variant);
             $item->setUnitPrice($variant->getPrice());
 
-            $this->getContainer()->get('sylius.order_item_quantity_modifier')->modify($item, 1);
-            $this->getContainer()->get('sylius.order_modifier')->addToOrder($order, $item);
+            $this->getContainer()->get('sylius.modifier.order_item_quantity')->modify($item, 1);
+            $this->getContainer()->get('sylius.modifier.order')->addToOrder($order, $item);
         }
 
         $this->orderProcessor->process($order);

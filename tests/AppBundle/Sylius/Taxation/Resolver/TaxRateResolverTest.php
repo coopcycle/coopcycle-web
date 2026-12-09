@@ -12,7 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
+use Sylius\Component\Taxation\Checker\TaxRateDateEligibilityChecker;
 use Sylius\Component\Taxation\Model\TaxableInterface;
+use Symfony\Component\Clock\NativeClock;
 use Sylius\Component\Taxation\Model\TaxCategoryInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -74,6 +76,8 @@ class TaxRateResolverTest extends KernelTestCase implements TaxableInterface
 
         $resolver = new TaxRateResolver(
             $this->taxRateRepository,
+            // Sylius 2 requires a date-eligibility checker.
+            new TaxRateDateEligibilityChecker(new NativeClock()),
             'FR'
         );
 
@@ -93,6 +97,8 @@ class TaxRateResolverTest extends KernelTestCase implements TaxableInterface
 
         $resolver = new TaxRateResolver(
             $this->taxRateRepository,
+            // Sylius 2 requires a date-eligibility checker.
+            new TaxRateDateEligibilityChecker(new NativeClock()),
             'FR'
         );
 
@@ -109,6 +115,8 @@ class TaxRateResolverTest extends KernelTestCase implements TaxableInterface
 
         $resolver = new TaxRateResolver(
             $this->taxRateRepository,
+            // Sylius 2 requires a date-eligibility checker.
+            new TaxRateDateEligibilityChecker(new NativeClock()),
             'CA-BC'
         );
 
