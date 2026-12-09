@@ -113,6 +113,7 @@ class ZeltyProductMapper
         $product->setRestaurant($restaurant);
         $product->setSlug($this->generateProductSlug($dish));
         $product->setCurrentLocale($locale);
+        $product->setFallbackLocale($locale);
 
         $this->em->persist($product);
 

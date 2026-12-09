@@ -62,6 +62,7 @@ class ProductOptionRepository extends BaseRepository
 
         // Set current locale before setting the name for translatable entities
         $productOption->setCurrentLocale($this->localeProvider->getDefaultLocaleCode());
+        $productOption->setFallbackLocale($this->localeProvider->getDefaultLocaleCode());
 
         $productOption->setCode($typeConfig['code']);
         $productOption->setName($typeConfig['name']);

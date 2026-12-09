@@ -101,6 +101,7 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
         // Stale state: previously synced (or manually set) as mandatory,
         // min 3 — exactly what the production screenshot showed.
         $existingOption->setValuesRange((new NumRange())->setLower(3)->setUpper(3));
@@ -196,12 +197,14 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
 
         $kept = new ProductOptionValue();
         $kept->setCode('ZOV1356900_178');
         $kept->setZeltyId('ZOV1356900');
         $kept->setFallbackLocale('fr');
         $kept->setCurrentLocale('fr');
+        $kept->setFallbackLocale('fr');
         $kept->setValue('Frites au parmesan');
         $kept->setEnabled(true);
         $existingOption->addValue($kept);
@@ -211,6 +214,7 @@ class ZeltyOptionMapperTest extends TestCase
         $stale->setZeltyId('ZOV1356901');
         $stale->setFallbackLocale('fr');
         $stale->setCurrentLocale('fr');
+        $stale->setFallbackLocale('fr');
         $stale->setValue('Frites au cheddar');
         $stale->setEnabled(true);
         $existingOption->addValue($stale);
@@ -263,12 +267,14 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
 
         $disabled = new ProductOptionValue();
         $disabled->setCode('ZOV1_82');
         $disabled->setZeltyId('ZOV1');
         $disabled->setFallbackLocale('fr');
         $disabled->setCurrentLocale('fr');
+        $disabled->setFallbackLocale('fr');
         $disabled->setValue('Classique (31cm)');
         $disabled->setEnabled(false);
         $existingOption->addValue($disabled);
@@ -311,12 +317,14 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
 
         $value = new ProductOptionValue();
         $value->setCode('ZOV1_82');
         $value->setZeltyId('ZOV1');
         $value->setFallbackLocale('fr');
         $value->setCurrentLocale('fr');
+        $value->setFallbackLocale('fr');
         $value->setValue('Classique (31cm)');
         $value->setEnabled(true);
         $existingOption->addValue($value);
@@ -364,12 +372,14 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
 
         $value = new ProductOptionValue();
         $value->setCode('ZOV1_82');
         $value->setZeltyId('ZOV1');
         $value->setFallbackLocale('fr');
         $value->setCurrentLocale('fr');
+        $value->setFallbackLocale('fr');
         $value->setValue('Classique (31cm)');
         $value->setPrice(300);
         $value->setEnabled(true);
@@ -423,6 +433,7 @@ class ZeltyOptionMapperTest extends TestCase
         $existingOption->setRestaurant($restaurant);
         $existingOption->setFallbackLocale('fr');
         $existingOption->setCurrentLocale('fr');
+        $existingOption->setFallbackLocale('fr');
         $existingOption->setStrategy(ProductOptionInterface::STRATEGY_OPTION_VALUE);
 
         $value = new ProductOptionValue();
@@ -430,6 +441,7 @@ class ZeltyOptionMapperTest extends TestCase
         $value->setZeltyId('ZOV2');
         $value->setFallbackLocale('fr');
         $value->setCurrentLocale('fr');
+        $value->setFallbackLocale('fr');
         $value->setValue('Petite (26 cm)');
         $value->setPrice(300);
         $existingOption->addValue($value);

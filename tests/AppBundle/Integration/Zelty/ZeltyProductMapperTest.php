@@ -34,11 +34,13 @@ class ZeltyProductMapperTest extends TestCase
         $product->setCode('ZD429815');
         $product->setFallbackLocale('fr');
         $product->setCurrentLocale('fr');
+        $product->setFallbackLocale('fr');
 
         $existingVariant = new ProductVariant();
         $existingVariant->setCode('ZD429815_variant');
         $existingVariant->setFallbackLocale('fr');
         $existingVariant->setCurrentLocale('fr');
+        $existingVariant->setFallbackLocale('fr');
         $existingVariant->setPrice(500); // stale price from a previous import
         $product->addVariant($existingVariant);
 
@@ -102,12 +104,14 @@ class ZeltyProductMapperTest extends TestCase
         $option->setCode('ZO1234_82');
         $option->setFallbackLocale('fr');
         $option->setCurrentLocale('fr');
+        $option->setFallbackLocale('fr');
 
         foreach (['ZOV1_classique' => 'Classique (31cm)', 'ZOV2_petite' => 'Petite (26 cm)'] as $code => $label) {
             $value = new ProductOptionValue();
             $value->setCode($code);
             $value->setFallbackLocale('fr');
             $value->setCurrentLocale('fr');
+            $value->setFallbackLocale('fr');
             $value->setValue($label);
             $option->addValue($value);
         }
@@ -126,6 +130,7 @@ class ZeltyProductMapperTest extends TestCase
         $product = new Product();
         $product->setFallbackLocale('fr');
         $product->setCurrentLocale('fr');
+        $product->setFallbackLocale('fr');
 
         $productFactory = $this->createMock(ProductFactoryInterface::class);
         $productFactory->method('createNew')->willReturn($product);
@@ -135,6 +140,7 @@ class ZeltyProductMapperTest extends TestCase
             $variant = new ProductVariant();
             $variant->setFallbackLocale('fr');
             $variant->setCurrentLocale('fr');
+            $variant->setFallbackLocale('fr');
             $variant->setProduct($product);
 
             return $variant;

@@ -1028,6 +1028,7 @@ trait RestaurantTrait
             foreach ($productOption->getValues() as $optionValue) {
                 // FIXME We shouldn't need to call setCurrentLocale
                 $optionValue->setCurrentLocale($localeProvider->getDefaultLocaleCode());
+                $optionValue->setFallbackLocale($localeProvider->getDefaultLocaleCode());
                 if (null === $optionValue->getCode()) {
                     $optionValue->setCode(Uuid::uuid4()->toString());
                 }

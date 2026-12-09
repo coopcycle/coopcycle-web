@@ -119,6 +119,7 @@ class ZeltyTaxonMapper
         $taxon = $this->em->getRepository(Taxon::class)->findOneBy(['code' => $code]);
         if ($taxon !== null) {
             $taxon->setCurrentLocale($locale);
+            $taxon->setFallbackLocale($locale);
             return $taxon;
         }
 
@@ -126,6 +127,7 @@ class ZeltyTaxonMapper
         $taxon = $this->taxonFactory->createNew();
         $taxon->setCode($code);
         $taxon->setCurrentLocale($locale);
+        $taxon->setFallbackLocale($locale);
         $this->em->persist($taxon);
 
         return $taxon;
@@ -210,6 +212,7 @@ class ZeltyTaxonMapper
         $section->setZeltyId($partId);
         $section->setZeltyInternalId($part->internalId);
         $section->setCurrentLocale($locale);
+        $section->setFallbackLocale($locale);
         $section->setName(sprintf('%s - %s', $menu->name, $part->name));
         $section->setEnabled(!$menu->disabled);
         $section->setSlug($this->generateSlug($part->name, $partId));
@@ -230,6 +233,7 @@ class ZeltyTaxonMapper
         LocalBusiness $restaurant
     ): Taxon {
         $section->setCurrentLocale($locale);
+        $section->setFallbackLocale($locale);
         $section->setName(sprintf('%s - %s', $menu->name, $part->name));
         $section->setEnabled(!$menu->disabled);
         $section->setSlug($this->generateSlug($part->name, $partId));
