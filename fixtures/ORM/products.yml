@@ -29,22 +29,18 @@ AppBundle\Entity\Sylius\ProductOptionValue:
   pizza_topping_pepperoni:
     code: PIZZA_TOPPING_PEPPERONI
     currentLocale: fr
-    fallbackLocale: fr
     value: Pepperoni
   pizza_topping_extra_cheese:
     code: PIZZA_TOPPING_EXTRA_CHEESE
     currentLocale: fr
-    fallbackLocale: fr
     value: Extra cheese
   gluten_free:
     code: GLUTEN_FREE
     currentLocale: fr
-    fallbackLocale: fr
     value: Gluten free
   not_enabled_option:
     code: NOT_ENABLED_OPTION
     currentLocale: fr
-    fallbackLocale: fr
     value: Not enabled
     enabled: false
 
@@ -53,14 +49,12 @@ AppBundle\Entity\Sylius\ProductOption:
     code: PIZZA_TOPPING
     strategy: free
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza topping
     values: [ "@pizza_topping_pepperoni", "@pizza_topping_extra_cheese", "@not_enabled_option" ]
   gluten_intolerance:
     code: GLUTEN_INTOLERANCE
     strategy: free
     currentLocale: fr
-    fallbackLocale: fr
     name: Gluten intolerance
     additional: true
     values: [ "@gluten_free" ]
@@ -69,7 +63,6 @@ AppBundle\Entity\Sylius\ProductVariant:
   pizza_pepperoni:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza Pepperoni
     code: PIZZA_PEPPERONI
     price: 900
@@ -77,7 +70,6 @@ AppBundle\Entity\Sylius\ProductVariant:
   pizza_extra_cheese:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza Extra Cheese
     code: PIZZA_EXTRA_CHEESE
     price: 900
@@ -85,28 +77,24 @@ AppBundle\Entity\Sylius\ProductVariant:
   hamburger_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Hamburger
     code: HAMBURGER_DEFAULT
     price: 900
   salad_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Salad
     code: SALAD_DEFAULT
     price: 499
   cake_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Cake
     code: CAKE_DEFAULT
     price: 699
   fish_and_chips_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
-    fallbackLocale: fr
     name: Fish and Chips
     code: FISH_AND_CHIPS_DEFAULT
     price: 699
@@ -116,7 +104,6 @@ AppBundle\Entity\Sylius\Product:
   pizza:
     code: PIZZA
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza
     slug: pizza
     enabled: true
@@ -125,7 +112,6 @@ AppBundle\Entity\Sylius\Product:
   hamburger:
     code: HAMBURGER
     currentLocale: fr
-    fallbackLocale: fr
     name: Hamburger
     slug: hamburger
     enabled: true
@@ -138,7 +124,6 @@ AppBundle\Entity\Sylius\Product:
   salad:
     code: SALAD
     currentLocale: fr
-    fallbackLocale: fr
     name: Salad
     slug: salad
     enabled: false
@@ -146,7 +131,6 @@ AppBundle\Entity\Sylius\Product:
   cake:
     code: CAKE
     currentLocale: fr
-    fallbackLocale: fr
     name: Cake
     slug: cake
     enabled: false
@@ -154,7 +138,6 @@ AppBundle\Entity\Sylius\Product:
   fish_and_chips:
     code: FISH_AND_CHIPS
     currentLocale: fr
-    fallbackLocale: fr
     name: Fish and Chips
     slug: fish-and-chips
     enabled: true

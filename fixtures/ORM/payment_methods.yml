@@ -2,42 +2,35 @@ Sylius\Component\Payment\Model\PaymentMethod:
   payment_method_cart:
     code: CARD
     currentLocale: fr
-    fallbackLocale: fr
     name: Card
     enabled: true
   payment_method_edenred:
     code: EDENRED
     currentLocale: fr
-    fallbackLocale: fr
     name: Edenred
     enabled: true
   payment_method_conecs:
     code: CONECS
     currentLocale: fr
-    fallbackLocale: fr
     name: Conecs
     enabled: true
   payment_method_swile:
     code: SWILE
     currentLocale: fr
-    fallbackLocale: fr
     name: Swile
     enabled: true
   payment_method_restoflash:
     code: RESTOFLASH
     currentLocale: fr
-    fallbackLocale: fr
     name: Restoflash
     enabled: true
   payment_method_cash_on_delivery:
     code: CASH_ON_DELIVERY
     currentLocale: fr
-    fallbackLocale: fr
     name: Cash on delivery
     enabled: true
   payment_method_gift_card:
     code: GIFT_CARD
     currentLocale: fr
-    fallbackLocale: fr
     name: Gift card
     enabled: true

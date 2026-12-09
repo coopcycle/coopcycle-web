@@ -80,7 +80,6 @@ AppBundle\Entity\Sylius\Product:
   pizza:
     code: PIZZA
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza
     slug: pizza
     enabled: true
@@ -91,7 +90,6 @@ AppBundle\Entity\Sylius\ProductVariant:
   pizza_pepperoni:
     taxCategory: "@tva_cons_imm"
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza Pepperoni
     code: PIZZA_PEPPERONI
     price: 900
@@ -99,7 +97,6 @@ AppBundle\Entity\Sylius\ProductVariant:
   pizza_extra_cheese:
     taxCategory: "@tva_cons_imm"
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza Extra Cheese
     code: PIZZA_EXTRA_CHEESE
     price: 900
@@ -109,12 +106,10 @@ AppBundle\Entity\Sylius\ProductOptionValue:
   pizza_topping_pepperoni:
     code: PIZZA_TOPPING_PEPPERONI
     currentLocale: fr
-    fallbackLocale: fr
     value: Pepperoni
   pizza_topping_extra_cheese:
     code: PIZZA_TOPPING_EXTRA_CHEESE
     currentLocale: fr
-    fallbackLocale: fr
     value: Extra cheese
 
 AppBundle\Entity\Sylius\ProductOption:
@@ -122,7 +117,6 @@ AppBundle\Entity\Sylius\ProductOption:
     code: PIZZA_TOPPING
     strategy: free
     currentLocale: fr
-    fallbackLocale: fr
     name: Pizza topping
     values: [ "@pizza_topping_pepperoni", "@pizza_topping_extra_cheese" ]
 

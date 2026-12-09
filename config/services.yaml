@@ -500,6 +500,14 @@ services:
 
   AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface: '@sylius.resolver.tax_rate'
 
+  # Decorates the concrete hydrator rather than the
+  # nelmio_alice.generator.hydrator alias that points at it.
+  AppBundle\Alice\TranslatableLocaleHydrator:
+    decorates: nelmio_alice.generator.hydrator.simple
+    arguments:
+      $decorated: '@.inner'
+      $defaultLocale: '%locale%'
+
   # IMPORTANT
   # OrderOptionsProcessor MUST be invoked BEFORE OrderFeeProcessor
   # Otherwise, fee calculation may be wrong

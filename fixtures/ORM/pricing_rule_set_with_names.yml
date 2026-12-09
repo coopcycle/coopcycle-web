@@ -29,7 +29,6 @@ AppBundle\Entity\Delivery\PricingRule:
 AppBundle\Entity\Sylius\ProductOptionValue:
   product_option_value_1:
     currentLocale: fr
-    fallbackLocale: fr
     code: 'CPCCL-ODDLVR-PR-1'
     value: 'Existing Option'
     price: 0

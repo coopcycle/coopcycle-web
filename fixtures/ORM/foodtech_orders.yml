@@ -24,7 +24,6 @@ AppBundle\Entity\Sylius\ProductVariant:
   foodtech_product_variant:
     taxCategory: "@foodtech_tax_category"
     currentLocale: fr
-    fallbackLocale: fr
     name: 'Menu'
     code: FOODTECH_MENU
     price: 990
@@ -33,7 +32,6 @@ AppBundle\Entity\Sylius\Product:
   foodtech_product:
     code: FOODTECH_MENU_PRODUCT
     currentLocale: fr
-    fallbackLocale: fr
     name: 'Menu'
     slug: foodtech-menu
     enabled: true
