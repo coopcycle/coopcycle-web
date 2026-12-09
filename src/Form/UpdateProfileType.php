@@ -38,7 +38,7 @@ class UpdateProfileType extends AbstractType
         $this->countryIso = strtoupper($countryIso);
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('username', TextType::class, [
@@ -158,7 +158,7 @@ class UpdateProfileType extends AbstractType
         );
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
            'data_class' => User::class,

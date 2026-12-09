@@ -8,6 +8,7 @@ use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Writer;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
@@ -34,6 +35,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *
  * Files: {prefix}/v2/shifts/instance={app}/exported=YYYY-MM/{month}_{snapshot}.parquet
  */
+#[AsCommand(name: 'coopcycle:export:shifts', description: 'Export shift planning data as monthly snapshots (reporting & billing)')]
 class ExportShiftsCommand extends Command
 {
     use ExportsToS3Trait;
@@ -56,8 +58,6 @@ class ExportShiftsCommand extends Command
         $this->addTargetOptions($this);
 
         $this
-            ->setName('coopcycle:export:shifts')
-            ->setDescription('Export shift planning data as monthly snapshots (reporting & billing)')
             ->addOption(
                 'months-before', null,
                 InputOption::VALUE_REQUIRED,

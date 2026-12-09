@@ -69,7 +69,7 @@ class OrderNormalizer implements NormalizerInterface, DenormalizerInterface
         return $parameters;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         // TODO Document why we use ObjectNormalizer for unsaved orders (?)
         // Answer: probably because API Platform normiliser does not work with order without an ID,
@@ -220,7 +220,7 @@ class OrderNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Order;
     }

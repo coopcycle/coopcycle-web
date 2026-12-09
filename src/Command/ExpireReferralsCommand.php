@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Referral\ReferralRepository;
 use AppBundle\Service\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -18,10 +19,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Meant to run daily on a cron/scheduler, alongside the other recurring
  * maintenance commands.
  */
+#[AsCommand(name: 'coopcycle:referral:expire', description: 'Marks pending referrals as expired once they are older than the configured TTL')]
 final class ExpireReferralsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:referral:expire';
-
     private const DEFAULT_TTL_DAYS = 30;
 
     public function __construct(
@@ -30,11 +30,6 @@ final class ExpireReferralsCommand extends Command
         private readonly EntityManagerInterface $entityManager,
     ) {
         parent::__construct();
-    }
-
-    protected function configure(): void
-    {
-        $this->setDescription('Marks pending referrals as expired once they are older than the configured TTL');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

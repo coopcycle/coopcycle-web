@@ -9,7 +9,7 @@ class IsFirstOrderConfigurationType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'sylius_promotion_rule_is_first_order_configuration';
     }

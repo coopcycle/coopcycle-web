@@ -1213,8 +1213,8 @@ class AdminController extends AbstractController
             'import_queues' => $importQueues,
             'imported_items' => $importedItems,
             'import_date' => $importDate,
-            'centrifugo_token' => $centrifugoClient->generateConnectionToken($this->getUser()->getUsername(), (time() + 3600)),
-            'centrifugo_channel' => sprintf('%s_events#%s', $this->getParameter('centrifugo_namespace'), $this->getUser()->getUsername()),
+            'centrifugo_token' => $centrifugoClient->generateConnectionToken($this->getUser()->getUserIdentifier(), (time() + 3600)),
+            'centrifugo_channel' => sprintf('%s_events#%s', $this->getParameter('centrifugo_namespace'), $this->getUser()->getUserIdentifier()),
         ]));
     }
 

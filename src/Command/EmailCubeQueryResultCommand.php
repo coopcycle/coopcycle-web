@@ -7,6 +7,7 @@ use AppBundle\Entity\CubeJsonQuery;
 use AppBundle\Service\EmailManager;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Csv\Writer as CsvWriter;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -17,6 +18,7 @@ use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Twig\Environment as TwigEnvironment;
 
+#[AsCommand(name: 'coopcycle:cube:email-results', description: 'Emails results of a Cube query.')]
 Class EmailCubeQueryResultCommand extends Command
 {
     /**
@@ -33,11 +35,9 @@ Class EmailCubeQueryResultCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:cube:email-results')
-            ->setDescription('Emails results of a Cube query.')
             ->addArgument(
                 'query',
                 InputArgument::REQUIRED,
@@ -60,7 +60,7 @@ Class EmailCubeQueryResultCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $queryName = $input->getArgument('query');
 
@@ -112,7 +112,7 @@ Class EmailCubeQueryResultCommand extends Command
         if (count($emails) === 0) {
             $output->writeln($csv->getContent());
 
-            return 0;
+            return Command::SUCCESS;
         }
 
         $message = $this->emailManager->createHtmlMessage('Your data export');
@@ -121,7 +121,7 @@ Class EmailCubeQueryResultCommand extends Command
 
         $this->emailManager->sendTo($message, ...$emails);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }
 

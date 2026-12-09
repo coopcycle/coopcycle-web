@@ -16,7 +16,7 @@ class NumRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         $this->normalizer = $normalizer;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $data = $this->normalizer->normalize($object, $format, $context);
 
@@ -27,7 +27,7 @@ class NumRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof NumRange;
     }
@@ -37,7 +37,7 @@ class NumRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return false;
     }

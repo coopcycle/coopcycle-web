@@ -410,8 +410,8 @@ class ProfileController extends AbstractController
         return new JsonResponse([
             'jwt' => $request->getSession()->get('_jwt'),
             'cent_ns'  => $this->getParameter('centrifugo_namespace'),
-            'cent_usr' => $user->getUsername(),
-            'cent_tok' => $centrifugoClient->generateConnectionToken($user->getUsername(), (time() + 3600)),
+            'cent_usr' => $user->getUserIdentifier(),
+            'cent_tok' => $centrifugoClient->generateConnectionToken($user->getUserIdentifier(), (time() + 3600)),
         ]);
     }
 

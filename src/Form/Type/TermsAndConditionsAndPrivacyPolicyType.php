@@ -16,7 +16,7 @@ class TermsAndConditionsAndPrivacyPolicyType extends AbstractType
         $this->urlGenerator = $urlGenerator;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('termsAndConditions', CheckboxType::class ,[
             'required' => true,

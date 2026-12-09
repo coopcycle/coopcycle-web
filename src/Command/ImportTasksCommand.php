@@ -12,6 +12,7 @@ use AppBundle\Spreadsheet\TaskSpreadsheetParser;
 use Doctrine\ORM\EntityManagerInterface;
 use Hashids\Hashids;
 use League\Flysystem\Filesystem;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -20,6 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
+#[AsCommand(name: 'coopcycle:tasks:import', description: 'Import tasks')]
 class ImportTasksCommand extends Command
 {
     public $io;
@@ -49,11 +51,9 @@ class ImportTasksCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:tasks:import')
-            ->setDescription('Import tasks')
             ->addArgument(
                 'filename',
                 InputArgument::REQUIRED
@@ -80,7 +80,7 @@ class ImportTasksCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $filename = $input->getArgument('filename');
         $token = $input->getArgument('token');
@@ -92,7 +92,7 @@ class ImportTasksCommand extends Command
         $decoded = $this->hashids->decode($token);
         if (count($decoded) !== 1) {
             $this->io->caution(sprintf('Token "%s" could not be decoded', $token));
-            return 1;
+            return Command::FAILURE;
         }
 
         $taskGroupId = current($decoded);
@@ -103,7 +103,7 @@ class ImportTasksCommand extends Command
 
         if (!$taskGroup) {
             $this->io->caution(sprintf('TaskGroup #%d does not exist', $taskGroupId));
-            return 1;
+            return Command::FAILURE;
         }
 
         // Download file locally
@@ -112,7 +112,7 @@ class ImportTasksCommand extends Command
 
         if (false === file_put_contents($tempnam, $this->taskImportsFilesystem->read($filename))) {
             $this->io->caution('Could not write temp file');
-            return 1;
+            return Command::FAILURE;
         }
 
         try {
@@ -149,7 +149,7 @@ class ImportTasksCommand extends Command
                 'message' => $e->getMessage()
             ]);
             unlink($tempnam);
-            return 1;
+            return Command::FAILURE;
         }
 
         foreach ($rows as $row) {
@@ -177,6 +177,6 @@ class ImportTasksCommand extends Command
 
         unlink($tempnam);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

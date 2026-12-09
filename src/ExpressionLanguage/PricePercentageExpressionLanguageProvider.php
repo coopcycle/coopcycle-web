@@ -10,7 +10,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionFunctionProviderInterface;
 class PricePercentageExpressionLanguageProvider implements ExpressionFunctionProviderInterface
 {
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         $compiler = function (Address $address, $zoneName) {
             // FIXME Need to test compilation

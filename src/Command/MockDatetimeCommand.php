@@ -5,11 +5,13 @@ namespace AppBundle\Command;
 use Carbon\Carbon;
 use Psr\Log\LoggerInterface;
 use Redis;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'coopcycle:datetime:mock', description: 'Mock the current date')]
 class MockDatetimeCommand extends Command
 {
     public function __construct(
@@ -21,11 +23,9 @@ class MockDatetimeCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:datetime:mock')
-            ->setDescription('Mock the current date')
             ->addOption(
                 'datetime',
                 'd',
@@ -43,11 +43,11 @@ class MockDatetimeCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if ('test' !== $this->environment) {
             $this->logger->error('This command can only be executed in test environment');
-            return 1;
+            return Command::FAILURE;
         }
 
         $reset = $input->getOption('reset');
@@ -59,20 +59,20 @@ class MockDatetimeCommand extends Command
 
             $this->redis->del('datetime:now');
 
-            return 0;
+            return Command::SUCCESS;
         }
 
         $datetime = $input->getOption('datetime');
 
         if (null === $datetime) {
             $this->logger->error('No date provided');
-            return 1;
+            return Command::FAILURE;
         }
 
         $this->logger->info('Mocking date: ' . $datetime);
 
         $this->redis->set('datetime:now', Carbon::parse($datetime)->toAtomString());
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

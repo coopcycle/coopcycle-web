@@ -27,7 +27,7 @@ class DeliveryType extends AbstractType
     )
     { }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addEventListener(FormEvents::POST_SET_DATA, function (FormEvent $event) use ($options) {
 
@@ -111,7 +111,7 @@ class DeliveryType extends AbstractType
         return $options['with_package_set'];
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Delivery::class,
@@ -125,7 +125,7 @@ class DeliveryType extends AbstractType
         $resolver->setAllowedTypes('with_package_set', ['null', PackageSet::class]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'delivery';
     }

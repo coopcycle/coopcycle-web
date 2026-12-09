@@ -31,7 +31,7 @@ class AppearanceRuntime implements RuntimeExtensionInterface
         FilterService $imagineFilter,
         CacheInterface $appCache,
         string $logoFallback,
-        #[Autowire('%is_demo%')] bool $isDemo = false,
+        #[Autowire(param: 'is_demo')] bool $isDemo = false,
     ) {
         $this->settingsManager = $settingsManager;
         $this->assetsFilesystem = $assetsFilesystem;

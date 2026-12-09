@@ -99,7 +99,7 @@ class AssetsController extends AbstractController
      * @see https://github.com/liip/LiipImagineBundle/issues/971
      * @see https://github.com/liip/LiipImagineBundle/issues/1032
      */
-    #[Route(path: '/media/cache/{filter}/{path}', name: 'liip_imagine_cache', requirements: ['filter' => '^(?!resolve)[A-z0-9_-]*', 'path' => '.+'])]
+    #[Route(path: '/media/cache/{filter}/{path}', name: 'liip_imagine_cache', requirements: ['filter' => '^(?!resolve)[A-z0-9_-]*', 'path' => \Symfony\Component\Routing\Requirement\Requirement::CATCH_ALL])]
     public function liipImagineCacheAction($filter, $path, Request $request,
         CacheManager $cacheManager,
         DataManager $dataManager,

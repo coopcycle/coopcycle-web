@@ -30,6 +30,7 @@ use Exception;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemException;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Command\Command;
@@ -51,6 +52,7 @@ use Transporter\TransporterImpl;
 use Transporter\TransporterOptions;
 use Transporter\TransporterSyncOptions;
 
+#[AsCommand(name: 'coopcycle:transporters:sync', description: 'Synchronizes transporters')]
 class SyncTransportersCommand extends Command {
 
     use LockableTrait;
@@ -94,9 +96,6 @@ class SyncTransportersCommand extends Command {
 
     protected function configure(): void
     {
-        $this->setName('coopcycle:transporters:sync')
-        ->setDescription('Synchronizes transporters');
-
         $this->addArgument('transporter', InputArgument::REQUIRED, 'Transporter name');
 
         $this->addOption('dry-run', 'd', InputOption::VALUE_NONE, 'Dry run mode');

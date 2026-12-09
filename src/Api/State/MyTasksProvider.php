@@ -40,7 +40,7 @@ final class MyTasksProvider implements ProviderInterface
                 $now,
                 $now,
                 $date,
-                $user->getUsername(),
+                $user->getUserIdentifier(),
                 [],
                 0,
                 0,

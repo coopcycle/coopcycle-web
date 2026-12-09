@@ -9,12 +9,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr;
 use Sylius\Component\Payment\Model\PaymentInterface;
 use Sylius\Component\Payment\Model\PaymentMethodInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:edenred:capture', description: 'Captures Edenred transactions.')]
 Class EdenredCommand extends Command
 {
     public $entityManager;
@@ -38,14 +40,6 @@ Class EdenredCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:edenred:capture')
-            ->setDescription('Captures Edenred transactions.')
-            ;
-    }
-
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
         $this->io = new SymfonyStyle($input, $output);
@@ -54,7 +48,7 @@ Class EdenredCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $qb = $this->entityManager->getRepository(PaymentInterface::class)
             ->createQueryBuilder('p')
@@ -91,6 +85,6 @@ Class EdenredCommand extends Command
 
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

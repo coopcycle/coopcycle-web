@@ -17,7 +17,7 @@ class ClosingRuleNormalizer implements NormalizerInterface, DenormalizerInterfac
         $this->normalizer = $normalizer;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $data =  $this->normalizer->normalize($object, $format, $context);
 
@@ -29,7 +29,7 @@ class ClosingRuleNormalizer implements NormalizerInterface, DenormalizerInterfac
         return array_merge($data, OpeningHoursSpecification::fromClosingRule($object)->jsonSerialize());
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof ClosingRule;
     }
@@ -39,7 +39,7 @@ class ClosingRuleNormalizer implements NormalizerInterface, DenormalizerInterfac
         return $this->normalizer->denormalize($data, $class, $format, $context);
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $this->normalizer->supportsDenormalization($data, $type, $format) && $type === ClosingRule::class;
     }

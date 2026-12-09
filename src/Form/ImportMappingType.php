@@ -25,7 +25,7 @@ class ImportMappingType extends AbstractType
     public function __construct(private TranslatorInterface $translator)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $choices = $this->choices($options['columns']);
 
@@ -63,7 +63,7 @@ class ImportMappingType extends AbstractType
         return $choices;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             // The data is the mapping itself, a plain array of column index => field

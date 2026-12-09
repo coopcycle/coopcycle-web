@@ -13,7 +13,7 @@ class TaskImportQueueNormalizer implements NormalizerInterface, NormalizerAwareI
 
     private const ALREADY_CALLED = 'TASK_IMPORT_QUEUE_NORMALIZER_ALREADY_CALLED';
 
-    public function normalize($object, $format = null, array $context = [])
+    public function normalize($object, $format = null, array $context = []): array|bool|string|int|float|null|\ArrayObject
     {
         if ('completed' === $object->getStatus()) {
             $context['groups'][] = 'task_import_queue_completed';

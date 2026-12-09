@@ -16,12 +16,12 @@ class RRuleNormalizer implements NormalizerInterface, DenormalizerInterface
         $this->normalizer = $normalizer;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         return $object->getString();
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Rule;
     }
@@ -31,7 +31,7 @@ class RRuleNormalizer implements NormalizerInterface, DenormalizerInterface
         return new Rule($data);
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $type === Rule::class && \is_string($data);
     }

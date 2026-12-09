@@ -13,7 +13,7 @@ class MyTourDtoNormalizer implements NormalizerInterface, NormalizerAwareInterfa
 
     private const ALREADY_CALLED = 'MyTourDtoNormalizer_ALREADY_CALLED';
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 

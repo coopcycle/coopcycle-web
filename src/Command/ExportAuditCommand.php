@@ -4,6 +4,7 @@ namespace AppBundle\Command;
 
 use AppBundle\Entity\ExportWatermark;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -22,6 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * Nobody noticed that 42 instances had stopped landing data for a week; this is
  * the check that makes that visible.
  */
+#[AsCommand(name: 'coopcycle:export:audit', description: 'Report per-month task and order counts, and the state of the incremental export')]
 class ExportAuditCommand extends Command
 {
     public function __construct(
@@ -35,8 +37,6 @@ class ExportAuditCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('coopcycle:export:audit')
-            ->setDescription('Report per-month task and order counts, and the state of the incremental export')
             ->addOption('format', 'f', InputOption::VALUE_REQUIRED, 'table or json', 'table')
             ->addOption('months', null, InputOption::VALUE_REQUIRED, 'How many months back to report', 6);
     }

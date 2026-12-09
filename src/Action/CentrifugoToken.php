@@ -24,7 +24,7 @@ class CentrifugoToken
     {
         $data = new Centrifugo();
         $data->token =
-            $this->centrifugo->generateConnectionToken($this->security->getUser()->getUsername(), (time() + 3600));
+            $this->centrifugo->generateConnectionToken($this->security->getUser()->getUserIdentifier(), (time() + 3600));
         $data->namespace = $this->centrifugoNamespace;
 
         return $data;

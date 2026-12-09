@@ -6,6 +6,7 @@ use AppBundle\Entity\Sylius\ProductImage;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use League\Flysystem\MountManager;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputOption;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Vich\UploaderBundle\Mapping\PropertyMappingFactory;
 use Vich\UploaderBundle\Storage\StorageInterface;
 
+#[AsCommand(name: 'coopcycle:imagine:cache:resolve', description: 'Warms up the cache for all the product images.')]
 Class ResolveImagineCacheCommand extends Command
 {
     public $storage;
@@ -42,13 +44,6 @@ Class ResolveImagineCacheCommand extends Command
         $this->entityManager = $entityManager;
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:imagine:cache:resolve')
-            ->setDescription('Warms up the cache for all the product images.');
-    }
-
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
         $this->io = new SymfonyStyle($input, $output);
@@ -57,7 +52,7 @@ Class ResolveImagineCacheCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $resolveCacheCommand = $this->getApplication()->find('liip:imagine:cache:resolve');
 
@@ -95,6 +90,6 @@ Class ResolveImagineCacheCommand extends Command
             }
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

@@ -21,7 +21,7 @@ class PricingRuleNormalizer implements NormalizerInterface
     /**
      * @param PricingRule $object
      */
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $data = $this->itemNormalizer->normalize($object, $format, $context);
 

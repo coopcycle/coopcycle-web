@@ -26,7 +26,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class StoreType extends LocalBusinessType
 {
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         parent::buildForm($builder, $options);
 
@@ -275,7 +275,7 @@ class StoreType extends LocalBusinessType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         parent::configureOptions($resolver);
 

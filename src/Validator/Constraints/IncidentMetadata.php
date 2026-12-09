@@ -9,12 +9,12 @@ class IncidentMetadata extends Constraint
 {
     public $invalidSuggestionMessage = 'incident.metadata.suggestion.invalid';
 
-    public function validatedBy()
+    public function validatedBy(): string
     {
         return get_class($this).'Validator';
     }
 
-    public function getTargets()
+    public function getTargets(): string|array
     {
         return self::PROPERTY_CONSTRAINT;
     }

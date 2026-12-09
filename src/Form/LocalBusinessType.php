@@ -57,7 +57,7 @@ abstract class LocalBusinessType extends AbstractType
         $this->rdcEnabled = $rdcEnabled;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('enabled', CheckboxType::class, [
@@ -147,7 +147,7 @@ abstract class LocalBusinessType extends AbstractType
         );
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $additionalProperties = [];
 

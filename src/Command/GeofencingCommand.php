@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Redis;
 use RedisException;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -19,6 +20,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+#[AsCommand(name: 'coopcycle:geofencing', description: 'Subscribe to Tile38 geofencing channels')]
 class GeofencingCommand extends Command
 {
     public $doorstepChanNamespace;
@@ -52,11 +54,9 @@ class GeofencingCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:geofencing')
-            ->setDescription('Subscribe to Tile38 geofencing channels')
             ->addOption(
                 'limit',
                 'l',
@@ -80,7 +80,7 @@ class GeofencingCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $stopChannel = sprintf('%s:geofencing:stop', $this->doorstepChanNamespace);
 
@@ -89,7 +89,7 @@ class GeofencingCommand extends Command
             $this->logMessage(sprintf('Sending "stop" message on channel "%s"', $stopChannel));
             $this->tile38->publish($stopChannel, 'stop');
 
-            return 0;
+            return Command::SUCCESS;
         }
 
         // @see https://github.com/phpredis/phpredis/issues/1727
@@ -218,7 +218,7 @@ class GeofencingCommand extends Command
 
         $this->logMessage('Consumer exited');
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function logMessage($message)

@@ -256,7 +256,7 @@ class TaskListRepository extends ServiceEntityRepository
             $taskList->getCreatedAt(),
             $taskList->getUpdatedAt(),
             $taskList->getDate(),
-            $user->getUsername(),
+            $user->getUserIdentifier(),
             $orderedTasks,
             $taskList->getDistance(),
             $taskList->getDuration(),

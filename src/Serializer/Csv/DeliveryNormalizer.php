@@ -17,7 +17,7 @@ class DeliveryNormalizer implements NormalizerInterface
         $this->normalizer = $normalizer;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context = array_merge($context, ['groups' => ['delivery', 'address']]);
         $data = $this->normalizer->normalize($object, $format, $context);
@@ -59,7 +59,7 @@ class DeliveryNormalizer implements NormalizerInterface
         ];
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return 'csv' === $format && $data instanceof Delivery;
     }

@@ -7,6 +7,7 @@ use AppBundle\Sylius\Order\OrderInterface;
 use AppBundle\Sylius\OrderProcessing\OrderTaxesProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -14,6 +15,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:orders:process-taxes', description: 'Process order taxes')]
 class ApplyTaxesCommand extends Command
 {
     public $io;
@@ -35,11 +37,9 @@ class ApplyTaxesCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:orders:process-taxes')
-            ->setDescription('Process order taxes')
             ->addOption(
                 'since',
                 null,
@@ -62,7 +62,7 @@ class ApplyTaxesCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $since = $input->getOption('since');
         $since = null !== $since ? new \DateTime($since) : null;
@@ -74,7 +74,7 @@ class ApplyTaxesCommand extends Command
             if (null === $restaurant) {
                 $this->io->error(sprintf('Restaurant #%d not found', $restaurantId));
 
-                return 1;
+                return Command::FAILURE;
             }
         }
 
@@ -132,6 +132,6 @@ class ApplyTaxesCommand extends Command
             $this->orderManager->clear();
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

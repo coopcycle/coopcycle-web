@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\ApiApp;
 use BenjaminFavre\OAuthHttpClient\OAuthHttpClient;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
+#[AsCommand(name: 'woopit:subscriptions:create', description: 'Subscribe to Woopit requests and events.')]
 class WoopitSubscriptionsCommand extends Command
 {
     private $io;
@@ -28,11 +30,9 @@ class WoopitSubscriptionsCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('woopit:subscriptions:create')
-            ->setDescription('Subscribe to Woopit requests and events.')
             ->addArgument(
                 'client_id',
                 InputArgument::REQUIRED
@@ -52,7 +52,7 @@ class WoopitSubscriptionsCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $clientId = $input->getArgument('client_id');
         $update = $input->getOption('update');
@@ -62,12 +62,12 @@ class WoopitSubscriptionsCommand extends Command
 
         if (!$app) {
             $this->io->caution(sprintf('App with client_id %s does not exist', $clientId));
-            return 1;
+            return Command::FAILURE;
         }
 
         if ($app->getType() !== 'api_key') {
             $this->io->caution(sprintf('App with client_id %s is not using API Key authentication', $clientId));
-            return 1;
+            return Command::FAILURE;
         }
 
         $body = [
@@ -109,7 +109,7 @@ class WoopitSubscriptionsCommand extends Command
             $this->io->caution($e->getMessage());
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function getCallbacks()
