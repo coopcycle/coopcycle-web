@@ -3,11 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Api\Dto\MyTourDto;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class MyTourDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class MyTourDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 

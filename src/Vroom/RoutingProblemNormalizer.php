@@ -73,9 +73,15 @@ class RoutingProblemNormalizer implements NormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $data instanceof RoutingProblem;
     }
 
+    public function getSupportedTypes(?string $format): array
+    {
+        return [
+            RoutingProblem::class => true,
+        ];
+    }
 }

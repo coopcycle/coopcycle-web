@@ -3,11 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Api\Dto\DeliveryInputDto;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class DeliveryDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class DeliveryDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 

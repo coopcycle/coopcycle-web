@@ -22,7 +22,6 @@ use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface as EmailTwoFactorInterf
 use Gedmo\Timestampable\Traits\Timestampable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Lexik\Bundle\JWTAuthenticationBundle\Security\User\JWTUserInterface;
-use Serializable;
 use Sylius\Component\Channel\Model\ChannelAwareInterface;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
@@ -50,7 +49,7 @@ use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterfac
     normalizationContext: ['groups' => ['user', 'order']]
 )]
 #[ApiFilter(filterClass: UserRoleFilter::class, properties: ['roles'])]
-class User extends BaseUser implements JWTUserInterface, ChannelAwareInterface, LegacyPasswordAuthenticatedUserInterface, Serializable, EmailTwoFactorInterface
+class User extends BaseUser implements JWTUserInterface, ChannelAwareInterface, LegacyPasswordAuthenticatedUserInterface, EmailTwoFactorInterface
 {
     use Timestampable;
 
@@ -538,15 +537,5 @@ class User extends BaseUser implements JWTUserInterface, ChannelAwareInterface, 
             $this->email,
             $this->emailCanonical
         ] = $data;
-    }
-
-    public function serialize(): string
-    {
-        return serialize($this->__serialize());
-    }
-
-    public function unserialize($data): void
-    {
-        $this->__unserialize(unserialize($data));
     }
 }

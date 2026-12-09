@@ -3,11 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Entity\Task\ImportQueue;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class TaskImportQueueNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class TaskImportQueueNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 

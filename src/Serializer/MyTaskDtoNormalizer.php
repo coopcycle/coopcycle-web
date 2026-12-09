@@ -6,11 +6,11 @@ use ApiPlatform\Api\IriConverterInterface;
 use AppBundle\Api\Dto\MyTaskDto;
 use AppBundle\Entity\Task;
 use AppBundle\Service\TagManager;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class MyTaskDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class MyTaskDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 

@@ -23,10 +23,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hashids\Hashids;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Serializer\Normalizer\ContextAwareDenormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-class DeliveryNormalizer implements NormalizerInterface, ContextAwareDenormalizerInterface
+class DeliveryNormalizer implements NormalizerInterface, DenormalizerInterface
 {
     use ParseMetadataTrait;
 
