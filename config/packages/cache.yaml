@@ -12,7 +12,7 @@ framework:
                 adapters:
                   - cache.adapter.array
                   - cache.app
-            craue_config.cache:
+            craue_config_cache:
                 adapters:
                   - cache.adapter.array
                   - cache.app
