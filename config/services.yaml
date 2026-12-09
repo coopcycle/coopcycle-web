@@ -252,7 +252,6 @@ services:
   Redis:
     alias: 'snc_redis.default'
     public: true
-  Sylius\Bundle\CurrencyBundle\Templating\Helper\CurrencyHelperInterface: '@sylius.templating.helper.currency'
   Nucleos\UserBundle\Util\UserManipulator:
     alias: 'nucleos_user.util.user_manipulator'
     public: true
@@ -349,8 +348,8 @@ services:
       $orderItemRepository: '@sylius.repository.order_item'
       $orderItemFactory: '@sylius.factory.order_item'
       $productVariantResolver: '@coopcycle.sylius.product_variant_resolver.lazy'
-      $orderItemQuantityModifier: '@sylius.order_item_quantity_modifier'
-      $orderModifier: '@sylius.order_modifier'
+      $orderItemQuantityModifier: '@sylius.modifier.order_item_quantity'
+      $orderModifier: '@sylius.modifier.order'
       $serializer: '@serializer'
       $environment: '%kernel.environment%'
 
@@ -476,7 +475,7 @@ services:
 
   sylius.context.locale.request_based:
     class: Sylius\Bundle\LocaleBundle\Context\RequestBasedLocaleContext
-    arguments: ['@request_stack', '@sylius.locale_provider']
+    arguments: ['@request_stack', '@sylius.provider.locale']
     tags:
       - { name: sylius.context.locale, priority: 128 }
 
@@ -492,12 +491,14 @@ services:
     tags:
       - { name: sylius.context.currency }
 
-  sylius.tax_rate_resolver:
+  # Sylius 2 renamed sylius.tax_rate_resolver to sylius.resolver.tax_rate; the
+  # override has to follow the new id or Sylius keeps its own resolver.
+  sylius.resolver.tax_rate:
     class: AppBundle\Sylius\Taxation\Resolver\TaxRateResolver
     arguments:
       $region: '%region_iso%'
 
-  AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface: '@sylius.tax_rate_resolver'
+  AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface: '@sylius.resolver.tax_rate'
 
   # IMPORTANT
   # OrderOptionsProcessor MUST be invoked BEFORE OrderFeeProcessor
@@ -519,7 +520,7 @@ services:
     autoconfigure: false # see comment above
     arguments:
       $adjustmentFactory: "@sylius.factory.adjustment"
-      $promotionProcessor: "@sylius.promotion_processor"
+      $promotionProcessor: "@sylius.processor.promotion"
     tags:
       - { name: monolog.logger, channel: fee_calculation }
 
@@ -695,7 +696,7 @@ services:
   coopcycle.sylius.product_variant_resolver.lazy:
     class: AppBundle\Sylius\Product\LazyProductVariantResolver
     arguments:
-      - "@sylius.product_variant_resolver.default"
+      - "@sylius.resolver.product_variant.default"
       - "@sylius.factory.product_variant"
     public: true
 
@@ -980,7 +981,7 @@ services:
       - method: setProductOptionFactory
         arguments: ['@sylius.factory.product_option']
       - method: setLocaleProvider
-        arguments: ['@sylius.locale_provider']
+        arguments: ['@sylius.provider.locale']
 
   sylius.repository.product_option:
     alias: AppBundle\Entity\Sylius\ProductOptionRepository
@@ -1356,7 +1357,8 @@ services:
       - '@coopcycle.expression_language'
 
   AppBundle\Sylius\Order\OrderNumberAssigner:
-    decorates: 'sylius.order_number_assigner'
+    # Sylius 2 renamed this from sylius.order_number_assigner.
+    decorates: 'sylius.number_assigner.order_number'
 
   AppBundle\Utils\OrderTextEncoder:
     arguments:
@@ -1909,11 +1911,11 @@ services:
 
   coopcycle.sylius.order_modifier:
     class: AppBundle\Sylius\Order\OrderModifier
-    decorates: sylius.order_modifier
+    decorates: sylius.modifier.order
 
   coopcycle.sylius.order_item_quantity_modifier:
     class: AppBundle\Sylius\Order\OrderItemQuantityModifier
-    decorates: sylius.order_item_quantity_modifier
+    decorates: sylius.modifier.order_item_quantity
 
   AppBundle\CubeJs\HttpClient:
     decorates: cubejs.client
@@ -2173,15 +2175,15 @@ services:
   promotion_coupon.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionCouponEligibilityChecker
     arguments:
-      - [ "@sylius.promotion_coupon_duration_eligibility_checker",
+      - [ "@sylius.checker.promotion_coupon.duration_eligibility",
           "@sylius.checker.promotion_coupon.duration_eligibility" ]
 
   promotion.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionEligibilityChecker
     arguments:
-      - [ "@sylius.promotion_archival_eligibility_checker",
+      - [ "@sylius.checker.promotion.archival_eligibility",
           "@sylius.promotion_end_eligibility_checker",
-          "@sylius.promotion_usage_limit_eligibility_checker" ]
+          "@sylius.checker.promotion.usage_limit_eligibility" ]
 
   AppBundle\Payment\PawapayClientFactory: ~
 
