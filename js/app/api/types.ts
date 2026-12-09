@@ -1145,6 +1145,8 @@ export type ShiftBatchResult = JsonLdEntity & {
 
 export type ShiftDispatchSyncResult = JsonLdEntity & {
   added: number;
+  // The task lists newly created, serialized like POST /api/task_lists
+  taskLists: (JsonLdEntity & { username: string; date: string })[];
 };
 
 export type ShiftWeekClearResult = JsonLdEntity & {

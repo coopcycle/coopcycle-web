@@ -259,14 +259,14 @@ class ShiftManagerTest extends TestCase
 
         $created = $this->shiftManager->addToDispatch($sarah, new \DateTime('2026-06-29 09:00:00'));
 
-        $this->assertTrue($created);
+        $this->assertSame($persisted[0] ?? null, $created);
         $this->assertCount(1, $persisted);
         $this->assertSame($sarah, $persisted[0]->getCourier());
         $this->assertEquals(new \DateTime('2026-06-29 00:00:00'), $persisted[0]->getDate());
 
         // Idempotent within the same request
         $again = $this->shiftManager->addToDispatch($sarah, new \DateTime('2026-06-29 15:00:00'));
-        $this->assertFalse($again);
+        $this->assertNull($again);
         $this->assertCount(1, $persisted);
     }
 
@@ -283,7 +283,7 @@ class ShiftManagerTest extends TestCase
 
         $created = $this->shiftManager->addToDispatch($sarah, new \DateTime('2026-06-29 09:00:00'));
 
-        $this->assertFalse($created);
+        $this->assertNull($created);
     }
 
     public function testAddToDispatchSkipsNonCouriers()
@@ -296,7 +296,7 @@ class ShiftManagerTest extends TestCase
 
         $created = $this->shiftManager->addToDispatch($bob, new \DateTime('2026-06-29 09:00:00'));
 
-        $this->assertFalse($created);
+        $this->assertNull($created);
     }
 
     public function testCopyWeekDoesNotTouchDispatch()
@@ -335,23 +335,30 @@ class ShiftManagerTest extends TestCase
         );
     }
 
-    public function testAddWeekToDispatchAddsAssignedCouriers()
+    private function createDispatchShift(string $activity, string $startsAt, string $endsAt, array $users): Shift
+    {
+        $shift = new Shift();
+        $shift->setActivity($activity);
+        $shift->setStartsAt(new \DateTime($startsAt));
+        $shift->setEndsAt(new \DateTime($endsAt));
+
+        foreach ($users as $user) {
+            $assignment = new ShiftAssignment();
+            $assignment->setUser($user);
+            $shift->addAssignment($assignment);
+        }
+
+        return $shift;
+    }
+
+    public function testAddDayToDispatchAddsAssignedCouriers()
     {
         $sarah = $this->createUser('sarah');
         $sarah->addRole('ROLE_COURIER');
         $bob = $this->createUser('bob');
         $bob->addRole('ROLE_DISPATCHER');
 
-        $shift = new Shift();
-        $shift->setActivity('delivery');
-        $shift->setStartsAt(new \DateTime('2026-06-29 09:00:00'));
-        $shift->setEndsAt(new \DateTime('2026-06-29 17:00:00'));
-
-        foreach ([$sarah, $bob] as $user) {
-            $assignment = new ShiftAssignment();
-            $assignment->setUser($user);
-            $shift->addAssignment($assignment);
-        }
+        $shift = $this->createDispatchShift('delivery', '2026-06-29 09:00:00', '2026-06-29 17:00:00', [$sarah, $bob]);
 
         $this->shiftRepository
             ->findOverlappingRange(Argument::cetera())
@@ -359,6 +366,9 @@ class ShiftManagerTest extends TestCase
         $this->taskListRepository
             ->findOneBy(Argument::any())
             ->willReturn(null);
+        $this->holidayRequestRepository
+            ->hasApprovedHolidayOnDate(Argument::cetera())
+            ->willReturn(false);
 
         $persisted = [];
         $this->entityManager
@@ -368,68 +378,91 @@ class ShiftManagerTest extends TestCase
             });
         $this->entityManager->flush()->shouldBeCalled();
 
-        $added = $this->shiftManager->addWeekToDispatch(new \DateTimeImmutable('2026-06-29'));
+        $created = $this->shiftManager->addDayToDispatch(new \DateTimeImmutable('2026-06-29'));
 
         // Only sarah is a courier; bob (dispatcher) is skipped
-        $this->assertSame([$sarah], $added);
         $this->assertCount(1, $persisted);
+        $this->assertSame($persisted, $created);
         $this->assertSame($sarah, $persisted[0]->getCourier());
+        $this->assertEquals(new \DateTime('2026-06-29 00:00:00'), $persisted[0]->getDate());
     }
 
-    public function testAddWeekToDispatchIsIdempotent()
+    public function testAddDayToDispatchIsIdempotent()
     {
         $sarah = $this->createUser('sarah');
         $sarah->addRole('ROLE_COURIER');
 
-        $shift = new Shift();
-        $shift->setActivity('delivery');
-        $shift->setStartsAt(new \DateTime('2026-06-29 09:00:00'));
-        $shift->setEndsAt(new \DateTime('2026-06-29 17:00:00'));
-
-        $assignment = new ShiftAssignment();
-        $assignment->setUser($sarah);
-        $shift->addAssignment($assignment);
+        $shift = $this->createDispatchShift('delivery', '2026-06-29 09:00:00', '2026-06-29 17:00:00', [$sarah]);
 
         $this->shiftRepository
             ->findOverlappingRange(Argument::cetera())
             ->willReturn([$shift]);
+        $this->holidayRequestRepository
+            ->hasApprovedHolidayOnDate(Argument::cetera())
+            ->willReturn(false);
         // TaskList already exists for sarah on that day
         $this->taskListRepository
             ->findOneBy(Argument::any())
             ->willReturn(new TaskList());
 
         $this->entityManager->persist(Argument::type(TaskList::class))->shouldNotBeCalled();
-        $this->entityManager->flush()->shouldBeCalled();
+        $this->entityManager->flush()->shouldNotBeCalled();
 
-        $added = $this->shiftManager->addWeekToDispatch(new \DateTimeImmutable('2026-06-29'));
-
-        $this->assertSame([], $added);
+        $this->assertSame([], $this->shiftManager->addDayToDispatch(new \DateTimeImmutable('2026-06-29')));
     }
 
-    public function testAddWeekToDispatchSkipsActivitiesNotConfiguredForDispatch()
+    public function testAddDayToDispatchSkipsActivitiesNotConfiguredForDispatch()
     {
         $sarah = $this->createUser('sarah');
         $sarah->addRole('ROLE_COURIER');
 
-        $shift = new Shift();
-        $shift->setActivity('administration');
-        $shift->setStartsAt(new \DateTime('2026-06-29 09:00:00'));
-        $shift->setEndsAt(new \DateTime('2026-06-29 17:00:00'));
-
-        $assignment = new ShiftAssignment();
-        $assignment->setUser($sarah);
-        $shift->addAssignment($assignment);
+        $shift = $this->createDispatchShift('administration', '2026-06-29 09:00:00', '2026-06-29 17:00:00', [$sarah]);
 
         $this->shiftRepository
             ->findOverlappingRange(Argument::cetera())
             ->willReturn([$shift]);
 
         $this->entityManager->persist(Argument::type(TaskList::class))->shouldNotBeCalled();
-        $this->entityManager->flush()->shouldBeCalled();
 
-        $added = $this->shiftManager->addWeekToDispatch(new \DateTimeImmutable('2026-06-29'));
+        $this->assertSame([], $this->shiftManager->addDayToDispatch(new \DateTimeImmutable('2026-06-29')));
+    }
 
-        $this->assertSame([], $added);
+    public function testAddDayToDispatchSkipsShiftsStartingTheDayBefore()
+    {
+        $sarah = $this->createUser('sarah');
+        $sarah->addRole('ROLE_COURIER');
+
+        // A night shift overlapping the morning of the 29th
+        $shift = $this->createDispatchShift('delivery', '2026-06-28 22:00:00', '2026-06-29 02:00:00', [$sarah]);
+
+        $this->shiftRepository
+            ->findOverlappingRange(Argument::cetera())
+            ->willReturn([$shift]);
+
+        $this->taskListRepository->findOneBy(Argument::any())->shouldNotBeCalled();
+        $this->entityManager->persist(Argument::type(TaskList::class))->shouldNotBeCalled();
+
+        $this->assertSame([], $this->shiftManager->addDayToDispatch(new \DateTimeImmutable('2026-06-29')));
+    }
+
+    public function testAddDayToDispatchSkipsCouriersOnLeave()
+    {
+        $sarah = $this->createUser('sarah');
+        $sarah->addRole('ROLE_COURIER');
+
+        $shift = $this->createDispatchShift('delivery', '2026-06-29 09:00:00', '2026-06-29 17:00:00', [$sarah]);
+
+        $this->shiftRepository
+            ->findOverlappingRange(Argument::cetera())
+            ->willReturn([$shift]);
+        $this->holidayRequestRepository
+            ->hasApprovedHolidayOnDate(Argument::cetera())
+            ->willReturn(true);
+
+        $this->taskListRepository->findOneBy(Argument::any())->shouldNotBeCalled();
+        $this->entityManager->persist(Argument::type(TaskList::class))->shouldNotBeCalled();
+
+        $this->assertSame([], $this->shiftManager->addDayToDispatch(new \DateTimeImmutable('2026-06-29')));
     }
 
     public function testNotifyScheduleWeekPublishedNotifiesAssignedCouriers()

@@ -32,7 +32,6 @@ import ShiftTypeFilter, {
 import ComplianceAlert from './components/ComplianceAlert';
 import ShiftSettingsModal from './components/ShiftSettingsModal';
 import GenerateScheduleButton from './components/GenerateScheduleButton';
-import AddToDispatchButton from './components/AddToDispatchButton';
 import PayrollExportButton from './components/PayrollExportButton';
 import WeekOverviewStrip from './components/WeekOverviewStrip';
 import SkillsManager from './components/SkillsManager';
@@ -285,7 +284,6 @@ const Planning = () => {
             </Badge>
             <WeekActionsMenu weekStart={weekStart} />
             <GenerateScheduleButton weekStart={weekStart} />
-            <AddToDispatchButton weekStart={weekStart} />
             <ClearWeekButton weekStart={weekStart} />
             <PublishWeekButton weekStart={weekStart} />
           </Space>

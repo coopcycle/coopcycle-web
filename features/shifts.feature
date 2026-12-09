@@ -762,7 +762,7 @@ Feature: Shifts
       }
       """
 
-  Scenario: Dispatcher manually adds shift-assigned couriers to the dispatch
+  Scenario: Opening the dispatch adds the couriers planned that day
     Given the courier "sarah" is loaded:
       | email    | sarah@coopcycle.org |
       | password | 123456              |
@@ -787,7 +787,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -797,7 +797,17 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":1
+        "added":1,
+        "taskLists":[
+          {
+            "@id":"@string@.startsWith('/api/task_lists/')",
+            "@type":"TaskList",
+            "username":"sarah",
+            "date":"2026-06-29",
+            "items":[],
+            "@*@":"@*@"
+          }
+        ]
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -828,7 +838,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -838,7 +848,8 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":0
+        "added":0,
+        "taskLists":[]
       }
       """
 
@@ -867,7 +878,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -877,7 +888,8 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":0
+        "added":0,
+        "taskLists":[]
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -898,7 +910,7 @@ Feature: Shifts
       }
       """
 
-  Scenario: Courier can not manually sync the dispatch
+  Scenario: Courier can not sync the dispatch
     Given the courier "sarah" is loaded:
       | email    | sarah@coopcycle.org |
       | password | 123456              |
@@ -907,7 +919,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "sarah" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 403
 

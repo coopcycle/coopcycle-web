@@ -906,7 +906,8 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ['Shift'],
     }),
-    syncDispatch: builder.mutation<ShiftDispatchSyncResult, { week: string }>({
+    // Creates the task lists of the couriers planned on a day, see the dispatch dashboard
+    syncDispatch: builder.mutation<ShiftDispatchSyncResult, { date: string }>({
       query: body => ({
         url: 'api/shifts/dispatch_sync',
         method: 'POST',

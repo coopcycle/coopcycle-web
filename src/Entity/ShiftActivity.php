@@ -76,7 +76,7 @@ class ShiftActivity
 
     /**
      * Whether couriers assigned to a shift with this activity should be
-     * added to the dispatch (see ShiftManager::addWeekToDispatch()). Only
+     * added to the dispatch (see ShiftManager::addDayToDispatch()). Only
      * the shipped "delivery" activity has this on by default — most
      * activities (e.g. "Administration") shouldn't clutter the dispatch.
      */

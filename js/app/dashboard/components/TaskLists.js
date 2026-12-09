@@ -6,14 +6,15 @@ import { withTranslation } from 'react-i18next'
 import { openAddUserModal, setMapFilterValue } from '../redux/actions'
 import TaskList from './TaskList'
 
-import { selectHiddenCouriersSetting, selectMapFiltersSetting, selectTaskLists, selectTaskListsLoading } from '../redux/selectors'
-import { Switch, Tooltip } from 'antd'
+import { selectHiddenCouriersSetting, selectMapFiltersSetting, selectPlannedShiftsSyncing, selectTaskLists, selectTaskListsLoading } from '../redux/selectors'
+import { Flex, Switch, Tooltip } from 'antd'
+import { LoadingOutlined } from '@ant-design/icons'
 
 class TaskLists extends React.Component {
 
   render() {
 
-    const { taskLists, taskListsLoading, setMapFilterValue, mapFiltersSettings } = this.props
+    const { taskLists, taskListsLoading, plannedShiftsSyncing, setMapFilterValue, mapFiltersSettings } = this.props
 
     return (
       <div className="dashboard__panel dashboard__panel--assignees">
@@ -44,6 +45,15 @@ class TaskLists extends React.Component {
         <div
           className="dashboard__panel__scroll"
           style={{ opacity: taskListsLoading ? 0.7 : 1, pointerEvents: taskListsLoading ? 'none' : 'initial' }}>
+          { plannedShiftsSyncing && (
+            <Flex
+              align="center"
+              gap="small"
+              className="text-muted px-3 py-2"
+              data-testid="dashboard-planned-shifts-loading">
+              <LoadingOutlined spin /> { this.props.t('DASHBOARD_LOADING_PLANNED_SHIFTS') }
+            </Flex>
+          )}
           {
             _.map(taskLists, (taskList) => {
 
@@ -73,6 +83,7 @@ function mapStateToProps (state) {
   return {
     taskLists: selectTaskLists(state),
     taskListsLoading: selectTaskListsLoading(state),
+    plannedShiftsSyncing: selectPlannedShiftsSyncing(state),
     hiddenCouriers: selectHiddenCouriersSetting(state),
     mapFiltersSettings: selectMapFiltersSetting(state)
   }

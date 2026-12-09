@@ -19,10 +19,8 @@ final class ShiftDispatchSyncProcessor implements ProcessorInterface
      */
     public function process($data, Operation $operation, array $uriVariables = [], array $context = []): ShiftDispatchSync
     {
-        $monday = (new \DateTimeImmutable($data->week))->modify('monday this week');
+        $taskLists = $this->shiftManager->addDayToDispatch(new \DateTimeImmutable($data->date));
 
-        $added = $this->shiftManager->addWeekToDispatch($monday);
-
-        return new ShiftDispatchSync(count($added));
+        return new ShiftDispatchSync($taskLists);
     }
 }

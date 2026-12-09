@@ -318,6 +318,7 @@ export function modifyTaskListRequestDiscarded(username, requestId) {
 }
 
 export const setTaskListsLoading = createAction('SET_TASKLISTS_LOADING')
+export const setPlannedShiftsSyncing = createAction('SET_PLANNED_SHIFTS_SYNCING')
 export const setLoadingTaskIds = createAction('SET_LOADING_TASK_IDS')
 export const setTaskListVehicleRequest = createAction('SET_TASK_LIST_VEHICLE_REQUEST')
 export const setTaskListTrailerRequest = createAction('SET_TASK_LIST_TRAILER_REQUEST')

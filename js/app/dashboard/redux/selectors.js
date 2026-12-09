@@ -66,6 +66,7 @@ export const selectExpandedTasksGroupsPanelsIds = state => state.logistics.ui.ex
 export const selectTaskToShow = state => state.logistics.ui.taskToShow
 export const selectLoadingTourPanelsIds = state => state.logistics.ui.loadingTourPanelsIds
 export const selectTaskListsLoading = state => state.logistics.ui.taskListsLoading
+export const selectPlannedShiftsSyncing = state => state.logistics.ui.plannedShiftsSyncing === true
 export const selectVehiclesLoading = state => state.logistics.ui.vehiclesLoading
 export const selectTrailersLoading = state => state.logistics.ui.trailersLoading
 export const selectWarehousesLoading = state => state.logistics.ui.warehousesLoading
