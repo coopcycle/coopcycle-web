@@ -66,6 +66,7 @@ class ZeltyImportServiceTest extends TestCase
         $existingTaxon = new Taxon();
         $existingTaxon->setCode(sprintf('zelty_import_%d_naofood-catalog-id', $restaurant->getId()));
         $existingTaxon->setCurrentLocale('fr');
+        $existingTaxon->setFallbackLocale('fr');
         $existingTaxon->setZeltyId('naofood-catalog-id');
 
         $repository = $this->createMock(ObjectRepository::class);
@@ -90,6 +91,7 @@ class ZeltyImportServiceTest extends TestCase
         $legacyTaxon = new Taxon();
         $legacyTaxon->setCode('zelty_import_' . $restaurant->getId());
         $legacyTaxon->setCurrentLocale('fr');
+        $legacyTaxon->setFallbackLocale('fr');
 
         $repository = $this->createMock(ObjectRepository::class);
         $repository->method('findOneBy')->willReturnCallback(
@@ -114,6 +116,7 @@ class ZeltyImportServiceTest extends TestCase
         $legacyTaxon = new Taxon();
         $legacyTaxon->setCode('zelty_import_' . $restaurant->getId());
         $legacyTaxon->setCurrentLocale('fr');
+        $legacyTaxon->setFallbackLocale('fr');
         $legacyTaxon->setZeltyId('commande-en-ligne-catalog-id');
 
         $repository = $this->createMock(ObjectRepository::class);

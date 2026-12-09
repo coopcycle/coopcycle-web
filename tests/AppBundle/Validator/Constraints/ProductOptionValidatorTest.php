@@ -73,6 +73,7 @@ class ProductOptionValidatorTest extends ConstraintValidatorTestCase
         $product = new Product();
         $product->setFallbackLocale('fr');
         $product->setCurrentLocale('fr');
+        $product->setFallbackLocale('fr');
         $product->setName($name);
 
         $reflection = new \ReflectionProperty($product, 'id');
@@ -87,6 +88,7 @@ class ProductOptionValidatorTest extends ConstraintValidatorTestCase
         $value = new ProductOptionValue();
         $value->setFallbackLocale('fr');
         $value->setCurrentLocale('fr');
+        $value->setFallbackLocale('fr');
         $value->setValue($name);
 
         if ($product !== null) {

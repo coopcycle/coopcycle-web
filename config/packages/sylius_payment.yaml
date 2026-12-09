@@ -1,0 +1,15 @@
+parameters:
+    # Sylius ships this default in a recipe we do not take. The console command
+    # that generates the key resolves it even when encryption is off, so it has
+    # to exist. Nothing reads the file unless encryption is enabled.
+    env(SYLIUS_PAYMENT_ENCRYPTION_KEY_PATH): '%kernel.project_dir%/config/encryption/key'
+
+sylius_payment:
+    encryption:
+        # Sylius 2 encrypts GatewayConfig credentials at rest, on by default.
+        # CoopCycle has never used Sylius gateway configs -- there is no
+        # sylius_gateway_config table, and payment credentials live in
+        # AppBundle\Payment and the settings -- so turning this on would mean
+        # managing a Halite key and migrating data for a feature we do not use.
+        # Revisit if we ever adopt Sylius payment methods.
+        enabled: false

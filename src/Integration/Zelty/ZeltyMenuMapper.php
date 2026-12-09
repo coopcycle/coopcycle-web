@@ -132,6 +132,7 @@ class ZeltyMenuMapper
         $product->setRestaurant($restaurant);
         $product->setSlug($this->generateMenuSlug($menu));
         $product->setCurrentLocale($locale);
+        $product->setFallbackLocale($locale);
         $product->setEnabled(!$menu->disabled);
 
         $this->em->persist($product);
@@ -463,6 +464,7 @@ class ZeltyMenuMapper
         $option->setPosition(0);
         $option->setRestaurant($restaurant);
         $option->setCurrentLocale($locale);
+        $option->setFallbackLocale($locale);
 
         if ($part->name) {
             $option->setName($part->name);
@@ -613,6 +615,7 @@ class ZeltyMenuMapper
             $value = new ProductOptionValue();
             $value->setCode($valueCode);
             $value->setCurrentLocale($locale);
+            $value->setFallbackLocale($locale);
 
             [$dishName] = $this->extractDishInfo($dishId, $productsMap);
             $value->setValue($dishName ?? $dishId);

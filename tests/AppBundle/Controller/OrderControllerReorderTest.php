@@ -110,7 +110,7 @@ class OrderControllerReorderTest extends WebTestCase
         $item = $container->get('sylius.factory.order_item')->createNew();
         $item->setVariant($variant);
         $item->setUnitPrice($variant->getPrice());
-        $container->get('sylius.order_item_quantity_modifier')->modify($item, 2);
+        $container->get('sylius.modifier.order_item_quantity')->modify($item, 2);
 
         $order->addItem($item);
 

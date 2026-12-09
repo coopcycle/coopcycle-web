@@ -494,9 +494,6 @@
             "config/packages/stof_doctrine_extensions.yaml"
         ]
     },
-    "sylius/calendar": {
-        "version": "v0.3.0"
-    },
     "sylius/money-bundle": {
         "version": "v1.11.9"
     },
@@ -699,6 +696,18 @@
         "files": [
             "config/packages/twig.yaml",
             "templates/base.html.twig"
+        ]
+    },
+    "symfony/uid": {
+        "version": "6.4",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "6.2",
+            "ref": "d294ad4add3e15d7eb1bae0221588ca89b38e558"
+        },
+        "files": [
+            "config/packages/uid.yaml"
         ]
     },
     "symfony/ux-autocomplete": {

@@ -123,7 +123,7 @@ class PriceCalculationVisitorTest extends KernelTestCase
             __DIR__.'/../../../fixtures/ORM/sylius_products.yml',
         ], $_SERVER, [], PurgeMode::createNoPurgeMode());
 
-        $expressionLanguage = static::$kernel->getContainer()->get('coopcycle.expression_language');
+        $expressionLanguage = static::getContainer()->get('coopcycle.expression_language');
         $expressionLanguage->registerProvider(
             new PickupExpressionLanguageProvider()
         );

@@ -108,7 +108,8 @@ services:
     # profiler to count queries, so it inflates those counts and hides what the
     # app itself does. Redefined here without the data_collector tag; the
     # sylius.collector.channel alias still resolves.
-    sylius.channel_collector:
+    # Sylius 2 renamed this from sylius.channel_collector.
+    sylius.collector.channel:
         class: Sylius\Bundle\ChannelBundle\Collector\ChannelCollector
         public: false
         # DataCollectorInterface is autoconfigured with the data_collector tag,

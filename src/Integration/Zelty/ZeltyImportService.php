@@ -277,6 +277,7 @@ class ZeltyImportService
         $taxon = new Taxon();
         $taxon->setCode($code);
         $taxon->setCurrentLocale($locale);
+        $taxon->setFallbackLocale($locale);
         $taxon->setZeltyId($catalog->id);
 
         // Taxon slugs are unique per locale, so the catalog id belongs here

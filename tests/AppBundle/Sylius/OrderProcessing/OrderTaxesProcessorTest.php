@@ -17,6 +17,8 @@ use AppBundle\Sylius\Order\OrderItemInterface;
 use AppBundle\Sylius\OrderProcessing\OrderTaxesProcessor;
 use AppBundle\Sylius\Product\ProductVariantInterface;
 use AppBundle\Sylius\Taxation\Resolver\TaxRateResolver;
+use Sylius\Component\Taxation\Checker\TaxRateDateEligibilityChecker;
+use Symfony\Component\Clock\NativeClock;
 use AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -49,9 +51,9 @@ class OrderTaxesProcessorTest extends KernelTestCase
         $this->taxCategoryRepository = $this->prophesize(TaxCategoryRepositoryInterface::class);
         $this->taxRateRepository = $this->prophesize(RepositoryInterface::class);
 
-        $adjustmentFactory = static::$kernel->getContainer()->get('sylius.factory.adjustment');
-        $calculator = static::$kernel->getContainer()->get('sylius.tax_calculator');
-        $this->orderItemUnitFactory = static::$kernel->getContainer()->get('sylius.factory.order_item_unit');
+        $adjustmentFactory = static::getContainer()->get('sylius.factory.adjustment');
+        $calculator = static::getContainer()->get('sylius.tax_calculator');
+        $this->orderItemUnitFactory = static::getContainer()->get('sylius.factory.order_item_unit');
 
         $taxRate20 = new TaxRate();
         $taxRate20->setName('TVA livraison');
@@ -88,29 +90,38 @@ class OrderTaxesProcessorTest extends KernelTestCase
         $foodTax = $this->taxCategory = new TaxCategory();
         $this->taxCategory->addRate($taxRate10);
 
+        // Sylius 2 resolves through findBy() and returns the first rate that is
+        // eligible for the current date, where 1.14 took whatever findOneBy()
+        // gave back. Same answers, wrapped in a list.
         $this->taxRateRepository
-            ->findOneBy(Argument::type('array'))
+            ->findBy(Argument::type('array'))
             ->will(function ($args) use ($foodTax, $serviceTax, $taxExempt, $taxRate10, $taxRate20, $taxRate0) {
 
                 if (!isset($args[0]['country'])) {
-                    return $taxRate10;
+                    return [$taxRate10];
                 }
 
                 if ($args[0]['country'] === 'fr') {
                     if ($args[0]['category'] === $foodTax) {
-                        return $taxRate10;
+                        return [$taxRate10];
                     }
                     if ($args[0]['category'] === $serviceTax) {
-                        return $taxRate20;
+                        return [$taxRate20];
                     }
                     if ($args[0]['category'] === $taxExempt) {
-                        return $taxRate0;
+                        return [$taxRate0];
                     }
                 }
+
+                return [];
             });
 
         $taxRateResolver = new TaxRateResolver(
             $this->taxRateRepository->reveal(),
+            // Sylius 2 requires a date-eligibility checker. The real one with a
+            // real clock, so rates without a start/end date stay eligible just
+            // as they did before.
+            new TaxRateDateEligibilityChecker(new NativeClock()),
             'fr'
         );
 
@@ -120,7 +131,7 @@ class OrderTaxesProcessorTest extends KernelTestCase
             $calculator,
             $this->settingsManager->reveal(),
             $this->taxCategoryRepository->reveal(),
-            static::$kernel->getContainer()->get('translator'),
+            static::getContainer()->get('translator'),
              'fr'
         );
     }
@@ -419,12 +430,12 @@ class OrderTaxesProcessorTest extends KernelTestCase
         $taxRateResolver->method('resolveAll')->willReturn(new ArrayCollection([$gst]));
 
         $orderTaxesProcessor = new OrderTaxesProcessor(
-            static::$kernel->getContainer()->get('sylius.factory.adjustment'),
+            static::getContainer()->get('sylius.factory.adjustment'),
             $taxRateResolver,
-            static::$kernel->getContainer()->get('sylius.tax_calculator'),
+            static::getContainer()->get('sylius.tax_calculator'),
             $this->settingsManager->reveal(),
             $this->taxCategoryRepository->reveal(),
-            static::$kernel->getContainer()->get('translator'),
+            static::getContainer()->get('translator'),
             'ca-bc'
         );
 
@@ -516,17 +527,17 @@ class OrderTaxesProcessorTest extends KernelTestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repository);
 
-        $calculator = static::$kernel->getContainer()->get('sylius.tax_calculator');
+        $calculator = static::getContainer()->get('sylius.tax_calculator');
 
         $ventilator = new ZeltyMenuVatVentilator($em, $taxRateResolver, $calculator, 'fr');
 
         $orderTaxesProcessor = new OrderTaxesProcessor(
-            static::$kernel->getContainer()->get('sylius.factory.adjustment'),
+            static::getContainer()->get('sylius.factory.adjustment'),
             $taxRateResolver,
             $calculator,
             $this->settingsManager->reveal(),
             $this->taxCategoryRepository->reveal(),
-            static::$kernel->getContainer()->get('translator'),
+            static::getContainer()->get('translator'),
             'fr',
             $ventilator,
         );

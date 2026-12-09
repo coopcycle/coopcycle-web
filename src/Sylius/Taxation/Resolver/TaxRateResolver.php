@@ -6,6 +6,7 @@ use AppBundle\Entity\Sylius\TaxRate;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
+use Sylius\Component\Taxation\Checker\TaxRateDateEligibilityCheckerInterface;
 use Sylius\Component\Taxation\Model\TaxableInterface;
 use Sylius\Component\Taxation\Model\TaxRateInterface;
 use Sylius\Component\Taxation\Resolver\TaxRateResolver as BaseTaxRateResolver;
@@ -15,9 +16,13 @@ class TaxRateResolver extends BaseTaxRateResolver implements TaxRateResolverInte
     private $resolveAllCache = [];
     private $resolveCache = [];
 
-    public function __construct(RepositoryInterface $taxRateRepository, private string $region)
-    {
-        parent::__construct($taxRateRepository);
+    public function __construct(
+        RepositoryInterface $taxRateRepository,
+        // Sylius 2 made the date-eligibility checker a required second argument.
+        TaxRateDateEligibilityCheckerInterface $taxRateDateChecker,
+        private string $region,
+    ) {
+        parent::__construct($taxRateRepository, $taxRateDateChecker);
     }
 
     /**

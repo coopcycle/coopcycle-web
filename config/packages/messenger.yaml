@@ -2,6 +2,16 @@ framework:
     messenger:
         default_bus: event.bus
         buses:
+            # Sylius 2 added a PaymentRequest feature whose command handlers are
+            # tagged for this bus, so the container will not compile without it.
+            # CoopCycle does not dispatch those commands -- payments go through
+            # AppBundle\Payment -- so nothing is routed here and the bus stays
+            # synchronous. The middleware matches what Sylius ships in
+            # payment-bundle's recipe (Resources/config/app/messenger.yaml).
+            sylius.payment_request.command_bus:
+                middleware:
+                    - 'validation'
+                    - 'doctrine_transaction'
             command.bus:
                 default_middleware: true
                 # https://symfony.com/doc/current/messenger.html#middleware-for-doctrine

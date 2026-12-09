@@ -19,7 +19,6 @@ use AppBundle\Sylius\Promotion\Action\FixedDiscountPromotionActionCommand;
 use AppBundle\Sylius\Promotion\Action\PercentageDiscountPromotionActionCommand;
 use AppBundle\Sylius\Promotion\Checker\Rule\IsRestaurantRuleChecker;
 use AppBundle\Sylius\Promotion\Checker\Rule\IsItemsTotalAboveRuleChecker;
-use Sylius\Component\Promotion\Checker\Rule\CartQuantityRuleChecker;
 use AppBundle\Utils\PriceFormatter;
 use AppBundle\Utils\RestaurantDecorator;
 use Carbon\Carbon;
@@ -39,6 +38,16 @@ use libphonenumber\PhoneNumber;
 
 class LocalBusinessRuntime implements RuntimeExtensionInterface
 {
+    /**
+     * Sylius 2 moved CartQuantityRuleChecker to sylius/core, which we do not
+     * install, so the constant is gone. The value is what Sylius has always
+     * used and what is stored in sylius_promotion_rule.type, so legacy rows
+     * still render. CoopCycle registers four rule checkers and this is not one
+     * of them (see sylius.promotion_rule_checker in services.yaml), so no such
+     * rule can be created or enforced here -- this only covers old data.
+     */
+    private const CART_QUANTITY_RULE_TYPE = 'cart_quantity';
+
     public function __construct(
         private TranslatorInterface $translator,
         private NormalizerInterface $serializer,
@@ -305,7 +314,7 @@ class LocalBusinessRuntime implements RuntimeExtensionInterface
                 ]);
                 break;
             }
-            if ($rule->getType() === CartQuantityRuleChecker::TYPE) {
+            if ($rule->getType() === self::CART_QUANTITY_RULE_TYPE) {
                 $rules = $this->translator->trans('promotions.human_readable.rule_cart_quantity', [
                     '%count%' => $this->priceFormatter->formatWithSymbol($rule->getConfiguration()['count'])
                 ]);

@@ -37,11 +37,13 @@ class ProductOptionValueTranslationTest extends KernelTestCase
         $option = new ProductOption();
         $option->setCode(Uuid::uuid4()->toString());
         $option->setCurrentLocale('en');
+        $option->setFallbackLocale('en');
         $option->setName('Pricing rules');
 
         $optionValue = new ProductOptionValue();
         $optionValue->setCode(Uuid::uuid4()->toString());
         $optionValue->setCurrentLocale('en');
+        $optionValue->setFallbackLocale('en');
         $optionValue->setValue($value);
 
         $option->addValue($optionValue);
@@ -53,6 +55,7 @@ class ProductOptionValueTranslationTest extends KernelTestCase
         /** @var ProductOptionValue $reloaded */
         $reloaded = $this->entityManager->getRepository(ProductOptionValue::class)->find($optionValue->getId());
         $reloaded->setCurrentLocale('en');
+        $reloaded->setFallbackLocale('en');
 
         $this->assertEquals($value, $reloaded->getValue());
     }
