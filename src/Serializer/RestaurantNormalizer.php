@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 use Carbon\Carbon;
 
 class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
@@ -30,7 +30,7 @@ class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
         private ItemNormalizer $normalizer,
         private UrlGeneratorInterface $urlGenerator,
         private RequestStack $requestStack,
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private CurrencyContextInterface $currencyContext,
         private PriceFormatter $priceFormatter,
         private SlugifyInterface $slugify,

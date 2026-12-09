@@ -11,7 +11,7 @@ use Sylius\Component\Product\Resolver\ProductVariantResolverInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 use Liip\ImagineBundle\Service\FilterService;
 
 class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
@@ -19,7 +19,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
     public function __construct(
         private ItemNormalizer $normalizer,
         private ProductVariantResolverInterface $variantResolver,
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private FilterService $imagineFilter)
     {
     }

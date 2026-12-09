@@ -49,7 +49,7 @@ use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class RestaurantControllerTest extends WebTestCase
 {
@@ -64,7 +64,7 @@ class RestaurantControllerTest extends WebTestCase
         self::bootKernel(['environment' => 'test']);
 
         $this->objectManager = $this->prophesize(EntityManagerInterface::class);
-        $this->uploaderHelper = $this->prophesize(UploaderHelper::class);
+        $this->uploaderHelper = $this->prophesize(UploaderHelperInterface::class);
         $this->validator = $this->prophesize(ValidatorInterface::class);
         $this->productRepository = $this->prophesize(SyliusEntityRepository::class);
         $this->orderItemRepository = $this->prophesize(RepositoryInterface::class);

@@ -23,13 +23,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\Routing\Attribute\Route;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class AssetsController extends AbstractController
 {
 
     public function __construct(
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private Filesystem $taskImagesFilesystem,
         private Filesystem $incidentImagesFilesystem,
     ) { }

@@ -1058,6 +1058,12 @@ services:
   coopcycle.user_manager:
     alias: AppBundle\Security\UserManager
 
+  # VichUploaderBundle 2 made UploaderHelper final and did not register an
+  # alias for its interface. Type-hint the interface so the helper can be
+  # doubled in tests.
+  Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface:
+    alias: Vich\UploaderBundle\Templating\Helper\UploaderHelper
+
   AppBundle\Service\SettingsManager:
     arguments:
       $craueConfig: "@craue_config"

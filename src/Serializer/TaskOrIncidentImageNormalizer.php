@@ -14,7 +14,7 @@ use Liip\ImagineBundle\Service\FilterService;
 use Symfony\Component\Serializer\Exception\LogicException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class TaskOrIncidentImageNormalizer implements NormalizerInterface, DenormalizerInterface
 {
@@ -24,7 +24,7 @@ class TaskOrIncidentImageNormalizer implements NormalizerInterface, Denormalizer
 
     public function __construct(
         ItemNormalizer $normalizer,
-        UploaderHelper $uploaderHelper,
+        UploaderHelperInterface $uploaderHelper,
         FilterService $imagineFilter)
     {
         $this->normalizer = $normalizer;

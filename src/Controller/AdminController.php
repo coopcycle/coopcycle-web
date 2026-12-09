@@ -158,7 +158,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use League\Bundle\OAuth2ServerBundle\Model\Client as OAuth2Client;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 use Twig\Environment as TwigEnvironment;
 use phpcent\Client as CentrifugoClient;
 use AppBundle\Service\EmailTemplateManager;
@@ -221,7 +221,7 @@ class AdminController extends AbstractController
         protected FactoryInterface $promotionRuleFactory,
         protected FactoryInterface $promotionFactory,
         protected HttpClientInterface $browserlessClient,
-        protected UploaderHelper $uploaderHelper,
+        protected UploaderHelperInterface $uploaderHelper,
         protected bool $optinExportUsersEnabled,
         protected CollectionFinderInterface $typesenseShopsFinder,
         protected Filesystem $incidentImagesFilesystem,

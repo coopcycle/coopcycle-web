@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class SeoListener
 {
@@ -28,7 +28,7 @@ class SeoListener
         private readonly SeoPageInterface $seoPage,
         private readonly EntityManagerInterface $entityManager,
         private readonly FilterService $imagineFilter,
-        private readonly UploaderHelper $uploaderHelper,
+        private readonly UploaderHelperInterface $uploaderHelper,
         private readonly Packages $packages,
         private readonly UrlHelper $urlHelper
     )
