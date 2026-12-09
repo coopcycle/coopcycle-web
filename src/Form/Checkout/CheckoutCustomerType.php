@@ -7,7 +7,7 @@ use AppBundle\Form\Type\LegalType;
 use AppBundle\Form\Type\PhoneNumberType;
 use AppBundle\Sylius\Customer\CustomerInterface;
 use AppBundle\Validator\Constraints\UserWithSameEmailNotExists as AssertUserWithSameEmailNotExists;
-use Nucleos\UserBundle\Util\Canonicalizer;
+use AppBundle\Security\Canonicalizer;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;

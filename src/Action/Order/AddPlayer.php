@@ -8,7 +8,7 @@ use AppBundle\Entity\Sylius\Order;
 use AppBundle\Sylius\Customer\CustomerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWSProvider\JWSProviderInterface;
-use Nucleos\UserBundle\Util\CanonicalFieldsUpdater;
+use AppBundle\Security\Canonicalizer;
 use phpcent\Client;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,7 +21,7 @@ class AddPlayer
 
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private CanonicalFieldsUpdater $canonicalFieldsUpdater,
+        private Canonicalizer $canonicalizer,
         private JWSProviderInterface $JWSProvider,
         private IriConverterInterface $iriConverter,
         private string $centrifugoNamespace,
@@ -77,7 +77,7 @@ class AddPlayer
             throw new BadRequestHttpException();
         }
 
-        $emailCanonical = $this->canonicalFieldsUpdater->canonicalizeEmail($body['email']);
+        $emailCanonical = $this->canonicalizer->canonicalize($body['email']);
 
         //FEAT: Maybe there is a way to validate it in a better way with API Platform
         if (!filter_var($emailCanonical, FILTER_VALIDATE_EMAIL)) {

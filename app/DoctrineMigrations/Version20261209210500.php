@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Application\Migrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\Migrations\AbstractMigration;
+
+/**
+ * nucleos/user-bundle 3 removes the canonical fields.
+ *
+ * Until now username_canonical and email_canonical held the lowercased values
+ * and carried the unique indexes, while username and email kept whatever case
+ * the user typed. nucleos 3 drops those columns, lowercases username and email
+ * in the setters, and looks users up with
+ * findUserBy(['email' => strtolower($email)]).
+ *
+ * So the stored username and email have to be lowercased here. A row left in
+ * mixed case would simply stop being found -- that user could not log in, and
+ * would be able to register again over the top.
+ */
+final class Version20261209210500 extends AbstractMigration
+{
+    public function getDescription(): string
+    {
+        return 'Drop the nucleos canonical fields, lowercasing username and email in their place.';
+    }
+
+    public function up(Schema $schema): void
+    {
+        $this->abortIf(
+            !$this->connection->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform,
+            'Written for PostgreSQL.'
+        );
+
+        // The unique indexes are on the canonical columns today, so lowercasing
+        // username and email cannot collide *unless* a canonical value drifted
+        // from its source column -- which only happens if a row was written
+        // around the entity, by raw SQL or an import. Check before destroying
+        // the evidence: after the columns are dropped there is no way to tell
+        // which of two colliding rows was which.
+        foreach (['username', 'email'] as $column) {
+            $duplicates = $this->connection->fetchFirstColumn(sprintf(
+                'SELECT lower(%1$s) FROM api_user GROUP BY lower(%1$s) HAVING count(*) > 1 ORDER BY 1 LIMIT 20',
+                $column
+            ));
+
+            $this->abortIf(
+                [] !== $duplicates,
+                sprintf(
+                    'Users share a %s once lowercased, so they cannot all keep it: %s. '
+                    . 'Merge or rename them by hand, then run this migration again.',
+                    $column,
+                    implode(', ', $duplicates)
+                )
+            );
+        }
+
+        $this->addSql('UPDATE api_user SET username = lower(username) WHERE username <> lower(username)');
+        $this->addSql('UPDATE api_user SET email = lower(email) WHERE email <> lower(email)');
+
+        $this->addSql('DROP INDEX uniq_ac64a0ba92fc23a8');
+        $this->addSql('DROP INDEX uniq_ac64a0baa0d96fbf');
+        $this->addSql('ALTER TABLE api_user DROP username_canonical');
+        $this->addSql('ALTER TABLE api_user DROP email_canonical');
+
+        $this->addSql('CREATE UNIQUE INDEX UNIQ_AC64A0BAF85E0677 ON api_user (username)');
+        $this->addSql('CREATE UNIQUE INDEX UNIQ_AC64A0BAE7927C74 ON api_user (email)');
+    }
+
+    public function down(Schema $schema): void
+    {
+        // The columns come back, but the original casing of username and email
+        // does not: it was overwritten above and nothing recorded it.
+        $this->addSql('DROP INDEX UNIQ_AC64A0BAF85E0677');
+        $this->addSql('DROP INDEX UNIQ_AC64A0BAE7927C74');
+
+        $this->addSql('ALTER TABLE api_user ADD username_canonical VARCHAR(180)');
+        $this->addSql('ALTER TABLE api_user ADD email_canonical VARCHAR(180)');
+        $this->addSql('UPDATE api_user SET username_canonical = lower(username), email_canonical = lower(email)');
+        $this->addSql('ALTER TABLE api_user ALTER username_canonical SET NOT NULL');
+        $this->addSql('ALTER TABLE api_user ALTER email_canonical SET NOT NULL');
+
+        $this->addSql('CREATE UNIQUE INDEX uniq_ac64a0ba92fc23a8 ON api_user (username_canonical)');
+        $this->addSql('CREATE UNIQUE INDEX uniq_ac64a0baa0d96fbf ON api_user (email_canonical)');
+    }
+}

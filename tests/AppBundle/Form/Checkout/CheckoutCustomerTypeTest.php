@@ -9,7 +9,7 @@ use AppBundle\Form\Type\LegalType;
 use AppBundle\Form\Type\PhoneNumberType;
 use AppBundle\Validator\Constraints\UserWithSameEmailNotExistsValidator;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
-use Nucleos\UserBundle\Util\Canonicalizer;
+use AppBundle\Security\Canonicalizer;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
@@ -36,7 +36,7 @@ class CheckoutCustomerTypeTest extends TypeTestCase
     protected function getExtensions(): array
     {
         $checkoutCustomerType = new CheckoutCustomerType(
-            $this->createMock(Canonicalizer::class),
+            new Canonicalizer(),
             $this->createMock(RepositoryInterface::class)
         );
         $phoneNumberType = new PhoneNumberType('FR');
@@ -132,8 +132,8 @@ class CheckoutCustomerTypeTest extends TypeTestCase
         $existingCustomer->setEmailCanonical('john.doe@example.com');
         // No name at all: the production starting state.
 
-        $canonicalizer = $this->createMock(Canonicalizer::class);
-        $canonicalizer->method('canonicalize')->willReturnArgument(0);
+        // The real one: it only lowercases, and these addresses already are.
+        $canonicalizer = new Canonicalizer();
 
         $customerRepository = $this->createMock(RepositoryInterface::class);
         $customerRepository->method('findOneBy')

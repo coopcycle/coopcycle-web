@@ -513,12 +513,10 @@ class User extends BaseUser implements JWTUserInterface, ChannelAwareInterface, 
         return [
             $this->password,
             $this->salt,
-            $this->usernameCanonical,
             $this->username,
             $this->enabled,
             $this->id,
             $this->email,
-            $this->emailCanonical,
         ];
     }
 
@@ -527,15 +525,32 @@ class User extends BaseUser implements JWTUserInterface, ChannelAwareInterface, 
      */
     public function __unserialize(array $data): void
     {
+        // Sessions written before nucleos/user-bundle 3 carry eight values,
+        // with usernameCanonical at index 2 and emailCanonical at index 7.
+        // Those are still live in Redis when this deploys, so read the old
+        // shape rather than log everyone out.
+        if (8 === count($data)) {
+            [
+                $this->password,
+                $this->salt,
+                ,
+                $this->username,
+                $this->enabled,
+                $this->id,
+                $this->email,
+                ,
+            ] = $data;
+
+            return;
+        }
+
         [
             $this->password,
             $this->salt,
-            $this->usernameCanonical,
             $this->username,
             $this->enabled,
             $this->id,
             $this->email,
-            $this->emailCanonical
         ] = $data;
     }
 }
