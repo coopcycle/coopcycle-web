@@ -49,8 +49,13 @@ final class Version20261209210500 extends AbstractMigration
             $this->abortIf(
                 [] !== $duplicates,
                 sprintf(
-                    'Users share a %s once lowercased, so they cannot all keep it: %s. '
-                    . 'Merge or rename them by hand, then run this migration again.',
+                    'Users share a %1$s once lowercased, so they cannot all keep it: %2$s. '
+                    . 'List them with: SELECT id, username, email, enabled, last_login, created_at '
+                    . 'FROM api_user WHERE lower(%1$s) IN (SELECT lower(%1$s) FROM api_user '
+                    . 'GROUP BY lower(%1$s) HAVING count(*) > 1) ORDER BY lower(%1$s), last_login '
+                    . 'DESC NULLS LAST. Only one of each set can keep the value: free up the others '
+                    . 'by renaming or deleting them -- disabling an account is not enough, the row '
+                    . 'still holds the %1$s. Then run this migration again.',
                     $column,
                     implode(', ', $duplicates)
                 )
