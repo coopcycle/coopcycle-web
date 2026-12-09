@@ -125,10 +125,14 @@ class StreetAddressParser
 
         foreach ($parsed as $component) {
 
-            $label = $component['label'] ?? null;
-            $value = $component['value'] ?? null;
+            if (!is_array($component)) {
+                continue;
+            }
 
-            if (empty($label) || empty($value)) {
+            $label = (string) ($component['label'] ?? '');
+            $value = (string) ($component['value'] ?? '');
+
+            if ('' === $label || '' === $value) {
                 continue;
             }
 
@@ -153,7 +157,10 @@ class StreetAddressParser
     }
 
     /**
-     * @return array<int, array{label: string, value: string}>
+     * The raw, *unvalidated* payload returned by libpostal — its shape is
+     * checked by the caller.
+     *
+     * @return array<mixed>
      */
     private function requestParse(string $streetAddress): array
     {
