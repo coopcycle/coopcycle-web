@@ -3,16 +3,16 @@ api_login_check:
 
 app:
     resource: '@AppBundle/Action/'
-    type:     'annotation'
+    type:     attribute
     prefix:   '/api'
 
 web:
     resource: '@AppBundle/Controller/'
-    type:     'annotation'
+    type:     attribute
 
 search_query:
     resource: '@AppBundle/SearchQuery/'
-    type:     'annotation'
+    type:     attribute
 
 nucleos_profile_profile:
     resource: "@NucleosProfileBundle/Resources/config/routing/profile.php"
