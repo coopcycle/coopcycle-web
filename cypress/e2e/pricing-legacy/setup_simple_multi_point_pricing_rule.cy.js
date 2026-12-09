@@ -9,7 +9,10 @@ context('Setup simple multi-point pricing (role: admin, classic form)', () => {
     cy.get('#pricing_rule_set_name').type('Multi-point pricing')
 
     // Select strategy: All the matching rules
-    cy.get('#pricing_rule_set_strategy > :nth-child(2) > .required').click()
+    // Not `.required`: since symfony/twig-bridge 6.4.51 the bootstrap themes pass
+    // label_required: false to every child of an expanded choice, so the
+    // individual radio labels no longer carry that class.
+    cy.get('#pricing_rule_set_strategy > :nth-child(2) > label').click()
     cy.get('#pricing_rule_set_strategy_1').check()
 
     // Rule; 7.20 for each dropoff
