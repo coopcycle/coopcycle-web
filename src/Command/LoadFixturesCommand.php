@@ -6,6 +6,7 @@ use AppBundle\Fixtures\DatabasePurger;
 use Doctrine\ORM\EntityManagerInterface;
 use Fidry\AliceDataFixtures\LoaderInterface;
 use Fidry\AliceDataFixtures\Persistence\PurgeMode;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\StyleInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:fixtures:load', description: 'Load fixtures')]
 class LoadFixturesCommand extends Command
 {
     private ?StyleInterface $io;
@@ -28,11 +30,9 @@ class LoadFixturesCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:fixtures:load')
-            ->setDescription('Load fixtures')
             ->addOption(
                 'setup',
                 's',
@@ -55,13 +55,13 @@ class LoadFixturesCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         ini_set('memory_limit', '512M');
 
         if ('test' !== $this->environment) {
             $this->io->error('This command can only be executed in test environment');
-            return 1;
+            return Command::FAILURE;
         }
 
         $output->writeln('Purging database…');
@@ -85,7 +85,7 @@ class LoadFixturesCommand extends Command
 
         if (empty($files)) {
             $this->io->error('No files specified');
-            return 1;
+            return Command::FAILURE;
         }
 
         $output->writeln('Loading fixtures from files: ' . implode(', ', $files));
@@ -97,6 +97,6 @@ class LoadFixturesCommand extends Command
         // Flush changes made by custom processors
         $this->entityManager->flush();
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

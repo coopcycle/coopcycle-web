@@ -26,7 +26,7 @@ class AddUserType extends AbstractType
         $this->doctrine = $doctrine;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $transformer = new CallbackTransformer(
             function ($entity) {

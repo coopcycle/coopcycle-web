@@ -19,14 +19,14 @@ class WoopitDeliveryRequestNormalizer implements NormalizerInterface
         $this->hashids12 = $hashids12;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $object->deliveryId = $this->hashids12->encode($object->deliveryObject->getId());
 
         return $this->normalizer->normalize($object, $format, $context);
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $data instanceof QuoteRequest
             && $data->state === QuoteRequest::STATE_CONFIRMED;

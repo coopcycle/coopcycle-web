@@ -16,7 +16,7 @@ class ZeltyType extends AbstractType
         private readonly ZeltyConnectService $connectService,
     ) {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('zeltyApiKey', TextType::class, [
             'label'     => 'restaurant.form.zelty_api_key',

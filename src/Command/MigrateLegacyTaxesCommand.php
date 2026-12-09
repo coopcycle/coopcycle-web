@@ -7,6 +7,7 @@ use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Entity\Sylius\TaxRate;
 use AppBundle\Form\Type\ProductTaxCategoryChoiceLoader;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -32,6 +33,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * origin_code, and removing those rows would strip the tax breakdown from every
  * past order.
  */
+#[AsCommand(name: 'coopcycle:taxes:migrate-legacy', description: 'Repoint products from the legacy tax categories onto the country-scoped ones')]
 class MigrateLegacyTaxesCommand extends Command
 {
     /**
@@ -52,8 +54,6 @@ class MigrateLegacyTaxesCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('coopcycle:taxes:migrate-legacy')
-            ->setDescription('Repoint products from the legacy tax categories onto the country-scoped ones')
             ->addOption(
                 'force', null,
                 InputOption::VALUE_NONE,

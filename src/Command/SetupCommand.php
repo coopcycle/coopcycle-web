@@ -31,6 +31,7 @@ use Sylius\Component\Promotion\Model\PromotionAction;
 use Sylius\Component\Promotion\Repository\PromotionRepositoryInterface;
 use Sylius\Component\Taxation\Repository\TaxCategoryRepositoryInterface;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
@@ -44,6 +45,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use ACSEO\TypesenseBundle\Manager\CollectionManager;
 use Typesense\Exceptions\ObjectAlreadyExists;
 
+#[AsCommand(name: 'coopcycle:setup', description: 'Setups some basic stuff.')]
 class SetupCommand extends Command
 {
     private $channels = [
@@ -109,13 +111,6 @@ class SetupCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:setup')
-            ->setDescription('Setups some basic stuff.');
-    }
-
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
         $this->locales = explode('|', $this->localeRegex);
@@ -124,7 +119,7 @@ class SetupCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln('<info>Setting up CoopCycle…</info>');
 
@@ -173,7 +168,7 @@ class SetupCommand extends Command
             $this->configureCityZones($output);
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function createSyliusLocale($code, OutputInterface $output)

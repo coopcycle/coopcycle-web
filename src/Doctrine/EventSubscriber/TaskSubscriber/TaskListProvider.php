@@ -75,7 +75,7 @@ class TaskListProvider
     {
         $taskListRepository = $this->objectManager->getRepository(TaskList::class);
 
-        $taskListCacheKey = sprintf('%s-%s', $date->format('Y-m-d'), $courier->getUsername());
+        $taskListCacheKey = sprintf('%s-%s', $date->format('Y-m-d'), $courier->getUserIdentifier());
 
         if (!isset($this->taskListCache[$taskListCacheKey])) {
 

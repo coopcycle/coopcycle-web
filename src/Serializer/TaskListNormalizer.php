@@ -54,7 +54,7 @@ class TaskListNormalizer implements NormalizerInterface, DenormalizerInterface
         return $itemsUris;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         // legacy serialization for API endpoints that output TaskList.items as a list of tasks
         // look for "setTempLegacyTaskStorage" usage in the code.
@@ -104,7 +104,7 @@ class TaskListNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof TaskList;
     }
@@ -114,7 +114,7 @@ class TaskListNormalizer implements NormalizerInterface, DenormalizerInterface
         return $this->normalizer->denormalize($data, $class, $format, $context);
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $this->normalizer->supportsDenormalization($data, $type, $format) && $type === TaskList::class;
     }

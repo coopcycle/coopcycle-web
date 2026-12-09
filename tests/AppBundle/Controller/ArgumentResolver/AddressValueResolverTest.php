@@ -40,7 +40,7 @@ class AddressValueResolverTest extends TestCase
         return base64_encode(rawurlencode($json));
     }
 
-    private function resolve(?string $value, ?User $user = null): ?Address
+    private function createResolver(?User $user = null): AddressValueResolver
     {
         $security = $this->prophesize(Security::class);
         $security->getUser()->willReturn($user);
@@ -48,15 +48,16 @@ class AddressValueResolverTest extends TestCase
         $iriConverter = $this->prophesize(IriConverterInterface::class);
         $iriConverter->getResourceFromIri(Argument::any())->willReturn(new Address());
 
-        $resolver = new AddressValueResolver($security->reveal(), $iriConverter->reveal());
+        return new AddressValueResolver($security->reveal(), $iriConverter->reveal());
+    }
 
+    private function resolve(?string $value, ?User $user = null): ?Address
+    {
         $query = is_null($value) ? [] : ['address' => $value];
         $request = new Request($query, [], ['_route' => 'restaurant']);
         $argument = new ArgumentMetadata('address', Address::class, false, true, null, true);
 
-        $this->assertTrue($resolver->supports($request, $argument));
-
-        $values = iterator_to_array($resolver->resolve($request, $argument));
+        $values = iterator_to_array($this->createResolver($user)->resolve($request, $argument));
 
         $this->assertCount(1, $values);
 
@@ -112,5 +113,21 @@ class AddressValueResolverTest extends TestCase
     {
         $this->assertNull($this->resolve(null));
         $this->assertNull($this->resolve(''));
+    }
+
+    public function testResolvesNothingOnAnotherRoute(): void
+    {
+        $request = new Request(['address' => $this->encode(self::FLAT_ADDRESS)], [], ['_route' => 'homepage']);
+        $argument = new ArgumentMetadata('address', Address::class, false, true, null, true);
+
+        $this->assertCount(0, iterator_to_array($this->createResolver()->resolve($request, $argument)));
+    }
+
+    public function testResolvesNothingForAnotherArgumentType(): void
+    {
+        $request = new Request(['address' => $this->encode(self::FLAT_ADDRESS)], [], ['_route' => 'restaurant']);
+        $argument = new ArgumentMetadata('user', User::class, false, true, null, true);
+
+        $this->assertCount(0, iterator_to_array($this->createResolver()->resolve($request, $argument)));
     }
 }

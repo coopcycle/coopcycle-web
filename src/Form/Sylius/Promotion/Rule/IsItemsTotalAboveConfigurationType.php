@@ -25,7 +25,7 @@ class IsItemsTotalAboveConfigurationType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'sylius_promotion_rule_is_items_total_above_configuration';
     }

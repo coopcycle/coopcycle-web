@@ -26,7 +26,7 @@ final class DeliverySubscriber implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         // @see https://api-platform.com/docs/core/events/#built-in-event-listeners
         return [

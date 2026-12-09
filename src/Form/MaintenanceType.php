@@ -19,7 +19,7 @@ class MaintenanceType extends AbstractType
         $this->redis = $redis;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('message', TextareaType::class, [

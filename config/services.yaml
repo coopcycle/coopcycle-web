@@ -478,7 +478,7 @@ services:
 
   AppBundle\EventListener\DeauthenticatedListener:
     tags:
-      - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\DeauthenticatedEvent, method: logoutOnChange }
+      - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent, method: logoutOnChange }
 
   sylius.context.locale.request_based:
     class: Sylius\Bundle\LocaleBundle\Context\RequestBasedLocaleContext

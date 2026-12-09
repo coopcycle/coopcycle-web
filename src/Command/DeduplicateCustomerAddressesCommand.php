@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Utils\GeoUtils;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -12,6 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:data:deduplicate-addresses', description: 'Deduplicates customer addresses.')]
 Class DeduplicateCustomerAddressesCommand extends Command
 {
     public $io;
@@ -24,11 +26,9 @@ Class DeduplicateCustomerAddressesCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:data:deduplicate-addresses')
-            ->setDescription('Deduplicates customer addresses.')
             ->addOption(
                 'dry-run',
                 null,
@@ -46,7 +46,7 @@ Class DeduplicateCustomerAddressesCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $dryRun = $input->getOption('dry-run');
 
@@ -235,7 +235,7 @@ Class DeduplicateCustomerAddressesCommand extends Command
             }
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function debugStatement($sql, $params)

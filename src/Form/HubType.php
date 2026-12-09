@@ -34,7 +34,7 @@ class HubType extends AbstractType
         $this->authorizationChecker = $authorizationChecker;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $this->buildShippingOptionsForm($builder, $options);
         $this->buildFulfillmentMethodsForm($builder, [
@@ -82,7 +82,7 @@ class HubType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => Hub::class,

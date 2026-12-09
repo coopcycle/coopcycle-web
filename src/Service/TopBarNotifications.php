@@ -24,8 +24,8 @@ class TopBarNotifications
 
     public function getNotifications(UserInterface $user, $page = 1)
     {
-        $listKey = sprintf('user:%s:notifications', $user->getUsername());
-        $hashKey = sprintf('user:%s:notifications_data', $user->getUsername());
+        $listKey = sprintf('user:%s:notifications', $user->getUserIdentifier());
+        $hashKey = sprintf('user:%s:notifications_data', $user->getUserIdentifier());
 
         $uuids = $this->redis->lrange($listKey, self::NOTIFICATIONS_OFFSET * ($page - 1) , (self::NOTIFICATIONS_OFFSET * $page) - 1);
 
@@ -42,15 +42,15 @@ class TopBarNotifications
 
     public function countNotifications(UserInterface $user)
     {
-        $listKey = sprintf('user:%s:notifications', $user->getUsername());
+        $listKey = sprintf('user:%s:notifications', $user->getUserIdentifier());
 
         return $this->redis->llen($listKey);
     }
 
     public function markAsRead(UserInterface $user, array $uuids = [])
     {
-        $listKey = sprintf('user:%s:notifications', $user->getUsername());
-        $hashKey = sprintf('user:%s:notifications_data', $user->getUsername());
+        $listKey = sprintf('user:%s:notifications', $user->getUserIdentifier());
+        $hashKey = sprintf('user:%s:notifications_data', $user->getUserIdentifier());
 
         foreach ($uuids as $uuid) {
             $this->redis->lrem($listKey, $uuid, 0);
@@ -60,14 +60,14 @@ class TopBarNotifications
         $count = $this->redis->llen($listKey);
 
         $this->messageBus->dispatch(
-            new UpdateNotificationsCount($user->getUsername(), $count)
+            new UpdateNotificationsCount($user->getUserIdentifier(), $count)
         );
     }
 
     public function markAllAsRead(UserInterface $user)
     {
-        $listKey = sprintf('user:%s:notifications', $user->getUsername());
-        $hashKey = sprintf('user:%s:notifications_data', $user->getUsername());
+        $listKey = sprintf('user:%s:notifications', $user->getUserIdentifier());
+        $hashKey = sprintf('user:%s:notifications_data', $user->getUserIdentifier());
 
         $this->redis->del($listKey);
         $this->redis->del($hashKey);
@@ -75,7 +75,7 @@ class TopBarNotifications
         $count = $this->redis->llen($listKey);
 
         $this->messageBus->dispatch(
-            new UpdateNotificationsCount($user->getUsername(), $count)
+            new UpdateNotificationsCount($user->getUserIdentifier(), $count)
         );
     }
 }

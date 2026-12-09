@@ -21,7 +21,7 @@ class NotificationsType extends AbstractType
     {
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $events = $this->notificationPreferences->getConfigurableEvents();
 

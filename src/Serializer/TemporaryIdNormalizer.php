@@ -19,7 +19,7 @@ class TemporaryIdNormalizer implements NormalizerInterface, NormalizerAwareInter
 
     private array $processedObjects = [];
 
-    public function normalize($object, ?string $format = null, array $context = []): mixed
+    public function normalize($object, ?string $format = null, array $context = []): array|bool|string|int|float|null|\ArrayObject
     {
         // Skip if already processed to avoid circular references
         $objectId = spl_object_id($object);

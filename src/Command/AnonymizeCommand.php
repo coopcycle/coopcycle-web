@@ -6,6 +6,7 @@ use AppBundle\Entity\Sylius\Customer;
 use Doctrine\ORM\EntityManagerInterface;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:anonymize', description: 'Anonymizes a customer')]
 class AnonymizeCommand extends Command
 {
     public $io;
@@ -29,11 +31,9 @@ class AnonymizeCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:anonymize')
-            ->setDescription('Anonymizes a customer')
             ->addArgument(
                 'email',
                 InputArgument::REQUIRED
@@ -48,7 +48,7 @@ class AnonymizeCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $email = $input->getArgument('email');
 
@@ -59,19 +59,19 @@ class AnonymizeCommand extends Command
         if (null === $customer) {
             $this->io->text('Customer not found');
 
-            return 1;
+            return Command::FAILURE;
         }
 
         if (!$customer->hasUser()) {
             $this->io->text('Customer has no user associated');
 
-            return 1;
+            return Command::FAILURE;
         }
 
         $this->userManager->deleteUser($customer->getUser());
 
         $this->io->text('Customer anonymized successfully!');
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

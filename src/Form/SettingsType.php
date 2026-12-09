@@ -50,7 +50,7 @@ class SettingsType extends AbstractType
         return implode('', array_pad([], strlen($value), '•'));
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('brand_name', TextType::class, [

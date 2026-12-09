@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Annotation\Route;
 
 trait TransporterTrait
 {
-    #[Route("/admin/tasks/transporters/messages/{edi}", name: "admin_transporter_message", methods: ["GET"])]
+    #[\Symfony\Component\Routing\Attribute\Route("/admin/tasks/transporters/messages/{edi}", name: "admin_transporter_message", methods: ["GET"])]
     public function incidentImagePublicAction($edi, Request $request): Response
     {
         try {

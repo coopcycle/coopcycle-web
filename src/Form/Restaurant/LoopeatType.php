@@ -16,7 +16,7 @@ class LoopeatType extends AbstractType
     public function __construct(private Client $client)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $initiative = $this->client->initiative();
 
@@ -80,7 +80,7 @@ class LoopeatType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'allow_toggle' => false,

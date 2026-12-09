@@ -15,11 +15,11 @@ use Carbon\CarbonPeriod;
 use Doctrine\ORM\EntityManagerInterface;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Serializer\Normalizer\ContextAwareDenormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 
-class TaskNormalizer implements NormalizerInterface, ContextAwareDenormalizerInterface
+class TaskNormalizer implements NormalizerInterface, DenormalizerInterface
 {
     private const ALREADY_CALLED = 'TaskNormalizer_ALREADY_CALLED';
 
@@ -37,7 +37,7 @@ class TaskNormalizer implements NormalizerInterface, ContextAwareDenormalizerInt
     )
     {}
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 
@@ -137,7 +137,7 @@ class TaskNormalizer implements NormalizerInterface, ContextAwareDenormalizerInt
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null, array $context = [])
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         if (isset($context[self::ALREADY_CALLED])) {
             return false;

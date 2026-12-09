@@ -29,7 +29,7 @@ class CheckoutPaymentType extends AbstractType
         private bool $cashEnabled)
     { }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         parent::buildForm($builder, $options);
 
@@ -139,7 +139,7 @@ class CheckoutPaymentType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => CheckoutPayment::class,

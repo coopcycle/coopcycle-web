@@ -19,7 +19,7 @@ class RestaurantMenuNormalizer implements NormalizerInterface, DenormalizerInter
     {
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         // Force the IRI of the root resource to correspond to the GET operation
         // If we don't do this, the IRI when doing PUT /api/restaurants/menus/1/sections/1 can be wrong
@@ -54,7 +54,7 @@ class RestaurantMenuNormalizer implements NormalizerInterface, DenormalizerInter
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Taxon;
     }
@@ -64,7 +64,7 @@ class RestaurantMenuNormalizer implements NormalizerInterface, DenormalizerInter
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return false;
     }

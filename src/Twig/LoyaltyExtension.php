@@ -19,7 +19,7 @@ class LoyaltyExtension extends AbstractExtension
             // gate): this reflects the admin-toggleable runtime switch too, so
             // customer-facing nav links hide themselves while the program is
             // deployed but not yet turned on.
-            new TwigFunction('loyalty_program_active', [$this->loyaltyProgramStatus, 'isActive']),
+            new TwigFunction('loyalty_program_active', $this->loyaltyProgramStatus->isActive(...)),
         ];
     }
 }

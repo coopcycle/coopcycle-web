@@ -229,7 +229,7 @@ class Customer extends BaseCustomer implements TaggableInterface, CustomerInterf
     public function getUsername(): string
     {
         if ($this->hasUser()) {
-            return $this->getUser()->getUsername();
+            return $this->getUser()->getUserIdentifier();
         }
 
         return $this->getFullName();

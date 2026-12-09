@@ -28,11 +28,11 @@ use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Sylius\Component\Product\Repository\ProductRepositoryInterface;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Symfony\Component\Serializer\Normalizer\ContextAwareDenormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 
-class OrderNormalizer implements NormalizerInterface, ContextAwareDenormalizerInterface
+class OrderNormalizer implements NormalizerInterface, DenormalizerInterface
 {
     public function __construct(
         private ItemNormalizer $normalizer,
@@ -69,7 +69,7 @@ class OrderNormalizer implements NormalizerInterface, ContextAwareDenormalizerIn
         return $parameters;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         // TODO Document why we use ObjectNormalizer for unsaved orders (?)
         // Answer: probably because API Platform normiliser does not work with order without an ID,
@@ -220,7 +220,7 @@ class OrderNormalizer implements NormalizerInterface, ContextAwareDenormalizerIn
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Order;
     }

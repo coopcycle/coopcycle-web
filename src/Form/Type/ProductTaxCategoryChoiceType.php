@@ -30,7 +30,7 @@ class ProductTaxCategoryChoiceType extends AbstractType
         private bool $legacyTaxes = true)
     {}
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefault('choice_loader', function (Options $options) {
 

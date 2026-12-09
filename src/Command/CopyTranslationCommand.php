@@ -3,6 +3,7 @@
 namespace AppBundle\Command;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,6 +12,7 @@ use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+#[AsCommand(name: 'coopcycle:translations:copy', description: 'Copies a PHP translation to JS')]
 Class CopyTranslationCommand extends Command
 {
     private $translator;
@@ -29,11 +31,9 @@ Class CopyTranslationCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:translations:copy')
-            ->setDescription('Copies a PHP translation to JS')
             ->addOption(
                 'input',
                 null,
@@ -52,7 +52,7 @@ Class CopyTranslationCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $inputKey = $input->getOption('input');
         $outputKey = $input->getOption('output');
@@ -84,6 +84,6 @@ Class CopyTranslationCommand extends Command
             }
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

@@ -17,7 +17,7 @@ class JwtListener
         }
 
         $data['roles'] = $user->getRoles();
-        $data['username'] = $user->getUsername();
+        $data['username'] = $user->getUserIdentifier();
         $data['email'] = $user->getEmail();
         $data['id'] = $user->getId();
         $data['enabled'] = $user->isEnabled();

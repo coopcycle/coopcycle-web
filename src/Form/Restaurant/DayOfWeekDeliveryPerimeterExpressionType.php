@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class DayOfWeekDeliveryPerimeterExpressionType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('daysOfWeek', TextType::class, [
@@ -26,7 +26,7 @@ class DayOfWeekDeliveryPerimeterExpressionType extends AbstractType
         ;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => DayOfWeekDeliveryPerimeterExpression::class,

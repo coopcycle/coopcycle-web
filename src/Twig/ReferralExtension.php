@@ -19,7 +19,7 @@ class ReferralExtension extends AbstractExtension
             // gate): this reflects the admin-toggleable runtime switch too, so
             // customer-facing nav links can hide themselves while the program
             // is deployed but not yet turned on.
-            new TwigFunction('referral_program_active', [$this->referralProgramStatus, 'isActive']),
+            new TwigFunction('referral_program_active', $this->referralProgramStatus->isActive(...)),
         ];
     }
 }

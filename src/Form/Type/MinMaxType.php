@@ -15,7 +15,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class MinMaxType extends AbstractType implements DataMapperInterface
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('lower', IntegerType::class, [
@@ -33,7 +33,7 @@ class MinMaxType extends AbstractType implements DataMapperInterface
             ->setDataMapper($this);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => NumRange::class,
@@ -43,7 +43,7 @@ class MinMaxType extends AbstractType implements DataMapperInterface
     /**
      * @param NumRange|null $viewData
      */
-    public function mapDataToForms($viewData, $forms)
+    public function mapDataToForms($viewData, \Traversable $forms)
     {
         $data = null;
 
@@ -67,7 +67,7 @@ class MinMaxType extends AbstractType implements DataMapperInterface
         $forms['infinity']->setData($data->isUpperInfinite());
     }
 
-    public function mapFormsToData($forms, &$viewData)
+    public function mapFormsToData(\Traversable $forms, &$viewData)
     {
         $forms = iterator_to_array($forms);
 

@@ -24,12 +24,12 @@ class TimeSlotChoiceType extends AbstractType
         $this->country = $country;
     }
 
-    public function getParent()
+    public function getParent(): ?string
     {
         return ChoiceType::class;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'time_slot' => null,

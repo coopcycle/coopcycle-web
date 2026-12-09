@@ -42,7 +42,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return null;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[AbstractObjectNormalizer::SKIP_NULL_VALUES] = true;
 
@@ -80,7 +80,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof ProductInterface;
     }
@@ -90,7 +90,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return false;
     }

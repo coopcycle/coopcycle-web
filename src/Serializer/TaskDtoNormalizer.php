@@ -3,11 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Api\Dto\TaskDto;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class TaskDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class TaskDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 
@@ -16,7 +16,7 @@ class TaskDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAw
     /**
      * @param TaskDto $object
      */
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 

@@ -7,6 +7,7 @@ use AppBundle\Entity\GiftCard\GiftCardRepository;
 use AppBundle\Entity\GiftCard\GiftCardTransaction;
 use AppBundle\Service\GiftCard\GiftCardStatus;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -29,10 +30,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * written for every forfeit, so a customer asking where their balance went
  * can be given an answer.
  */
+#[AsCommand(name: 'coopcycle:gift-cards:expire', description: 'Forfeits the balance of gift cards whose expiry date has passed')]
 final class ExpireGiftCardsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:gift-cards:expire';
-
     private const BATCH_SIZE = 100;
 
     public function __construct(
@@ -46,7 +46,6 @@ final class ExpireGiftCardsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Forfeits the balance of gift cards whose expiry date has passed')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report what would expire, without writing anything');
     }
 

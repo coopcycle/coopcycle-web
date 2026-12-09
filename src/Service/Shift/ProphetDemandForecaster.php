@@ -34,7 +34,7 @@ final class ProphetDemandForecaster implements DemandForecaster
         #[Autowire(service: 'recommender.client')] private readonly HttpClientInterface $recommenderClient,
         private readonly HeuristicDemandForecaster $fallback,
         private readonly LoggerInterface $logger,
-        #[Autowire('%country_iso%')] private readonly string $country)
+        #[Autowire(param: 'country_iso')] private readonly string $country)
     {
     }
 

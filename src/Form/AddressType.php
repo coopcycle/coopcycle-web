@@ -33,7 +33,7 @@ class AddressType extends AbstractType
         $this->country = $country;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $streetAddressOptions = [
             'label' => $options['street_address_label'],
@@ -168,7 +168,7 @@ class AddressType extends AbstractType
 
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => Address::class,

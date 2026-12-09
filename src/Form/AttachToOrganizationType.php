@@ -24,7 +24,7 @@ class AttachToOrganizationType extends AbstractType
         $this->entityManager = $entityManager;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $transformer = new CallbackTransformer(
             function ($entity) {

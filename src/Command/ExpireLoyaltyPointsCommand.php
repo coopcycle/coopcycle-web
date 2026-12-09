@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Loyalty\LoyaltyPointsEntry;
 use AppBundle\Entity\Loyalty\LoyaltyPointsEntryRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -24,10 +25,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Meant to run daily on a cron/scheduler, alongside the other recurring
  * maintenance commands.
  */
+#[AsCommand(name: 'coopcycle:loyalty:expire-points', description: 'Settles loyalty points whose expiry date has passed')]
 final class ExpireLoyaltyPointsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:loyalty:expire-points';
-
     private const BATCH_SIZE = 100;
 
     public function __construct(
@@ -40,7 +40,6 @@ final class ExpireLoyaltyPointsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Settles loyalty points whose expiry date has passed')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report what would be expired, without writing anything');
     }
 

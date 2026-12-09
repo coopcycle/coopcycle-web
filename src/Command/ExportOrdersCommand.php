@@ -8,19 +8,19 @@ use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Writer;
 use League\Csv\Reader;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 
+#[AsCommand(name: 'coopcycle:export:orders', description: 'Export orders')]
 class ExportOrdersCommand extends BaseExportCommand
 {
     protected function configure(): void
     {
-        $this->addOptions($this)
-            ->setName('coopcycle:export:orders')
-            ->setDescription('Export orders');
+        $this->addOptions($this);
     }
 
     protected function getDatasetName(): string

@@ -26,7 +26,7 @@ use Symfony\Component\Validator\Constraints\NotNull;
  */
 class ImportType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         if ($options['with_tasks']) {
             $builder->add('type', ChoiceType::class, [
@@ -102,7 +102,7 @@ class ImportType extends AbstractType
         }
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'with_store' => false,

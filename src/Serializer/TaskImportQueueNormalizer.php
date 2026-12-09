@@ -3,17 +3,17 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Entity\Task\ImportQueue;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class TaskImportQueueNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class TaskImportQueueNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 
     private const ALREADY_CALLED = 'TASK_IMPORT_QUEUE_NORMALIZER_ALREADY_CALLED';
 
-    public function normalize($object, $format = null, array $context = [])
+    public function normalize($object, $format = null, array $context = []): array|bool|string|int|float|null|\ArrayObject
     {
         if ('completed' === $object->getStatus()) {
             $context['groups'][] = 'task_import_queue_completed';

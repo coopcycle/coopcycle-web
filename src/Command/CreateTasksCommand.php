@@ -17,12 +17,14 @@ use GuzzleHttp\HandlerStack;
 use Http\Adapter\Guzzle7\Client;
 use League\Geotools\Coordinate\Coordinate;
 use Spatie\GuzzleRateLimiterMiddleware\RateLimiterMiddleware;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 
+#[AsCommand(name: 'coopcycle:tasks:create', description: 'Creates random tasks.')]
 Class CreateTasksCommand extends Command
 {
     public $entityManager;
@@ -51,11 +53,9 @@ Class CreateTasksCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:tasks:create')
-            ->setDescription('Creates random tasks.')
             ->addOption(
                 'date',
                 null,
@@ -105,7 +105,7 @@ Class CreateTasksCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $date = $input->getOption('date');
         $count = intval($input->getOption('count'));
@@ -140,6 +140,6 @@ Class CreateTasksCommand extends Command
 
         $this->entityManager->flush();
 
-        return 0;
+        return Command::SUCCESS;
     }
 }
