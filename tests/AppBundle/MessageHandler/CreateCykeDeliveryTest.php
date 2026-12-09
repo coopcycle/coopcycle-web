@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\MessageHandler;
 
+use AppBundle\Address\StreetAddressParser;
 use AppBundle\Entity\Address;
 use AppBundle\Entity\Cyke\Delivery as CykeDelivery;
 use AppBundle\Entity\Delivery;
@@ -19,6 +20,7 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 class CreateCykeDeliveryTest extends TestCase
 {
@@ -60,8 +62,29 @@ class CreateCykeDeliveryTest extends TestCase
             $this->entityManager->reveal(),
             PhoneNumberUtil::getInstance(),
             $this->settingsManager->reveal(),
+            new StreetAddressParser($this->createLibpostalClient()),
             $cykeEnabled
         );
+    }
+
+    /**
+     * Replays what http://libpostal.coopcycle.org/parse answers for the
+     * formatted address used by these tests.
+     */
+    private function createLibpostalClient(): MockHttpClient
+    {
+        return new MockHttpClient(function (string $method, string $url): ResponseInterface {
+
+            $this->assertStringContainsString('/parse', $url);
+
+            return new MockResponse(json_encode([
+                ['label' => 'house_number', 'value' => '64'],
+                ['label' => 'road', 'value' => 'rue alexandre dumas'],
+                ['label' => 'postcode', 'value' => '75011'],
+                ['label' => 'city', 'value' => 'paris'],
+                ['label' => 'country', 'value' => 'france'],
+            ]), ['http_code' => 200]);
+        }, 'http://libpostal.example.com/');
     }
 
     private function createStore(): Store
@@ -85,7 +108,8 @@ class CreateCykeDeliveryTest extends TestCase
         }
 
         $address = new Address();
-        $address->setStreetAddress('64 Rue Alexandre Dumas');
+        // The geocoder stores a *formatted* address, postal code and city included.
+        $address->setStreetAddress('64 Rue Alexandre Dumas, 75011 Paris, France');
         $address->setPostalCode('75011');
         $address->setAddressLocality('Paris');
         $address->setName('John Doe');
@@ -192,6 +216,32 @@ class CreateCykeDeliveryTest extends TestCase
                 'amount' => 1,
             ],
         ], $body['packages']);
+    }
+
+    public function testSendsStreetAddressWithoutPostalCodeAndCity(): void
+    {
+        $handler = $this->createHandler();
+
+        $store = $this->createStore();
+        $delivery = $this->createDelivery($store);
+
+        $deliveryMessage = $this->prophesize(Delivery::class);
+        $deliveryMessage->getId()->willReturn(1);
+
+        $this->deliveryRepository->find(1)->willReturn($delivery);
+        $this->cykeDeliveryRepository
+            ->findOneBy(['delivery' => $delivery])
+            ->willReturn(null);
+
+        $handler->__invoke(new DeliveryCreated($deliveryMessage->reveal()));
+
+        $this->assertEquals(1, $this->client->getRequestsCount());
+
+        $body = json_decode($this->mockResponse->getRequestOptions()['body'], true);
+
+        $this->assertSame('64 Rue Alexandre Dumas', $body['dropoff']['place']['address']);
+        $this->assertSame('75011', $body['dropoff']['place']['postal_code']);
+        $this->assertSame('Paris', $body['dropoff']['place']['city']);
     }
 
     public function testSendsActualPackageQuantityWhenDropoffHasPackages(): void

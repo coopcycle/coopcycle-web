@@ -2,6 +2,7 @@
 
 namespace AppBundle\MessageHandler;
 
+use AppBundle\Address\StreetAddressParser;
 use AppBundle\Entity\Cyke\Delivery as CykeDelivery;
 use AppBundle\Entity\Delivery;
 use AppBundle\Message\DeliveryCreated;
@@ -32,6 +33,7 @@ class CreateCykeDelivery
         private EntityManagerInterface $entityManager,
         private PhoneNumberUtil $phoneNumberUtil,
         private SettingsManager $settingsManager,
+        private StreetAddressParser $streetAddressParser,
         private bool $cykeEnabled = false,
         ?LoggerInterface $logger = null)
     {
@@ -86,6 +88,19 @@ class CreateCykeDelivery
         // opening hours instead, on the dropoff's calendar date.
         [$slotStart, $slotEnd] = $this->buildCykeSlot($dropoff->getAfter(), $store->getCykeTimeSlot());
 
+        // Our addresses are stored "formatted" by the geocoder, i.e. the street
+        // address already contains the postal code, the city and sometimes the
+        // country ("64 Rue Alexandre Dumas, 75011 Paris, France"). Cyke has its
+        // own postal_code & city fields and concatenates them with the address,
+        // so sending the formatted one makes it geocode "… 75011 Paris, France
+        // 75011 Paris" and flag the delivery as "géolocalisation imprécise".
+        // Send the street-level part only.
+        $parsedAddress = $this->streetAddressParser->parse(
+            $address->getStreetAddress(),
+            $address->getPostalCode(),
+            $address->getAddressLocality()
+        );
+
         $payload = [
             'dropoff' => [
                 'slot_starting_at' => $slotStart->toIso8601String(),
@@ -94,9 +109,9 @@ class CreateCykeDelivery
                     'recipient_name' => $address->getContactName() ?: $address->getName(),
                     'recipient_phone' => $telephone ? $this->phoneNumberUtil->format($telephone, PhoneNumberFormat::E164) : null,
                     'company_name' => $address->getCompany(),
-                    'address' => $address->getStreetAddress(),
-                    'postal_code' => $address->getPostalCode(),
-                    'city' => $address->getAddressLocality(),
+                    'address' => $parsedAddress->streetAddress,
+                    'postal_code' => $parsedAddress->postalCode,
+                    'city' => $parsedAddress->city,
                     'address_instructions' => $address->getDescription(),
                 ],
             ],

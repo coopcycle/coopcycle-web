@@ -1970,6 +1970,10 @@ services:
 
   AppBundle\Cyke\Client: ~
 
+  AppBundle\Address\StreetAddressParser:
+    arguments:
+      $logger: '@logger'
+
   AppBundle\Assets\PlaceholderImageResolver:
     arguments:
       $pixabayApiKey: '%env(PIXABAY_API_KEY)%'
