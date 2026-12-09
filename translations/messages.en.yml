@@ -1424,6 +1424,7 @@ payroll.export.planned_hours: Planned hours
 payroll.export.worked_hours: Worked hours
 payroll.export.overtime_hours: Overtime hours
 payroll.export.holiday_days: Holiday days
+payroll.export.sick_days: "Sick leave days"
 notifications.holiday_request.approved: Your holiday request from %start% to %end% has been approved
 notifications.holiday_request.rejected: Your holiday request from %start% to %end% has been rejected
 notifications.restaurant.new_order: New order to accept
@@ -2235,6 +2236,7 @@ hr.holidaysHistory.from: From
 hr.holidaysHistory.to: To
 hr.holidaysHistory.status: Status
 hr.holidaysHistory.comment: Comment
+hr.holidaysHistory.sick_leave: "Sick leave"
 delivery.time_slot.invalid: 'The selected time slot is not valid. Please choose another one.'
 form.product_option_value.delete.confirm: 'This value will no longer be available, but it will remain visible on previous orders. Do you want to continue?'
 loyalty.title: Loyalty program

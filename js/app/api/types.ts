@@ -844,12 +844,17 @@ export type GetHolidayRequestsArgs = DateRangeArgs & {
 
 export type HolidayRequestStatus = 'pending' | 'approved' | 'rejected';
 
+// A holiday is requested by the employee; a sick leave is recorded by a
+// dispatcher and is approved right away
+export type HolidayRequestType = 'holiday' | 'sick_leave';
+
 export type HolidayRequest = JsonLdEntity & {
   id: number;
   user: PlanningUser;
   startDate: string;
   endDate: string;
   status: HolidayRequestStatus;
+  type: HolidayRequestType;
   comment: string | null;
   actionedBy: PlanningUser | null;
   actionedAt: string | null;
@@ -860,6 +865,9 @@ export type PostHolidayRequestRequest = {
   startDate: string;
   endDate: string;
   comment?: string;
+  // Only for sick leaves, which dispatchers record for a given user
+  type?: HolidayRequestType;
+  user?: Uri;
 };
 
 export type CopyWeekRequest = {

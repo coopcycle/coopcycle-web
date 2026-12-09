@@ -867,6 +867,7 @@ payroll.export.planned_hours: Heures planifiées
 payroll.export.worked_hours: Heures travaillées
 payroll.export.overtime_hours: Heures supplémentaires
 payroll.export.holiday_days: Jours de congés
+payroll.export.sick_days: "Jours d'arrêt maladie"
 notifications.holiday_request.approved: Votre demande de congés du %start% au %end% a été approuvée
 notifications.holiday_request.rejected: Votre demande de congés du %start% au %end% a été refusée
 notifications.restaurant.new_order: Nouvelle commande à confirmer
@@ -2090,6 +2091,7 @@ hr.holidaysHistory.from: Du
 hr.holidaysHistory.to: Au
 hr.holidaysHistory.status: Statut
 hr.holidaysHistory.comment: Commentaire
+hr.holidaysHistory.sick_leave: "Arrêt maladie"
 delivery.time_slot.invalid: "La tranche horaire sélectionnée n'est pas valide. Merci d'en choisir une autre."
 form.product_option_value.delete.confirm: "Cette valeur ne sera plus disponible, mais elle restera visible sur les commandes précédentes. Voulez-vous continuer ?"
 promotion_rule.is_first_order: Première commande

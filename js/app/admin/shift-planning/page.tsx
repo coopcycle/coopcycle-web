@@ -280,7 +280,7 @@ const Planning = () => {
               <Button
                 icon={<CarryOutOutlined />}
                 onClick={() => setDrawerOpen(true)}>
-                {t('SHIFT_PLANNING_HOLIDAY_REQUESTS')}
+                {t('SHIFT_PLANNING_ABSENCES')}
               </Button>
             </Badge>
             <WeekActionsMenu weekStart={weekStart} />
@@ -393,6 +393,7 @@ const Planning = () => {
       <HolidayRequestsDrawer
         open={drawerOpen}
         holidayRequests={reviewHolidays}
+        users={sortedUsers}
         onClose={() => setDrawerOpen(false)}
       />
       <ShiftPresetPickerModal

@@ -11,6 +11,11 @@
     <field name="startDate" type="date" column="start_date"/>
     <field name="endDate" type="date" column="end_date"/>
     <field name="status" type="string" column="status" length="16"/>
+    <field name="type" type="string" column="type" length="16">
+      <options>
+        <option name="default">holiday</option>
+      </options>
+    </field>
     <field name="comment" type="text" column="comment" nullable="true"/>
     <field name="actionedAt" type="datetime" column="actioned_at" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">

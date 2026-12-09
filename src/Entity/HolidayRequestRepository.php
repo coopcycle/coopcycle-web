@@ -42,6 +42,10 @@ class HolidayRequestRepository extends EntityRepository
             ->getResult();
     }
 
+    /**
+     * Whether the user is absent on the given date, i.e. has an approved
+     * holiday or a sick leave (always approved) covering it.
+     */
     public function hasApprovedHolidayOnDate(User $user, \DateTimeInterface $date): bool
     {
         $count = $this->createQueryBuilder('h')

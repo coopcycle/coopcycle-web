@@ -12,8 +12,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * Payroll variables per employee over a date range (typically a month, but
  * any custom range is supported), for export to the coop's payroll process:
  * planned hours, actually worked hours (reported adjustments taken into
- * account, see ShiftTimeAdjustment), overtime (worked - planned) and
- * approved holiday days.
+ * account, see ShiftTimeAdjustment), overtime (worked - planned),
+ * approved holiday days and sick leave days.
  */
 final class PayrollExporter
 {
@@ -32,7 +32,8 @@ final class PayrollExporter
      *     plannedHours: float,
      *     workedHours: float,
      *     overtimeHours: float,
-     *     holidayDays: int
+     *     holidayDays: int,
+     *     sickDays: int
      * }> one row per employee with activity in the range, sorted by username
      */
     public function rows(\DateTimeImmutable $start, \DateTimeImmutable $end): array
@@ -40,10 +41,10 @@ final class PayrollExporter
         $start = $start->setTime(0, 0);
         $end = $end->setTime(0, 0);
 
-        /** @var array<string, array{user: User, plannedHours: float, workedHours: float, overtimeHours: float, holidayDays: int}> $byUser */
+        /** @var array<string, array{user: User, plannedHours: float, workedHours: float, overtimeHours: float, holidayDays: int, sickDays: int}> $byUser */
         $byUser = [];
 
-        $blank = ['plannedHours' => 0.0, 'workedHours' => 0.0, 'overtimeHours' => 0.0, 'holidayDays' => 0];
+        $blank = ['plannedHours' => 0.0, 'workedHours' => 0.0, 'overtimeHours' => 0.0, 'holidayDays' => 0, 'sickDays' => 0];
 
         $shifts = $this->entityManager->getRepository(Shift::class)->findOverlappingRange(
             \DateTime::createFromImmutable($start),
@@ -91,7 +92,8 @@ final class PayrollExporter
             $username = $user->getUserIdentifier();
             $byUser[$username] ??= $blank + ['user' => $user];
 
-            $byUser[$username]['holidayDays'] += self::daysWithinRange($holiday, $start, $end);
+            $key = $holiday->isSickLeave() ? 'sickDays' : 'holidayDays';
+            $byUser[$username][$key] += self::daysWithinRange($holiday, $start, $end);
         }
 
         ksort($byUser);
@@ -105,6 +107,7 @@ final class PayrollExporter
                 'workedHours' => round($data['workedHours'], 2),
                 'overtimeHours' => round($data['overtimeHours'], 2),
                 'holidayDays' => $data['holidayDays'],
+                'sickDays' => $data['sickDays'],
             ];
         }
 

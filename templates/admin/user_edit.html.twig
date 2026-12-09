@@ -102,7 +102,13 @@
                   <tr>
                     <td>{{ holidayRequest.startDate|date('d/m/Y') }}</td>
                     <td>{{ holidayRequest.endDate|date('d/m/Y') }}</td>
-                    <td><span class="label label-default">{{ holidayRequest.status }}</span></td>
+                    <td>
+                      {% if holidayRequest.sickLeave %}
+                        <span class="label label-danger">{% trans %}hr.holidaysHistory.sick_leave{% endtrans %}</span>
+                      {% else %}
+                        <span class="label label-default">{{ holidayRequest.status }}</span>
+                      {% endif %}
+                    </td>
                     <td>{{ holidayRequest.comment }}</td>
                   </tr>
                 {% endfor %}
