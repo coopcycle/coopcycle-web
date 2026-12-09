@@ -15,18 +15,22 @@ AppBundle\Entity\Sylius\ProductOptionValue:
   hamburger_accompaniment_french_fries_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_ACCOMPANIMENT_FRENCH_FRIES_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     value: French Fries
   hamburger_accompaniment_salad_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_ACCOMPANIMENT_SALAD_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     value: Salad
   hamburger_drink_cola_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_DRINK_COLA_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     value: Cola
   hamburger_drink_still_water_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_DRINK_STILL_WATER_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     value: Still Water
 
 AppBundle\Entity\Sylius\ProductOption:
@@ -34,12 +38,14 @@ AppBundle\Entity\Sylius\ProductOption:
     code: 'HAMBURGER_ACCOMPANIMENT_<current()>'
     strategy: free
     currentLocale: fr
+    fallbackLocale: fr
     name: Hamburger Accompaniment
     values: [ "@hamburger_accompaniment_french_fries_<current()>", "@hamburger_accompaniment_salad_<current()>" ]
   hamburger_drink_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_DRINK_<current()>'
     strategy: free
     currentLocale: fr
+    fallbackLocale: fr
     name: Hamburger Drink
     values: [ "@hamburger_drink_cola_<current()>", "@hamburger_drink_still_water_<current()>" ]
 
@@ -47,48 +53,56 @@ AppBundle\Entity\Sylius\ProductVariant:
   pizza_margherita_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Pizza Margherita
     code: PIZZA_MARGHERITA_DEFAULT
     price: 1000
   pizza_reina_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Pizza Reina
     code: PIZZA_REINA_DEFAULT
     price: 1000
   sandwich_lunch_special_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Sandwich
     code: SANDWICH_LUNCH_SPECIAL_DEFAULT
     price: 3000
   hamburger_default_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Hamburger
     code: 'HAMBURGER_DEFAULT_<current()>'
     price: 1200
   cheeseburger_default_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Cheeseburger
     code: 'CHEESEBURGER_DEFAULT_<current()>'
     price: 1200
   cheesecake_default_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Cheese Cake
     code: 'CHEESECAKE_DEFAULT_<current()>'
     price: 800
   carrotcake_default_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Carrot Cake
     code: 'CARROTCAKE_DEFAULT_<current()>'
     price: 600
   chicken_salad_default:
     taxCategory: "@tva_conso_immediate"
     currentLocale: fr
+    fallbackLocale: fr
     name: Salade au poulet
     code: CHICKEN_SALAD_DEFAULT
     price: 600
@@ -97,6 +111,7 @@ AppBundle\Entity\Sylius\Product:
   pizza_margherita:
     code: PIZZA_MARGHERITA
     currentLocale: fr
+    fallbackLocale: fr
     name: Pizza Margherita
     slug: pizza-margherita
     enabled: true
@@ -104,6 +119,7 @@ AppBundle\Entity\Sylius\Product:
   pizza_reina:
     code: PIZZA_REINA
     currentLocale: fr
+    fallbackLocale: fr
     name: Pizza Reina
     slug: pizza-reina
     enabled: true
@@ -111,6 +127,7 @@ AppBundle\Entity\Sylius\Product:
   sandwich_lunch_special:
     code: SANDWICH_LUNCH_SPECIAL
     currentLocale: fr
+    fallbackLocale: fr
     name: Sandwich Lunch Special
     slug: sandwich-lunch-special
     enabled: true
@@ -118,6 +135,7 @@ AppBundle\Entity\Sylius\Product:
   hamburger_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'HAMBURGER_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     name: Hamburger
     slug: 'hamburger_<current()>'
     enabled: true
@@ -126,6 +144,7 @@ AppBundle\Entity\Sylius\Product:
   cheeseburger_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'CHEESEBURGER_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     name: Cheeseburger
     slug: 'cheeseburger_<current()>'
     enabled: true
@@ -134,6 +153,7 @@ AppBundle\Entity\Sylius\Product:
   cheesecake_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'CHEESECAKE_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     name: Cheese Cake
     slug: 'cheesecake_<current()>'
     enabled: true
@@ -141,6 +161,7 @@ AppBundle\Entity\Sylius\Product:
   carrotcake_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'CARROTCAKE_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     name: Carrot Cake
     slug: 'carrotcake_<current()>'
     enabled: true
@@ -148,6 +169,7 @@ AppBundle\Entity\Sylius\Product:
   chicken_salad:
     code: CHICKEN_SALAD
     currentLocale: fr
+    fallbackLocale: fr
     name: Salade au poulet
     slug: chicken-salad
     enabled: true
@@ -167,6 +189,7 @@ AppBundle\Entity\Sylius\Taxon:
   section_main_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'MAIN_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     slug: 'main_<current()>'
     name: Main
     __calls:
@@ -175,6 +198,7 @@ AppBundle\Entity\Sylius\Taxon:
   section_desserts_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: 'DESSERTS_<current()>'
     currentLocale: fr
+    fallbackLocale: fr
     slug: 'desserts_<current()>'
     name: Desserts
     __calls:
@@ -183,6 +207,7 @@ AppBundle\Entity\Sylius\Taxon:
   menu_{crazy_hamburger, restaurant_with_cash_on_delivery, restaurant_with_collection}:
     code: "ROOT_<current()>"
     currentLocale: fr
+    fallbackLocale: fr
     slug: 'root_<current()>'
     name: Default
     __calls:
@@ -191,6 +216,7 @@ AppBundle\Entity\Sylius\Taxon:
   pizza_express_section_pizzas:
     code: PIZZA_EXPRESS_PIZZAS
     currentLocale: fr
+    fallbackLocale: fr
     slug: pizza-express-pizzas
     name: Pizzas
     __calls:
@@ -199,6 +225,7 @@ AppBundle\Entity\Sylius\Taxon:
   pizza_express_menu:
     code: PIZZA_EXPRESS_ROOT
     currentLocale: fr
+    fallbackLocale: fr
     slug: pizza-express-root
     name: Default
     __calls:
@@ -206,6 +233,7 @@ AppBundle\Entity\Sylius\Taxon:
   lunch_menu_main:
     code: LUNCH_MENU_MAIN
     currentLocale: fr
+    fallbackLocale: fr
     slug: lunch-menu-main
     name: Main
     __calls:
@@ -213,6 +241,7 @@ AppBundle\Entity\Sylius\Taxon:
   lunch_menu:
     code: LUNCH_MENU
     currentLocale: fr
+    fallbackLocale: fr
     slug: lunch-menu
     name: Default
     __calls:
@@ -220,6 +249,7 @@ AppBundle\Entity\Sylius\Taxon:
   zero_waste_inc_section_salads:
     code: ZERO_WASTE_SALADS
     currentLocale: fr
+    fallbackLocale: fr
     slug: zero-waste-salads
     name: Salades
     __calls:
@@ -227,6 +257,7 @@ AppBundle\Entity\Sylius\Taxon:
   zero_waste_menu:
     code: ZERO_WASTE_ROOT
     currentLocale: fr
+    fallbackLocale: fr
     slug: zero-waste-root
     name: Default
     __calls:

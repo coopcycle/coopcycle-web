@@ -29,12 +29,14 @@ AppBundle\Entity\Delivery\PricingRule:
 AppBundle\Entity\Sylius\ProductOptionValue:
   range_supplement_option_value_waiting_time:
     currentLocale: 'fr'
+    fallbackLocale: 'fr'
     value: 'Waiting time supplement'
     code: 'WAITING_TIME_SUPPLEMENT'
     option: '@product_option_range_price_rules'
     pricingRule: '@range_supplement_waiting_time'
   range_supplement_option_value_priority_handling:
     currentLocale: 'fr'
+    fallbackLocale: 'fr'
     value: 'Priority handling'
     code: 'PRIORITY_HANDLING'
     option: '@product_option_range_price_rules'
