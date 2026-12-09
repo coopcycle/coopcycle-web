@@ -65,7 +65,6 @@ parameters:
   centrifugo_tracking_channel: '$%centrifugo_namespace%_tracking'
   edenred_enabled: '%env(bool:EDENRED_ENABLED)%'
   nucleos_profile.registration.confirmation.enabled: false
-  craue_config.cache_adapter.class: Craue\ConfigBundle\CacheAdapter\SymfonyCacheComponentAdapter
   vytal_enabled: '%env(bool:VYTAL_ENABLED)%'
   en_boite_le_plat_enabled: '%env(bool:EN_BOITE_LE_PLAT_ENABLED)%'
   dv4cul_enabled: '%env(bool:DV4CUL_ENABLED)%'
@@ -123,11 +122,6 @@ services:
       - { name: cache.pool, provider: snc_redis.default, namespace: messenger }
 
   cache.messenger.restart_workers_signal: '@restart_workers_signal.cache'
-
-  craue_config_cache_provider:
-    parent: 'craue_config.cache'
-    tags:
-      - { name: cache.pool, namespace: craue_config }
 
   AppBundle\Action\:
     resource: '../src/Action/*'
@@ -1064,10 +1058,15 @@ services:
   coopcycle.user_manager:
     alias: AppBundle\Security\UserManager
 
+  # VichUploaderBundle 2 made UploaderHelper final and did not register an
+  # alias for its interface. Type-hint the interface so the helper can be
+  # doubled in tests.
+  Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface:
+    alias: Vich\UploaderBundle\Templating\Helper\UploaderHelper
+
   AppBundle\Service\SettingsManager:
     arguments:
       $craueConfig: "@craue_config"
-      $craueCache: "@craue_config_cache_adapter"
       $configEntityName: "%craue_config.entity_name%"
       $country: "%country_iso%"
       $foodtechEnabled: "%foodtech_enabled%"
@@ -1075,7 +1074,7 @@ services:
       $forceStripe: "%env(bool:FORCE_STRIPE)%"
       $projectDir: "%kernel.project_dir%"
       $versionCache: "@version.cache"
-      $craueConfigCache: "@craue_config_cache_provider"
+      $craueConfigCache: "@craue_config_cache"
 
   AppBundle\Service\EmailManager:
     arguments:

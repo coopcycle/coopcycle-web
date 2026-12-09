@@ -5,7 +5,7 @@ namespace AppBundle\Typesense\Converter;
 use Liip\ImagineBundle\Exception\Binary\Loader\NotLoadableException;
 use Liip\ImagineBundle\Service\FilterService;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class ShopConverter
 {
@@ -14,7 +14,7 @@ class ShopConverter
     private $requestStack;
 
     public function __construct(
-        UploaderHelper $uploaderHelper,
+        UploaderHelperInterface $uploaderHelper,
         FilterService $imagineFilter,
         RequestStack $requestStack
     )

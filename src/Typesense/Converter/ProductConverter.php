@@ -4,7 +4,7 @@ namespace AppBundle\Typesense\Converter;
 
 use Liip\ImagineBundle\Exception\Binary\Loader\NotLoadableException;
 use Liip\ImagineBundle\Service\FilterService;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class ProductConverter
 {
@@ -12,7 +12,7 @@ class ProductConverter
     private $imagineFilter;
 
     public function __construct(
-        UploaderHelper $uploaderHelper,
+        UploaderHelperInterface $uploaderHelper,
         FilterService $imagineFilter,
     )
     {

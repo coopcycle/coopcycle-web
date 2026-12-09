@@ -101,3 +101,20 @@ services:
     AppBundle\Integration\Zelty\ZeltyTaxesMapper:
         class: Tests\Integration\Zelty\TestZeltyTaxesMapper
         public: true
+
+    # Sylius registers a profiler data collector that asks for the current
+    # channel and lists every channel -- two queries on every profiled request.
+    # It is dev tooling and never runs in prod, but the tests enable the
+    # profiler to count queries, so it inflates those counts and hides what the
+    # app itself does. Redefined here without the data_collector tag; the
+    # sylius.collector.channel alias still resolves.
+    sylius.channel_collector:
+        class: Sylius\Bundle\ChannelBundle\Collector\ChannelCollector
+        public: false
+        # DataCollectorInterface is autoconfigured with the data_collector tag,
+        # which would put the collector straight back.
+        autoconfigure: false
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.context.channel'
+            - false

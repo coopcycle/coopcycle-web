@@ -9,7 +9,10 @@ context('Setup simple km-based pricing (role: admin, classic form)', () => {
     cy.get('#pricing_rule_set_name').type('Old school')
 
     // Select strategy: All the matching rules
-    cy.get('#pricing_rule_set_strategy > :nth-child(2) > .required').click()
+    // Not `.required`: since symfony/twig-bridge 6.4.51 the bootstrap themes pass
+    // label_required: false to every child of an expanded choice, so the
+    // individual radio labels no longer carry that class.
+    cy.get('#pricing_rule_set_strategy > :nth-child(2) > label').click()
     cy.get('#pricing_rule_set_strategy_1').check()
 
     // Rule: distance > 0; price = 5
