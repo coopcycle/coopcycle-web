@@ -104,7 +104,7 @@
         "hautelook/alice-bundle": "^2.10.0",
         "nyholm/psr7": "^1.1",
         "php-http/httplug-bundle": "^1.16",
-        "m6web/daemon-bundle": "^8.0",
+        "m6web/daemon-bundle": "^9.0",
         "azuyalabs/yasumi": "^2.1",
         "hashids/hashids": "^4.0",
         "sylius/inventory": "^2.3",
@@ -171,10 +171,9 @@
         "twig/extra-bundle": "^2.12|^3.0",
         "symfony/workflow": "*",
         "symfony/lock": "*",
-        "symfony/proxy-manager-bridge": "*",
         "phpstan/phpdoc-parser": "^1.33",
         "benjaminfavre/oauth2-http-client": "^3.0",
-        "symfony/scheduler": "6.4.*",
+        "symfony/scheduler": "7.4.*",
         "dragonmantank/cron-expression": "^3.6",
         "symfony/ux-live-component": "^2.32",
         "symfony/ux-icons": "^2.32",
@@ -184,11 +183,12 @@
         "scheb/2fa-email": "^7.0",
         "islesurlasorguetourisme/daisyui-form-bundle": "dev-main",
         "rezozero/canonical-email": "^1.1",
-        "symfony/postmark-mailer": "6.4.*",
+        "symfony/postmark-mailer": "7.4.*",
         "webklex/php-imap": "^6.2",
         "winzou/state-machine-bundle": "^0.6",
         "jms/serializer-bundle": "^5.4",
-        "willdurand/hateoas-bundle": "^2.7"
+        "willdurand/hateoas-bundle": "^2.7",
+        "friendsofphp/proxy-manager-lts": "^1.0"
     },
     "require-dev": {
         "symfony/debug-bundle": "*",
@@ -197,7 +197,7 @@
         "symfony/phpunit-bridge": "^5.0",
         "phpunit/phpunit": "^9.0",
         "behat/behat": "^3.7",
-        "behatch/contexts": "dev-php80 as 3.3.0",
+        "behatch/contexts": "dev-symfony7 as 3.3.0",
         "coduo/php-matcher": "^6.0",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-symfony": "^2.0",
@@ -223,7 +223,7 @@
         },
         {
             "type": "vcs",
-            "url": "https://github.com/rkeet/behatch-contexts"
+            "url": "https://github.com/coopcycle/behatch-contexts"
         },
         {
           "type": "vcs",
@@ -265,7 +265,7 @@
         "symfony-assets-install": "relative",
         "symfony": {
             "allow-contrib": true,
-            "require": "6.4.*"
+            "require": "7.4.*"
         },
         "drupal-core-vendor-hardening": {
             "api-platform/core": ["features", "tests"],
