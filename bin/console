@@ -13,8 +13,17 @@ if (!is_file(dirname(__DIR__).'/vendor/autoload_runtime.php')) {
 }
 
 // https://symfony.com/doc/5.x/components/runtime.html#using-options
+//
+// __DIR__ rather than SCRIPT_FILENAME: the latter is whatever path the console
+// was invoked by, so running "php bin/console" from the project root made this
+// ".". The runtime copies the value to APP_PROJECT_DIR, Kernel::getProjectDir()
+// hands it back, and on Symfony 7 the config glob built from it then matches
+// nothing -- so every file under config/packages is skipped and the container
+// is built from bundle defaults. That surfaces much later as a bundle
+// complaining about an option the config does set. Composer's post-install
+// scripts invoke the console exactly this way.
 $_SERVER['APP_RUNTIME_OPTIONS'] = [
-    'project_dir' => dirname($_SERVER['SCRIPT_FILENAME'], 2)
+    'project_dir' => dirname(__DIR__)
 ];
 
 require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
