@@ -19,6 +19,7 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class ShippingAddressValidatorTest extends ConstraintValidatorTestCase
 {
@@ -33,7 +34,7 @@ class ShippingAddressValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new ShippingAddressValidator(
             $this->routing->reveal(),

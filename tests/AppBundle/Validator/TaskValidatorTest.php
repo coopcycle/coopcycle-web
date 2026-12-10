@@ -11,6 +11,7 @@ use Doctrine\ORM\UnitOfWork;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 use Symfony\Component\Validator\ValidatorBuilder;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class TaskValidatorTest extends ConstraintValidatorTestCase
 {
@@ -37,7 +38,7 @@ class TaskValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new TaskValidator($this->doctrine->reveal());
     }

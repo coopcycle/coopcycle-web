@@ -26,9 +26,7 @@ class InviteUserType extends AbstractType
         $builder->add('email', EmailType::class, [
             'constraints' => [
                 new Assert\NotBlank(),
-                new Assert\Email([
-                    'mode' => Assert\Email::VALIDATION_MODE_STRICT,
-                ]),
+                new Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT),
                 new AssertUserWithSameEmailNotExists(),
             ],
         ]);

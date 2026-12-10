@@ -40,7 +40,7 @@ class ProductOptionNormalizer implements NormalizerInterface, DenormalizerInterf
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof ProductOptionInterface;
     }
@@ -50,7 +50,7 @@ class ProductOptionNormalizer implements NormalizerInterface, DenormalizerInterf
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null): bool
+    public function supportsDenormalization($data, $type, $format = null, array $context = []): bool
     {
         return false;
     }

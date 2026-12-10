@@ -15,12 +15,12 @@ class UrbantzOrderNormalizer implements NormalizerInterface, DenormalizerInterfa
         return [];
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return false;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         $object = $context[AbstractNormalizer::OBJECT_TO_POPULATE];
 
@@ -29,7 +29,7 @@ class UrbantzOrderNormalizer implements NormalizerInterface, DenormalizerInterfa
         return $object;
     }
 
-    public function supportsDenormalization($data, $type, $format = null): bool
+    public function supportsDenormalization($data, $type, $format = null, array $context = []): bool
     {
         return $type === UrbantzWebhook::class;
     }

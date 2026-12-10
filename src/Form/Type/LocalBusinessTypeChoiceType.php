@@ -20,7 +20,7 @@ class LocalBusinessTypeChoiceType extends AbstractType
         $this->translator = $translator;
     }
 
-    public function finishView(FormView $view, FormInterface $form, array $options)
+    public function finishView(FormView $view, FormInterface $form, array $options): void
     {
         // @see https://stackoverflow.com/questions/21553719/symfony2-sort-order-a-translated-entity-form-field
 

@@ -39,7 +39,7 @@ class RedirectToRefererType extends AbstractTypeExtension
     )
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         // If the feature is not enabled, we quit
         if (!$options['redirect_to_enabled']) {
@@ -55,7 +55,7 @@ class RedirectToRefererType extends AbstractTypeExtension
         $builder->get('__redirect_to')->addEventSubscriber(new RedirectToRefererSubscriber($this->requestStack));
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         // disable by default
         $resolver->setDefault('redirect_to_enabled', false);

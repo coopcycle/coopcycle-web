@@ -43,7 +43,7 @@ class MinMaxType extends AbstractType implements DataMapperInterface
     /**
      * @param NumRange|null $viewData
      */
-    public function mapDataToForms($viewData, \Traversable $forms)
+    public function mapDataToForms(mixed $viewData, \Traversable $forms): void
     {
         $data = null;
 
@@ -67,7 +67,7 @@ class MinMaxType extends AbstractType implements DataMapperInterface
         $forms['infinity']->setData($data->isUpperInfinite());
     }
 
-    public function mapFormsToData(\Traversable $forms, &$viewData)
+    public function mapFormsToData(\Traversable $forms, mixed &$viewData): void
     {
         $forms = iterator_to_array($forms);
 

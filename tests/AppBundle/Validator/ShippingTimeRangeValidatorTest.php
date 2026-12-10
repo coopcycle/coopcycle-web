@@ -17,6 +17,7 @@ use AppBundle\Validator\Constraints\ShippingTimeRangeValidator;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class ShippingTimeRangeValidatorTest extends ConstraintValidatorTestCase
 {
@@ -32,7 +33,7 @@ class ShippingTimeRangeValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new ShippingTimeRangeValidator(
             $this->shippingDateFilter->reveal(),

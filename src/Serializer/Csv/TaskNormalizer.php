@@ -25,12 +25,12 @@ class TaskNormalizer implements NormalizerInterface, DenormalizerInterface
         return null;
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return false;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         $isObject = array_keys($data) !== range(0, count($data) - 1);
 
@@ -63,7 +63,7 @@ class TaskNormalizer implements NormalizerInterface, DenormalizerInterface
         return $group;
     }
 
-    public function supportsDenormalization($data, $type, $format = null): bool
+    public function supportsDenormalization($data, $type, $format = null, array $context = []): bool
     {
         return TaskGroup::class === $type && 'csv' === $format;
     }

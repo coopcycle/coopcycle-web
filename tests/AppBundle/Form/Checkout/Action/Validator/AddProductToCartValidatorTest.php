@@ -11,6 +11,7 @@ use AppBundle\Form\Checkout\Action\Validator\AddProductToCartValidator;
 use AppBundle\Sylius\Cart\RestaurantResolver;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class AddProductToCartValidatorTest extends ConstraintValidatorTestCase
 {
@@ -23,7 +24,7 @@ class AddProductToCartValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new AddProductToCartValidator(
             $this->resolver->reveal()

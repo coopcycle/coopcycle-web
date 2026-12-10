@@ -107,9 +107,7 @@ class BusinessAccountType extends AbstractType
                     $form->add('managerEmail', EmailType::class, [
                         'constraints' => [
                             new Assert\NotBlank(),
-                            new Assert\Email([
-                                'mode' => Assert\Email::VALIDATION_MODE_STRICT,
-                            ]),
+                            new Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT),
                         ],
                         'label' => 'form.business_account.manager.email.label',
                         'help' => 'form.business_account.manager.email.help',
