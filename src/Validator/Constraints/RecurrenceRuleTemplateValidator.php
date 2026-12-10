@@ -14,7 +14,7 @@ class RecurrenceRuleTemplateValidator extends ConstraintValidator
 
         $validator = $context->getValidator()->inContext($context);
 
-        $validator->validate($value, new Assert\Collection([
+        $validator->validate($value, new Assert\Collection(fields: [
             'fields' => [
                 '@type' => new Assert\Required([
                     new Assert\Choice([ 'Task', 'hydra:Collection' ])
@@ -29,7 +29,7 @@ class RecurrenceRuleTemplateValidator extends ConstraintValidator
 
             // A template saved from a delivery keeps the seconds (i.e. 12:45:00),
             // the form sends the time without them (i.e. 12:45)
-            $taskConstraint = new Assert\Collection([
+            $taskConstraint = new Assert\Collection(fields: [
                 'fields' => [
                     'after' => new Assert\Required([
                         new Assert\Regex('/^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$/')
@@ -44,7 +44,7 @@ class RecurrenceRuleTemplateValidator extends ConstraintValidator
             if ($value['@type'] === 'Task') {
                 $validator->validate($value, $taskConstraint);
             } else {
-                $validator->validate($value, new Assert\Collection([
+                $validator->validate($value, new Assert\Collection(fields: [
                     'fields' => [
                         'hydra:member' => new Assert\Required([
                             new Assert\All([ $taskConstraint ])

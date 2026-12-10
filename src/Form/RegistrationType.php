@@ -34,7 +34,7 @@ class RegistrationType extends AbstractTypeExtension
         $this->country = strtoupper($country);
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         if ('api' === $options['usage_context']) {
 

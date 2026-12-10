@@ -127,12 +127,9 @@ class StoreType extends LocalBusinessType
                             'placeholder' => 'form.store.cyke_time_slot.placeholder',
                         ],
                         'constraints' => [
-                            new Assert\Regex([
-                                // One or more schema.org openingHours entries, e.g.
-                                // "Mo-Fr 09:00-18:00, Sa 09:00-16:00".
-                                'pattern' => '/^(?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:[,-](?:Mo|Tu|We|Th|Fr|Sa|Su))*\s+([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)(?:\s*,\s*(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:[,-](?:Mo|Tu|We|Th|Fr|Sa|Su))*\s+([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)*$/',
-                                'message' => 'form.store.cyke_time_slot.invalid',
-                            ]),
+                            // One or more schema.org openingHours entries, e.g.
+                            // "Mo-Fr 09:00-18:00, Sa 09:00-16:00".
+                            new Assert\Regex(pattern: '/^(?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:[,-](?:Mo|Tu|We|Th|Fr|Sa|Su))*\s+([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)(?:\s*,\s*(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:[,-](?:Mo|Tu|We|Th|Fr|Sa|Su))*\s+([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)*$/', message: 'form.store.cyke_time_slot.invalid'),
                         ],
                     ]);
                 // cykeWebhookSecret is intentionally *not* a form field: it's generated

@@ -9,6 +9,7 @@ use Nucleos\UserBundle\Model\UserManager;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 use Symfony\Component\Validator\ValidatorBuilder;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class UserWithSameEmailNotExistsValidatorTest extends ConstraintValidatorTestCase
 {
@@ -23,7 +24,7 @@ class UserWithSameEmailNotExistsValidatorTest extends ConstraintValidatorTestCas
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new UserWithSameEmailNotExistsValidator(
             $this->userManager->reveal()

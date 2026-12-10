@@ -10,6 +10,7 @@ use AppBundle\Validator\Constraints\IsActivableRestaurant;
 use AppBundle\Validator\Constraints\IsActivableRestaurantValidator;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class IsActivableRestaurantValidatorTest extends ConstraintValidatorTestCase
 {
@@ -26,7 +27,7 @@ class IsActivableRestaurantValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new IsActivableRestaurantValidator(
             $this->settingsManager->reveal(),

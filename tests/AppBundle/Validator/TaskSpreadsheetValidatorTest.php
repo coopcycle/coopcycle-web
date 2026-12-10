@@ -17,6 +17,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 use Symfony\Component\Validator\ValidatorBuilder;
 use libphonenumber\PhoneNumberUtil;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class TaskSpreadsheetValidatorTest extends ConstraintValidatorTestCase
 {
@@ -45,7 +46,7 @@ class TaskSpreadsheetValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new TaskSpreadsheetValidator($this->parser);
     }

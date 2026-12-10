@@ -7,15 +7,13 @@ namespace Application\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Redis;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20200921100753 extends AbstractMigration implements ContainerAwareInterface
+final class Version20200921100753 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     private $prefix;
 

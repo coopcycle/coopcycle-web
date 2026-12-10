@@ -11,12 +11,13 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class ClosingRulesValidatorTest extends ConstraintValidatorTestCase
 {
     use ProphecyTrait;
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new ClosingRulesValidator();
     }

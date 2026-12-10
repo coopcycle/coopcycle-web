@@ -244,7 +244,7 @@ class DeliveryNormalizer implements NormalizerInterface, DenormalizerInterface
         return $address;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         $delivery = $this->normalizer->denormalize($data, $class, $format, $context);
 

@@ -220,12 +220,12 @@ class OrderNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Order;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         $order = $this->normalizer->denormalize($data, $class, $format, $context);
 

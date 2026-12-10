@@ -494,8 +494,35 @@
             "config/packages/stof_doctrine_extensions.yaml"
         ]
     },
+    "sylius/attribute-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/channel-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/currency-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/customer-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/locale-bundle": {
+        "version": "v2.3.4"
+    },
     "sylius/money-bundle": {
         "version": "v1.11.9"
+    },
+    "sylius/order-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/payment-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/product-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/promotion-bundle": {
+        "version": "v2.3.4"
     },
     "sylius/resource-bundle": {
         "version": "1.9",
@@ -509,6 +536,12 @@
             "config/packages/sylius_resource.yaml",
             "config/routes/sylius_resource.yaml"
         ]
+    },
+    "sylius/taxation-bundle": {
+        "version": "v2.3.4"
+    },
+    "sylius/taxonomy-bundle": {
+        "version": "v2.3.4"
     },
     "symfony/console": {
         "version": "5.4",
@@ -545,6 +578,18 @@
         "files": [
             ".env",
             ".env.dev"
+        ]
+    },
+    "symfony/form": {
+        "version": "7.4",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "7.2",
+            "ref": "7d86a6723f4a623f59e2bf966b6aad2fc461d36b"
+        },
+        "files": [
+            "config/packages/csrf.yaml"
         ]
     },
     "symfony/framework-bundle": {
@@ -638,6 +683,18 @@
             "ref": "a5924b4e3d78962df013d8434f463c090594ae79"
         }
     },
+    "symfony/property-info": {
+        "version": "7.4",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "7.3",
+            "ref": "dae70df71978ae9226ae915ffd5fad817f5ca1f7"
+        },
+        "files": [
+            "config/packages/property_info.yaml"
+        ]
+    },
     "symfony/routing": {
         "version": "5.4",
         "recipe": {
@@ -649,6 +706,18 @@
         "files": [
             "config/packages/routing.yaml",
             "config/routes.yaml"
+        ]
+    },
+    "symfony/scheduler": {
+        "version": "7.4",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "7.2",
+            "ref": "caea3c928ee9e1b21288fd76aef36f16ea355515"
+        },
+        "files": [
+            "src/Schedule.php"
         ]
     },
     "symfony/security-bundle": {

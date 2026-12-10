@@ -17,9 +17,7 @@ class NotOverlappingOpeningHoursValidator extends ConstraintValidator
         $validator = Validation::createValidator();
 
         $errors = $validator->validate($value, [
-            new Assert\All([
-                'constraints' => new TimeRange(),
-            ]),
+            new Assert\All(constraints: new TimeRange()),
         ]);
 
         if (count($errors) > 0) {

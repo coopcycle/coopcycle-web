@@ -3,12 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Entity\Sylius\Taxon;
-use Symfony\Component\Serializer\NameConverter\AdvancedNameConverterInterface;
 use Symfony\Component\Serializer\NameConverter\NameConverterInterface;
 
-class NameConverter implements AdvancedNameConverterInterface
+class NameConverter implements NameConverterInterface
 {
-    public function __construct(private readonly AdvancedNameConverterInterface $nameConverter)
+    public function __construct(private readonly NameConverterInterface $nameConverter)
     {
     }
 

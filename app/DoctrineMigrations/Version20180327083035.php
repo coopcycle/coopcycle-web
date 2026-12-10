@@ -5,15 +5,13 @@ namespace Application\Migrations;
 use AppBundle\Sylius\Order\AdjustmentInterface;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\DBAL\Schema\Schema;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-class Version20180327083035 extends AbstractMigration implements ContainerAwareInterface
+class Version20180327083035 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     private function findAllOrders()
     {

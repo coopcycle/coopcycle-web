@@ -118,7 +118,7 @@ class AddressType extends AbstractType
 
         $constraints = [
             new Constraints\NotBlank(),
-            new Constraints\Type(['type' => 'numeric']),
+            new Constraints\Type(type: 'numeric'),
         ];
 
         // Make sure latitude/longitude is valid
