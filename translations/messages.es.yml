@@ -1454,6 +1454,8 @@ import.mapping.maps_to: Contiene
 import.mapping.row: "Fila %number%"
 import.mapping.ignore: "— no importar esta columna —"
 import.mapping.column.unnamed: "Columna %number% (sin encabezado)"
+import.mapping.check_failed: "No se ha importado nada, las filas siguientes tienen errores. Si una columna está asociada al campo equivocado, corrígela e importa. Si no, corrige estas filas en el archivo y vuelve a importar el archivo completo."
+import.mapping.check_truncated: "Solo se muestran las %count% primeras filas con errores."
 import.unsuccessful.rows: "Se encontraron errores y no fue posible crear entregas\
   \ para las filas: %rows%."
 security.login.remember_me: Recordar
@@ -1598,6 +1600,9 @@ tasks.imports.error.abandoned: "La importación se ha descartado porque nunca se
 tasks.imports.error.interrupted: "La importación se interrumpió por un error inesperado, y no se importó ninguna tarea. Por favor, vuelve a importar el fichero."
 tasks.imports.error.stalled: "La importación se detuvo porque no avanzaba desde hacía un tiempo anormalmente largo, probablemente porque el worker que la procesaba desapareció. No se importó ninguna tarea, por favor, vuelve a importar el fichero."
 tasks.imports.error.rolled_back: "Guardar las tareas falló en esta línea, y no se importó ninguna. Por favor, vuelve a importar el fichero."
+deliveries.imports.address_review.title: "Dirección a revisar: %address%"
+deliveries.imports.address_review.not_found: "Ningún resultado para la dirección «%address%», en la línea %row% del fichero importado %filename%."
+imports.too_many_rows: "Este archivo tiene más de %max% líneas, el máximo para una sola importación. No se ha importado nada: divídelo en varios archivos e impórtalos uno por uno."
 business.account.settings.link: Asociar a mi cuenta
 form.business_restaurant_group.restaurants_with_menu: Restaurantes con menú
 form.business_restaurant_group.restaurant: Restaurante

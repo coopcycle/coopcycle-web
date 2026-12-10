@@ -1671,6 +1671,8 @@ import.mapping.maps_to: Holds
 import.mapping.row: "Row %number%"
 import.mapping.ignore: "— do not import this column —"
 import.mapping.column.unnamed: "Column %number% (no header)"
+import.mapping.check_failed: "Nothing was imported, the rows below are in error. If a column is matched to the wrong field, match it again and import. Otherwise fix these rows in the file, then import the whole file again."
+import.mapping.check_truncated: "Only the first %count% rows in error are listed."
 import.unsuccessful.rows: "There were errors and deliveries could not be created for rows: %rows%."
 security.login.remember_me: Remember me
 stores.filters.input.placeholder: "Search by address, name or #id"
@@ -1829,6 +1831,9 @@ tasks.imports.error.abandoned: "The import was dropped because the columns of th
 tasks.imports.error.interrupted: "The import was interrupted by an unexpected error, and no task was imported. Please import the file again."
 tasks.imports.error.stalled: "The import was stopped because it had not made any progress for an unusually long time, most likely because the worker handling it went away. No task was imported, please import the file again."
 tasks.imports.error.rolled_back: "Saving the tasks failed on this line, and none were imported. Please import the file again."
+deliveries.imports.address_review.title: "Address to review: %address%"
+deliveries.imports.address_review.not_found: "No result for the address \"%address%\", on line %row% of the imported file %filename%."
+imports.too_many_rows: "That file has more than %max% rows, the most a single import can hold. Nothing was imported: please split it into several files, and import each of them."
 business.account.settings.link: Link with my account
 form.business_restaurant_group.restaurants_with_menu: Restaurants with menu
 form.business_restaurant_group.restaurant: Restaurant

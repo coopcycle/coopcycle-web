@@ -1614,6 +1614,9 @@ tasks.imports.error.abandoned: "L'import a été abandonné car les colonnes du 
 tasks.imports.error.interrupted: "L'import a été interrompu par une erreur inattendue, et aucune tâche n'a été importée. Merci d'importer à nouveau le fichier."
 tasks.imports.error.stalled: "L'import a été arrêté car il n'avançait plus depuis un temps anormalement long, probablement parce que le worker qui le traitait a disparu. Aucune tâche n'a été importée, merci d'importer à nouveau le fichier."
 tasks.imports.error.rolled_back: "L'enregistrement des tâches a échoué sur cette ligne, et aucune n'a été importée. Merci d'importer à nouveau le fichier."
+deliveries.imports.address_review.title: "Adresse à vérifier : %address%"
+deliveries.imports.address_review.not_found: "Aucun résultat pour l'adresse « %address% », ligne %row% du fichier importé %filename%."
+imports.too_many_rows: "Ce fichier a plus de %max% lignes, le maximum pour un seul import. Rien n'a été importé : merci de le découper en plusieurs fichiers, et de les importer un par un."
 adminDashboard.business_restaurant_groups.title: Groupes de restaurants d'entreprise
 registration.flow.finish: "Terminer mon inscription"
 form.settings.company_legal_name.label: "Nom légal de l'entreprise"
@@ -1792,6 +1795,8 @@ import.mapping.maps_to: Contient
 import.mapping.row: "Ligne %number%"
 import.mapping.ignore: "— ne pas importer cette colonne —"
 import.mapping.column.unnamed: "Colonne %number% (sans en-tête)"
+import.mapping.check_failed: "Rien n'a été importé, les lignes ci-dessous sont en erreur. Si une colonne est associée au mauvais champ, corrigez-la et importez. Sinon, corrigez ces lignes dans le fichier, puis importez à nouveau tout le fichier."
+import.mapping.check_truncated: "Seules les %count% premières lignes en erreur sont listées."
 import.unsuccessful.rows: "Il y a eu des erreurs et les livraisons n'ont pas pu être créées pour les lignes : %rows%"
 adminDashboard.incidents.title: "Incidents"
 adminDashboard.incidents.help: "Gérer les incidents."
