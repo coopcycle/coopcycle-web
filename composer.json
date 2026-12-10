@@ -133,7 +133,7 @@
         "twig/string-extra": "^3.1",
         "simshaun/recurr": "^5.0",
         "jaybizzle/crawler-detect": "^1.2",
-        "nucleos/user-bundle": "^2.0",
+        "nucleos/user-bundle": "^3.6",
         "nucleos/profile-bundle": "^2.0",
         "twig/cache-extra": "^3.3",
         "geocoder-php/google-maps-provider": "^4.6",

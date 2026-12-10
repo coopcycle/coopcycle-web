@@ -4,7 +4,7 @@ namespace AppBundle\Validator\Constraints;
 
 use AppBundle\Entity\User;
 use AppBundle\Sylius\Customer\CustomerInterface;
-use Nucleos\UserBundle\Util\Canonicalizer;
+use AppBundle\Security\Canonicalizer;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;

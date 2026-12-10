@@ -9,7 +9,7 @@
 <p><strong>{% trans %}profile.fullName{% endtrans %}</strong>: {{ user.customer.fullName }}</p>
 <p><strong>{% trans %}profile.telephone{% endtrans %}</strong>: {% if user.telephone %}{{ user.telephone|phone_number_format('NATIONAL') }}{% endif %}</p>
 {% if user.customer == app.user.customer %}
-<p><a href="{{ path('nucleos_user_change_password') }}">{% trans %}profile.password.change{% endtrans %}</a></p>
+<p><a href="{{ path('nucleos_user_update_security') }}">{% trans %}profile.password.change{% endtrans %}</a></p>
 {% endif %}
 
 {% if user.customer == app.user.customer %}

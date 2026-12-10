@@ -6,7 +6,7 @@ use AppBundle\Entity\Sylius\Customer;
 use AppBundle\Entity\User;
 use AppBundle\Validator\Constraints\GuestCustomerWithSameEmailExists as GuestCustomerWithSameEmailExistsConstraint;
 use AppBundle\Validator\Constraints\GuestCustomerWithSameEmailExistsValidator;
-use Nucleos\UserBundle\Util\SimpleCanonicalizer;
+use AppBundle\Security\Canonicalizer;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
@@ -27,7 +27,7 @@ class GuestCustomerWithSameEmailExistsValidatorTest extends ConstraintValidatorT
     protected function createValidator()
     {
         return new GuestCustomerWithSameEmailExistsValidator(
-            new SimpleCanonicalizer(),
+            new Canonicalizer(),
             $this->customerRepository->reveal()
         );
     }

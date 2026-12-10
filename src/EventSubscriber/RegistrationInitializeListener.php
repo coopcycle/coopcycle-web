@@ -9,7 +9,7 @@ use Nucleos\UserBundle\Event\FilterUserResponseEvent;
 use Nucleos\UserBundle\Event\FormEvent;
 use Nucleos\ProfileBundle\Event\GetResponseRegistrationEvent;
 use Nucleos\ProfileBundle\Event\UserFormEvent;
-use Nucleos\UserBundle\Util\Canonicalizer as CanonicalizerInterface;
+use AppBundle\Security\Canonicalizer as CanonicalizerInterface;
 use Hashids\Hashids;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

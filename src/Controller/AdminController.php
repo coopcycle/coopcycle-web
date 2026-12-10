@@ -118,7 +118,7 @@ use Hashids\Hashids;
 use League\Flysystem\Filesystem;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
 use Nucleos\UserBundle\Util\TokenGenerator as TokenGeneratorInterface;
-use Nucleos\UserBundle\Util\Canonicalizer as CanonicalizerInterface;
+use AppBundle\Security\Canonicalizer as CanonicalizerInterface;
 use Nucleos\ProfileBundle\Mailer\Mail\RegistrationMail;
 use Knp\Component\Pager\PaginatorInterface;
 use Psr\Log\LoggerInterface;
