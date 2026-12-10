@@ -503,6 +503,12 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     // Denormalized manually inside the TaskNormalizer
     private ?TimeSlot $timeSlot = null;
 
+    /**
+     * Estimated time of arrival at the task, only while it is assigned.
+     * Computed from the courier's task list by AppBundle\Service\Eta\TaskListEtaUpdater
+     */
+    private ?\DateTime $eta = null;
+
     public function __construct()
     {
         $this->events = new ArrayCollection();
@@ -778,6 +784,8 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     public function unassign()
     {
         $this->assignedTo = null;
+        // No courier, no route: the time window is all we know
+        $this->eta = null;
     }
     /**
      * @return bool
@@ -1327,6 +1335,18 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     public function setTimeSlot(?TimeSlot $timeSlot): void
     {
         $this->timeSlot = $timeSlot;
+    }
+
+    public function getEta(): ?\DateTime
+    {
+        return $this->eta;
+    }
+
+    public function setEta(?\DateTime $eta): self
+    {
+        $this->eta = $eta;
+
+        return $this;
     }
 
 }

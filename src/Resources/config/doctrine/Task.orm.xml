@@ -26,6 +26,7 @@
     <field name="weight" type="integer" column="weight" nullable="true"/>
     <field name="emittedCo2" type="integer" column="emitted_co2" default="0" />
     <field name="traveledDistanceMeter" type="integer" column="traveled_distance_meter" default="0" />
+    <field name="eta" type="datetime" column="eta" nullable="true"/>
     <field name="createdAt" type="datetime" column="created_at">
       <gedmo:timestampable on="create"/>
     </field>
