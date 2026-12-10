@@ -41,9 +41,11 @@ final class Version20261209210500 extends AbstractMigration
         // the evidence: after the columns are dropped there is no way to tell
         // which of two colliding rows was which.
         foreach (['username', 'email'] as $column) {
+            $lowered = $this->asciiLower($column);
+
             $duplicates = $this->connection->fetchFirstColumn(sprintf(
-                'SELECT lower(%1$s) FROM api_user GROUP BY lower(%1$s) HAVING count(*) > 1 ORDER BY 1 LIMIT 20',
-                $column
+                'SELECT %1$s FROM api_user GROUP BY %1$s HAVING count(*) > 1 ORDER BY 1 LIMIT 20',
+                $lowered
             ));
 
             $this->abortIf(
@@ -62,8 +64,10 @@ final class Version20261209210500 extends AbstractMigration
             );
         }
 
-        $this->addSql('UPDATE api_user SET username = lower(username) WHERE username <> lower(username)');
-        $this->addSql('UPDATE api_user SET email = lower(email) WHERE email <> lower(email)');
+        foreach (['username', 'email'] as $column) {
+            $lowered = $this->asciiLower($column);
+            $this->addSql(sprintf('UPDATE api_user SET %1$s = %2$s WHERE %1$s <> %2$s', $column, $lowered));
+        }
 
         $this->addSql('DROP INDEX uniq_ac64a0ba92fc23a8');
         $this->addSql('DROP INDEX uniq_ac64a0baa0d96fbf');
@@ -89,5 +93,28 @@ final class Version20261209210500 extends AbstractMigration
 
         $this->addSql('CREATE UNIQUE INDEX uniq_ac64a0ba92fc23a8 ON api_user (username_canonical)');
         $this->addSql('CREATE UNIQUE INDEX uniq_ac64a0baa0d96fbf ON api_user (email_canonical)');
+    }
+
+    /**
+     * PHP's strtolower() as a SQL expression.
+     *
+     * Not lower(): Postgres lowercases the whole Unicode range, PHP's
+     * strtolower() has been ASCII-only since 8.2, and they disagree on
+     * anything accented -- lower('ÉMILE@x.com') is 'émile@x.com' where
+     * strtolower() gives 'Émile@x.com'. Lowercasing a column with lower()
+     * would then store a value the application can never look it up by, and
+     * lock that user out: the thing this migration exists to avoid.
+     *
+     * Belt and braces, in truth. Usernames are [a-zA-Z0-9_] by validation and
+     * the e-mail mode is html5, which is ASCII too, so only a row predating
+     * those rules could differ. It costs nothing to be exact, and the cost of
+     * being wrong is an account nobody can sign into.
+     */
+    private function asciiLower(string $column): string
+    {
+        return sprintf(
+            "translate(%s, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')",
+            $column
+        );
     }
 }
