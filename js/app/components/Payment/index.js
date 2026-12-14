@@ -343,6 +343,16 @@ export default function(formSelector, options) {
             enableBtn(submitButton)
         }
       })
+      .catch(error => {
+        // The server can refuse a method outright -- a gift card and a meal
+        // voucher cannot be combined, and this page may predate the card
+        // being applied. Without this the button simply stayed dead and the
+        // customer was given no reason at all.
+        clearCardElement()
+        disableBtn(submitButton)
+        document.getElementById('card-errors').textContent =
+          error.response?.data?.message || error.message
+      })
   }
 
   // Replace radio buttons
