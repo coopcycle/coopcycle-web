@@ -310,6 +310,13 @@ order.payment.card_number.help: 'Un <a href="https://stripe.com/docs/testing#car
   target="_blank" tabindex="-1">numéro de test</a> Stripe est pré-rempli. Aucun compte
   ne sera débité.'
 order.payment.cvc: CVC
+order.payment.gift_card.remaining: Reste à payer
+order.payment.gift_card.not_applicable: >-
+  Votre carte cadeau ne peut plus être utilisée sur cette commande, le montant total
+  est donc dû. Retournez à votre panier pour la vérifier.
+order.payment.gift_card.meal_voucher_excluded: >-
+  Les titres-restaurant ne peuvent pas être combinés avec une carte cadeau. Retirez
+  la carte cadeau de votre panier si vous préférez payer avec un titre.
 order.payment.waiting_for_confirmation: En attente de la confirmation de votre banque…
 order.state.cart: Panier
 order.state.accepted: Acceptée

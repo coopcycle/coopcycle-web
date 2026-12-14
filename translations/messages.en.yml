@@ -364,6 +364,13 @@ order.payment.year.label: Year
 order.payment.card_number.label: Card number
 order.payment.total: Pay %total%
 order.payment.cvc: CVC
+order.payment.gift_card.remaining: Left to pay
+order.payment.gift_card.not_applicable: >-
+  Your gift card can no longer be used on this order, so the full amount is due.
+  Go back to your basket to check it.
+order.payment.gift_card.meal_voucher_excluded: >-
+  Meal vouchers can't be combined with a gift card. Remove the gift card from your
+  basket if you'd rather pay with one.
 order.delivery_time: Delivery %time%
 order.payment.card_number.help: A stripe <a href="https://stripe.com/docs/testing#cards"
   target="_blank" tabindex="-1">test card number</a> is pre-filled. No account will
