@@ -2314,6 +2314,7 @@ marketing.mailer.not_configured.server_token: "Les e-mails marketing ne sont pas
 marketing.mailer.not_configured.any: "Les e-mails marketing ne sont pas configurés : le jeton de serveur Postmark ou l'adresse d'expéditeur est manquant. Renseignez-le dans Réglages > E-mails marketing."
 marketing.campaign.delete.confirm: Supprimer cette campagne ?
 marketing.campaign.delete.already_sent: Une campagne déjà envoyée ne peut pas être supprimée, car elle conserve la trace des personnes contactées.
+marketing.campaign.template.default.name: "Campagne - %segment%"
 marketing.campaign.template.champions.name: "Remerciements - %segment%"
 marketing.campaign.template.champions.subject: Merci de compter parmi nos meilleurs clients
 marketing.campaign.template.champions.body: |-

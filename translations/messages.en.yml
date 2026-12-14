@@ -2375,6 +2375,7 @@ marketing.mailer.not_configured.server_token: "Marketing email is not configured
 marketing.mailer.not_configured.any: "Marketing email is not configured: the Postmark server token or sender address is missing. Set it under Settings > Marketing emails."
 marketing.campaign.delete.confirm: Delete this campaign?
 marketing.campaign.delete.already_sent: A campaign that has been sent cannot be deleted, because it records who was emailed.
+marketing.campaign.template.default.name: "Campaign - %segment%"
 marketing.campaign.template.champions.name: "Thank you - %segment%"
 marketing.campaign.template.champions.subject: Thank you for being one of our best customers
 marketing.campaign.template.champions.body: |-
