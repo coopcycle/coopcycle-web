@@ -2183,8 +2183,7 @@ services:
   promotion_coupon.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionCouponEligibilityChecker
     arguments:
-      - [ "@sylius.checker.promotion_coupon.duration_eligibility",
-          "@sylius.checker.promotion_coupon.duration_eligibility" ]
+      - [ "@sylius.checker.promotion_coupon.duration_eligibility" ]
 
   promotion.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionEligibilityChecker

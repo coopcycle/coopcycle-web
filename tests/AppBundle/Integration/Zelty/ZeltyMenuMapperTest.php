@@ -163,7 +163,6 @@ class ZeltyMenuMapperTest extends TestCase
         $existingProduct = new Product();
         $existingProduct->setFallbackLocale('fr');
         $existingProduct->setCurrentLocale('fr');
-        $existingProduct->setFallbackLocale('fr');
 
         // A variant an admin added by hand, unrelated to Zelty's own
         // "{menuId}_variant" naming, added first so it sorts before the real
@@ -172,7 +171,6 @@ class ZeltyMenuMapperTest extends TestCase
         $handAddedVariant->setCode('admin-added-variant');
         $handAddedVariant->setFallbackLocale('fr');
         $handAddedVariant->setCurrentLocale('fr');
-        $handAddedVariant->setFallbackLocale('fr');
         $handAddedVariant->setTaxCategory($reduced);
         $existingProduct->addVariant($handAddedVariant);
 
@@ -182,7 +180,6 @@ class ZeltyMenuMapperTest extends TestCase
         $zeltyVariant->setCode('ZM3_variant');
         $zeltyVariant->setFallbackLocale('fr');
         $zeltyVariant->setCurrentLocale('fr');
-        $zeltyVariant->setFallbackLocale('fr');
         $zeltyVariant->setTaxCategory($reduced);
         $existingProduct->addVariant($zeltyVariant);
 
@@ -281,7 +278,6 @@ class ZeltyMenuMapperTest extends TestCase
         $product = new Product();
         $product->setFallbackLocale('fr');
         $product->setCurrentLocale('fr');
-        $product->setFallbackLocale('fr');
 
         $variant = new ProductVariant();
         $variant->setTaxCategory($taxCategory);
@@ -317,7 +313,6 @@ class ZeltyMenuMapperTest extends TestCase
             $product = new Product();
             $product->setFallbackLocale('fr');
             $product->setCurrentLocale('fr');
-            $product->setFallbackLocale('fr');
 
             return $product;
         });
@@ -327,7 +322,6 @@ class ZeltyMenuMapperTest extends TestCase
             $variant = new ProductVariant();
             $variant->setFallbackLocale('fr');
             $variant->setCurrentLocale('fr');
-            $variant->setFallbackLocale('fr');
 
             return $variant;
         });
