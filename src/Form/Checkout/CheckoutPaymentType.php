@@ -6,6 +6,7 @@ use AppBundle\Edenred\Authentication as EdenredAuthentication;
 use AppBundle\Edenred\Client as EdenredPayment;
 use AppBundle\Form\StripePaymentType;
 use AppBundle\Payment\GatewayResolver;
+use AppBundle\Service\GiftCard\GiftCardManager;
 use AppBundle\Service\PaygreenManager;
 use AppBundle\Service\SettingsManager;
 use AppBundle\Sylius\Customer\CustomerInterface;
@@ -26,6 +27,7 @@ class CheckoutPaymentType extends AbstractType
         private EdenredPayment $edenredPayment,
         private SettingsManager $settingsManager,
         private PaygreenManager $paygreenManager,
+        private GiftCardManager $giftCardManager,
         private bool $cashEnabled)
     { }
 
@@ -49,8 +51,16 @@ class CheckoutPaymentType extends AbstractType
                 $choices['Credit card'] = 'card';
             }
 
+            // A gift card cannot be combined with a meal voucher: the two
+            // together double-count the platform fee at invoicing, so
+            // GiftCardManager refuses the pair. It refuses it by quietly
+            // dropping the gift card, which from the customer's side looks
+            // like being charged twice for an order they had already paid
+            // for. So the choice is not offered at all.
+            $hasGiftCard = $this->giftCardManager->isApplied($order);
+
             $hasValidEdenredCredentials = false;
-            if ($order->supportsEdenred()) {
+            if (!$hasGiftCard && $order->supportsEdenred()) {
                 $hasValidEdenredCredentials = $this->edenredPayment->hasValidCredentials($order->getCustomer());
                 if ($hasValidEdenredCredentials) {
                     $edenredAmount = $this->edenredPayment->getMaxAmount($order);
@@ -66,7 +76,7 @@ class CheckoutPaymentType extends AbstractType
 
             // Meal vouchers do not depend on the gateway used for cards:
             // a shop may process cards with Stripe & meal vouchers with Paygreen
-            if ($order->supportsPaygreen()) {
+            if (!$hasGiftCard && $order->supportsPaygreen()) {
                 $paygreenPlatforms = $this->paygreenManager->getEnabledPlatforms($order->getRestaurant()->getPaygreenShopId());
                 if (in_array('restoflash', $paygreenPlatforms)) {
                     $choices['Restoflash'] = 'restoflash';
@@ -108,6 +118,16 @@ class CheckoutPaymentType extends AbstractType
 
             if ($this->cashEnabled || $order->supportsCashOnDelivery()) {
                 $choices['Cash on delivery'] = 'cash_on_delivery';
+            }
+
+            // Covered in full: there is nothing to charge whichever method
+            // is picked, so a picker only invites the customer to make a
+            // meaningless choice -- and, worse, to walk into a hosted
+            // payment page for an amount of zero. One choice means the form
+            // preselects it below and the page renders no picker at all.
+            if ($hasGiftCard && ($order->getTotal() - $order->getGiftCardTotal()) <= 0
+                && array_key_exists('Credit card', $choices)) {
+                $choices = ['Credit card' => 'card'];
             }
 
             $form
