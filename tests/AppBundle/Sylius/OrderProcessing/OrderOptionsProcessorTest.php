@@ -31,8 +31,8 @@ class OrderOptionsProcessorTest extends KernelTestCase
 
         self::bootKernel();
 
-        $this->adjustmentFactory = static::$kernel->getContainer()->get('sylius.factory.adjustment');
-        $this->orderItemQuantityModifier = static::$kernel->getContainer()->get('sylius.order_item_quantity_modifier');
+        $this->adjustmentFactory = static::getContainer()->get('sylius.factory.adjustment');
+        $this->orderItemQuantityModifier = static::getContainer()->get('sylius.modifier.order_item_quantity');
         $this->orderOptionsProcessor = new OrderOptionsProcessor(
             $this->adjustmentFactory,
             new NullLogger(),

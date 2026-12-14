@@ -63,10 +63,10 @@ class OrderOptionsFeeProcessorTest extends KernelTestCase
             ->willReturn('Foo');
 
         $this->adjustmentFactory =
-            static::$kernel->getContainer()->get('sylius.factory.adjustment');
+            static::getContainer()->get('sylius.factory.adjustment');
 
         $this->orderItemQuantityModifier =
-            static::$kernel->getContainer()->get('sylius.order_item_quantity_modifier');
+            static::getContainer()->get('sylius.modifier.order_item_quantity');
 
         $this->deliveryManager = $this->prophesize(DeliveryManager::class);
         $this->pricingManager = $this->prophesize(PricingManager::class);

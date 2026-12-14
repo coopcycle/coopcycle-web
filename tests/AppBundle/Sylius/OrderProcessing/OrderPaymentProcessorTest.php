@@ -58,6 +58,8 @@ class OrderPaymentProcessorTest extends TestCase
             }
 
             public function findByName(string $name, string $locale): array { return []; }
+            // Added by Sylius 2; nothing under test counts gateways.
+            public function countByGatewayFactoryName(string $factoryName): int { return 0; }
             public function add(object $resource): void {}
             public function remove(object $resource): void {}
             public function find($id) { return null; }

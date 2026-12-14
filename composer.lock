@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e21609d450913525f77e66f2a59d3b70",
+    "content-hash": "a96999c15d50482ca9d85860c3a29fe7",
     "packages": [
         {
             "name": "acseo/typesense-bundle",
@@ -565,37 +565,39 @@
         },
         {
             "name": "babdev/pagerfanta-bundle",
-            "version": "v4.6.0",
+            "version": "v4.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/BabDev/PagerfantaBundle.git",
-                "reference": "ea3eb6a3f9d838de73254683b1a57014877d2ff3"
+                "reference": "2a7d73990d6974c78907f4f63a2970970e0edd90"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/BabDev/PagerfantaBundle/zipball/ea3eb6a3f9d838de73254683b1a57014877d2ff3",
-                "reference": "ea3eb6a3f9d838de73254683b1a57014877d2ff3",
+                "url": "https://api.github.com/repos/BabDev/PagerfantaBundle/zipball/2a7d73990d6974c78907f4f63a2970970e0edd90",
+                "reference": "2a7d73990d6974c78907f4f63a2970970e0edd90",
                 "shasum": ""
             },
             "require": {
-                "pagerfanta/core": "^3.7 || ^4.0",
+                "pagerfanta/core": "^4.11",
                 "php": "^8.1",
                 "psr/container": "^1.0 || ^2.0",
-                "symfony/config": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/dependency-injection": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/http-foundation": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/http-kernel": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/property-access": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/routing": "^5.4 || ^6.4 || ^7.3 || ^8.0"
+                "symfony/config": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/dependency-injection": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/deprecation-contracts": "^2.5 || ^3.0",
+                "symfony/http-foundation": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/http-kernel": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/property-access": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/routing": "^5.4 || ^6.4 || ^7.4 || ^8.1"
             },
             "conflict": {
                 "jms/serializer": "<3.18",
                 "jms/serializer-bundle": "<4.2",
-                "pagerfanta/twig": "<3.7",
-                "symfony/serializer": "<5.4 || >=6.0,<6.4 || >=7.0,<7.3",
-                "symfony/translation": "<5.4 || >=6.0,<6.4 || >=7.0,<7.3",
-                "symfony/twig-bridge": "<5.4 || >=6.0,<6.4 || >=7.0,<7.3",
-                "symfony/twig-bundle": "<5.4 || >=6.0,<6.4 || >=7.0,<7.3",
+                "pagerfanta/twig": "<4.11",
+                "symfony/serializer": "<5.4 || >=6.0,<6.4 || >=7.0,<7.4 || ~8.0.0",
+                "symfony/translation": "<5.4 || >=6.0,<6.4 || >=7.0,<7.4 || ~8.0.0",
+                "symfony/twig-bridge": "<5.4 || >=6.0,<6.4 || >=7.0,<7.4 || ~8.0.0",
+                "symfony/twig-bundle": "<5.4 || >=6.0,<6.4 || >=7.0,<7.4 || ~8.0.0",
+                "symfony/ux-live-component": "<2.36 || ~3.0.0",
                 "twig/twig": "<2.13",
                 "white-october/pagerfanta-bundle": "*"
             },
@@ -603,22 +605,27 @@
                 "jms/serializer": "^3.18",
                 "jms/serializer-bundle": "^4.2 || ^5.0",
                 "matthiasnoback/symfony-dependency-injection-test": "^6.2",
-                "pagerfanta/twig": "^3.7 || ^4.0",
+                "pagerfanta/twig": "^4.11",
                 "phpstan/extension-installer": "^1.3",
-                "phpstan/phpstan": "2.1.32",
-                "phpstan/phpstan-phpunit": "2.0.8",
-                "phpstan/phpstan-symfony": "2.0.9",
-                "phpunit/phpunit": "10.5.58 || 11.5.44 || 12.4.4",
-                "symfony/serializer": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/translation": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/twig-bridge": "^5.4 || ^6.4 || ^7.3 || ^8.0",
-                "symfony/twig-bundle": "^5.4 || ^6.4 || ^7.3 || ^8.0",
+                "phpstan/phpstan": "2.3.4",
+                "phpstan/phpstan-phpunit": "2.1.1",
+                "phpstan/phpstan-symfony": "2.1.1",
+                "phpunit/phpunit": "10.5.66 || 11.5.57 || 12.5.42",
+                "symfony/browser-kit": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/css-selector": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/serializer": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/translation": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bridge": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bundle": "^5.4 || ^6.4 || ^7.4 || ^8.1",
+                "symfony/ux-live-component": "^2.36 || ^3.1",
                 "twig/twig": "^2.13 || ^3.0"
             },
             "suggest": {
                 "jms/serializer-bundle": "To use the Pagerfanta class with the JMS Serializer",
                 "symfony/serializer": "To use the Pagerfanta class with the Symfony Serializer",
                 "symfony/translation": "To use the Twig templates with translation support",
+                "symfony/ux-live-component": "To paginate within live components",
                 "twig/twig": "To integrate Pagerfanta with Twig through extensions"
             },
             "type": "symfony-bundle",
@@ -639,7 +646,7 @@
             ],
             "support": {
                 "issues": "https://github.com/BabDev/PagerfantaBundle/issues",
-                "source": "https://github.com/BabDev/PagerfantaBundle/tree/v4.6.0"
+                "source": "https://github.com/BabDev/PagerfantaBundle/tree/v4.8.0"
             },
             "funding": [
                 {
@@ -647,7 +654,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-11-29T13:01:51+00:00"
+            "time": "2026-10-29T18:33:24+00:00"
         },
         {
             "name": "beberlei/assert",
@@ -2162,32 +2169,34 @@
         },
         {
             "name": "doctrine/collections",
-            "version": "1.8.0",
+            "version": "2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/collections.git",
-                "reference": "2b44dd4cbca8b5744327de78bafef5945c7e7b5e"
+                "reference": "7713da39d8e237f28411d6a616a3dce5e20d5de2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/collections/zipball/2b44dd4cbca8b5744327de78bafef5945c7e7b5e",
-                "reference": "2b44dd4cbca8b5744327de78bafef5945c7e7b5e",
+                "url": "https://api.github.com/repos/doctrine/collections/zipball/7713da39d8e237f28411d6a616a3dce5e20d5de2",
+                "reference": "7713da39d8e237f28411d6a616a3dce5e20d5de2",
                 "shasum": ""
             },
             "require": {
-                "doctrine/deprecations": "^0.5.3 || ^1",
-                "php": "^7.1.3 || ^8.0"
+                "doctrine/deprecations": "^1",
+                "php": "^8.1",
+                "symfony/polyfill-php84": "^1.30"
             },
             "require-dev": {
-                "doctrine/coding-standard": "^9.0 || ^10.0",
-                "phpstan/phpstan": "^1.4.8",
-                "phpunit/phpunit": "^7.5 || ^8.5 || ^9.1.5",
-                "vimeo/psalm": "^4.22"
+                "doctrine/coding-standard": "^14",
+                "ext-json": "*",
+                "phpstan/phpstan": "^2.1.30",
+                "phpstan/phpstan-phpunit": "^2.0.7",
+                "phpunit/phpunit": "^10.5.58 || ^11.5.42 || ^12.4"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Doctrine\\Common\\Collections\\": "lib/Doctrine/Common/Collections"
+                    "Doctrine\\Common\\Collections\\": "src"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -2226,9 +2235,23 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/collections/issues",
-                "source": "https://github.com/doctrine/collections/tree/1.8.0"
+                "source": "https://github.com/doctrine/collections/tree/2.6.0"
             },
-            "time": "2022-09-01T20:12:10+00:00"
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Fcollections",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-01-15T10:01:58+00:00"
         },
         {
             "name": "doctrine/common",
@@ -2781,30 +2804,29 @@
         },
         {
             "name": "doctrine/event-manager",
-            "version": "1.2.0",
+            "version": "2.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/event-manager.git",
-                "reference": "95aa4cb529f1e96576f3fda9f5705ada4056a520"
+                "reference": "dda33921b198841ca8dbad2eaa5d4d34769d18cf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/event-manager/zipball/95aa4cb529f1e96576f3fda9f5705ada4056a520",
-                "reference": "95aa4cb529f1e96576f3fda9f5705ada4056a520",
+                "url": "https://api.github.com/repos/doctrine/event-manager/zipball/dda33921b198841ca8dbad2eaa5d4d34769d18cf",
+                "reference": "dda33921b198841ca8dbad2eaa5d4d34769d18cf",
                 "shasum": ""
             },
             "require": {
-                "doctrine/deprecations": "^0.5.3 || ^1",
-                "php": "^7.1 || ^8.0"
+                "php": "^8.1"
             },
             "conflict": {
                 "doctrine/common": "<2.9"
             },
             "require-dev": {
-                "doctrine/coding-standard": "^9 || ^10",
-                "phpstan/phpstan": "~1.4.10 || ^1.8.8",
-                "phpunit/phpunit": "^7.5 || ^8.5 || ^9.5",
-                "vimeo/psalm": "^4.24"
+                "doctrine/coding-standard": "^14",
+                "phpdocumentor/guides-cli": "^1.4",
+                "phpstan/phpstan": "^2.1.32",
+                "phpunit/phpunit": "^10.5.58"
             },
             "type": "library",
             "autoload": {
@@ -2853,7 +2875,7 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/event-manager/issues",
-                "source": "https://github.com/doctrine/event-manager/tree/1.2.0"
+                "source": "https://github.com/doctrine/event-manager/tree/2.1.1"
             },
             "funding": [
                 {
@@ -2869,7 +2891,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2022-10-12T20:51:15+00:00"
+            "time": "2026-01-29T07:11:08+00:00"
         },
         {
             "name": "doctrine/inflector",
@@ -3214,16 +3236,16 @@
         },
         {
             "name": "doctrine/orm",
-            "version": "2.20.9",
+            "version": "2.20.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/orm.git",
-                "reference": "87f1ba74e04c8694ca00099f3c64706ebac0b114"
+                "reference": "68d6a262e35c7e4622a718e02af68eba0e9657a2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/orm/zipball/87f1ba74e04c8694ca00099f3c64706ebac0b114",
-                "reference": "87f1ba74e04c8694ca00099f3c64706ebac0b114",
+                "url": "https://api.github.com/repos/doctrine/orm/zipball/68d6a262e35c7e4622a718e02af68eba0e9657a2",
+                "reference": "68d6a262e35c7e4622a718e02af68eba0e9657a2",
                 "shasum": ""
             },
             "require": {
@@ -3309,9 +3331,9 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/orm/issues",
-                "source": "https://github.com/doctrine/orm/tree/2.20.9"
+                "source": "https://github.com/doctrine/orm/tree/2.20.14"
             },
-            "time": "2025-11-29T14:03:56+00:00"
+            "time": "2026-09-12T18:45:41+00:00"
         },
         {
             "name": "doctrine/persistence",
@@ -3640,26 +3662,26 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "3.2.6",
+            "version": "4.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "e5997fa97e8790cdae03a9cbd5e78e45e3c7bda7"
+                "reference": "d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/e5997fa97e8790cdae03a9cbd5e78e45e3c7bda7",
-                "reference": "e5997fa97e8790cdae03a9cbd5e78e45e3c7bda7",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa",
+                "reference": "d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa",
                 "shasum": ""
             },
             "require": {
-                "doctrine/lexer": "^1.2|^2",
-                "php": ">=7.2",
-                "symfony/polyfill-intl-idn": "^1.15"
+                "doctrine/lexer": "^2.0 || ^3.0",
+                "php": ">=8.1",
+                "symfony/polyfill-intl-idn": "^1.26"
             },
             "require-dev": {
-                "phpunit/phpunit": "^8.5.8|^9.3.3",
-                "vimeo/psalm": "^4"
+                "phpunit/phpunit": "^10.2",
+                "vimeo/psalm": "^5.12"
             },
             "suggest": {
                 "ext-intl": "PHP Internationalization Libraries are required to use the SpoofChecking validation"
@@ -3667,7 +3689,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "3.0.x-dev"
+                    "dev-master": "4.0.x-dev"
                 }
             },
             "autoload": {
@@ -3695,7 +3717,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/3.2.6"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.4"
             },
             "funding": [
                 {
@@ -3703,7 +3725,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-06-01T07:04:22+00:00"
+            "time": "2025-03-06T22:45:56+00:00"
         },
         {
             "name": "emcconville/google-map-polyline-encoding-tool",
@@ -4510,20 +4532,20 @@
         },
         {
             "name": "gedmo/doctrine-extensions",
-            "version": "v3.22.0",
+            "version": "v3.22.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine-extensions/DoctrineExtensions.git",
-                "reference": "e4350ee2daa7f34aa5806f2e1ea11fa4b5800e57"
+                "reference": "486719169b3042dd4cdb801f70651f30723aab9e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine-extensions/DoctrineExtensions/zipball/e4350ee2daa7f34aa5806f2e1ea11fa4b5800e57",
-                "reference": "e4350ee2daa7f34aa5806f2e1ea11fa4b5800e57",
+                "url": "https://api.github.com/repos/doctrine-extensions/DoctrineExtensions/zipball/486719169b3042dd4cdb801f70651f30723aab9e",
+                "reference": "486719169b3042dd4cdb801f70651f30723aab9e",
                 "shasum": ""
             },
             "require": {
-                "doctrine/collections": "^1.2 || ^2.0",
+                "doctrine/collections": "^1.2 || ^2.0 || ^3.1",
                 "doctrine/deprecations": "^1.0",
                 "doctrine/event-manager": "^1.2 || ^2.0",
                 "doctrine/persistence": "^2.2 || ^3.0 || ^4.0",
@@ -4618,7 +4640,7 @@
             "support": {
                 "docs": "https://github.com/doctrine-extensions/DoctrineExtensions/tree/main/doc",
                 "issues": "https://github.com/doctrine-extensions/DoctrineExtensions/issues",
-                "source": "https://github.com/doctrine-extensions/DoctrineExtensions/tree/v3.22.0"
+                "source": "https://github.com/doctrine-extensions/DoctrineExtensions/tree/v3.22.2"
             },
             "funding": [
                 {
@@ -4638,7 +4660,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-12-13T19:37:35+00:00"
+            "time": "2026-09-29T18:56:23+00:00"
         },
         {
             "name": "geo6/geocoder-php-addok-provider",
@@ -7441,16 +7463,16 @@
         },
         {
             "name": "jms/serializer",
-            "version": "3.32.6",
+            "version": "3.32.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/schmittjoh/serializer.git",
-                "reference": "b02a6c00d8335ef68c163bf7c9e39f396dc5853f"
+                "reference": "5a02978b205fdf537be0ca82b4a53b367ced94ef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/schmittjoh/serializer/zipball/b02a6c00d8335ef68c163bf7c9e39f396dc5853f",
-                "reference": "b02a6c00d8335ef68c163bf7c9e39f396dc5853f",
+                "url": "https://api.github.com/repos/schmittjoh/serializer/zipball/5a02978b205fdf537be0ca82b4a53b367ced94ef",
+                "reference": "5a02978b205fdf537be0ca82b4a53b367ced94ef",
                 "shasum": ""
             },
             "require": {
@@ -7474,6 +7496,7 @@
                 "phpunit/phpunit": "^9.0 || ^10.0 || ^11.0",
                 "psr/container": "^1.0 || ^2.0",
                 "rector/rector": "^1.0.0 || ^2.0",
+                "symfony/clock": "^6.4 || ^7.0 || ^8.0",
                 "symfony/dependency-injection": "^5.4 || ^6.0 || ^7.0 || ^8.0",
                 "symfony/expression-language": "^5.4 || ^6.0 || ^7.0 || ^8.0",
                 "symfony/filesystem": "^5.4 || ^6.0 || ^7.0 || ^8.0",
@@ -7526,7 +7549,7 @@
             ],
             "support": {
                 "issues": "https://github.com/schmittjoh/serializer/issues",
-                "source": "https://github.com/schmittjoh/serializer/tree/3.32.6"
+                "source": "https://github.com/schmittjoh/serializer/tree/3.32.10"
             },
             "funding": [
                 {
@@ -7538,52 +7561,53 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-11-28T12:37:32+00:00"
+            "time": "2026-11-28T17:37:26+00:00"
         },
         {
             "name": "jms/serializer-bundle",
-            "version": "4.2.0",
+            "version": "5.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/schmittjoh/JMSSerializerBundle.git",
-                "reference": "d402554c66442ba494af7a37e3e43fc0f24e2689"
+                "reference": "34d01be85521e99ca29079438002672af35ff9b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/schmittjoh/JMSSerializerBundle/zipball/d402554c66442ba494af7a37e3e43fc0f24e2689",
-                "reference": "d402554c66442ba494af7a37e3e43fc0f24e2689",
+                "url": "https://api.github.com/repos/schmittjoh/JMSSerializerBundle/zipball/34d01be85521e99ca29079438002672af35ff9b0",
+                "reference": "34d01be85521e99ca29079438002672af35ff9b0",
                 "shasum": ""
             },
             "require": {
-                "jms/metadata": "^2.5",
-                "jms/serializer": "^3.18",
-                "php": "^7.2 || ^8.0",
-                "symfony/dependency-injection": "^3.4 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/framework-bundle": "^3.0 || ^4.0 || ^5.0 || ^6.0"
+                "jms/metadata": "^2.6",
+                "jms/serializer": "^3.31",
+                "php": "^7.4 || ^8.0",
+                "symfony/config": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/dependency-injection": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/framework-bundle": "^5.4 || ^6.0 || ^7.0 || ^8.0"
             },
             "require-dev": {
-                "doctrine/coding-standard": "^8.1",
-                "doctrine/orm": "^2.4",
+                "doctrine/annotations": "^1.14 || ^2.0",
+                "doctrine/coding-standard": "^12.0",
+                "doctrine/orm": "^2.14 || ^3.0",
                 "phpunit/phpunit": "^8.0 || ^9.0",
-                "symfony/expression-language": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/finder": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/form": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/stopwatch": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/templating": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/twig-bundle": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/uid": "^5.1 || ^6.0",
-                "symfony/validator": "^3.0 || ^4.0 || ^5.0 || ^6.0",
-                "symfony/yaml": "^3.0 || ^4.0 || ^5.0 || ^6.0"
+                "symfony/expression-language": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/finder": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/form": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/stopwatch": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/templating": "^5.4 || ^6.0",
+                "symfony/twig-bundle": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/uid": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/validator": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+                "symfony/yaml": "^5.4 || ^6.0 || ^7.0 || ^8.0"
             },
             "suggest": {
-                "jms/di-extra-bundle": "Required to get lazy loading (de)serialization visitors, ^1.3",
-                "symfony/expression-language": "Required for opcache preloading, ^3.0 || ^4.0 || ^5.0",
-                "symfony/finder": "Required for cache warmup, supported versions ^3.0|^4.0"
+                "symfony/expression-language": "Required for opcache preloading ^5.4 || ^6.0 || ^7.0",
+                "symfony/finder": "Required for cache warmup, supported versions ^5.4 || ^6.0 || ^7.0"
             },
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "4.x-dev"
+                    "dev-master": "5.x-dev"
                 }
             },
             "autoload": {
@@ -7618,7 +7642,7 @@
             ],
             "support": {
                 "issues": "https://github.com/schmittjoh/JMSSerializerBundle/issues",
-                "source": "https://github.com/schmittjoh/JMSSerializerBundle/tree/4.2.0"
+                "source": "https://github.com/schmittjoh/JMSSerializerBundle/tree/5.5.2"
             },
             "funding": [
                 {
@@ -7626,7 +7650,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2022-09-13T19:27:18+00:00"
+            "time": "2025-11-25T21:41:31+00:00"
         },
         {
             "name": "jsor/doctrine-postgis",
@@ -8249,30 +8273,30 @@
         },
         {
             "name": "laminas/laminas-stdlib",
-            "version": "3.21.0",
+            "version": "3.22.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-stdlib.git",
-                "reference": "b1c81514cfe158aadf724c42b34d3d0a8164c096"
+                "reference": "1053fe6ecbcf6f0352e687eda749ee16ace5cc8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-stdlib/zipball/b1c81514cfe158aadf724c42b34d3d0a8164c096",
-                "reference": "b1c81514cfe158aadf724c42b34d3d0a8164c096",
+                "url": "https://api.github.com/repos/laminas/laminas-stdlib/zipball/1053fe6ecbcf6f0352e687eda749ee16ace5cc8b",
+                "reference": "1053fe6ecbcf6f0352e687eda749ee16ace5cc8b",
                 "shasum": ""
             },
             "require": {
-                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0"
+                "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0"
             },
             "conflict": {
                 "zendframework/zend-stdlib": "*"
             },
             "require-dev": {
                 "laminas/laminas-coding-standard": "^3.1.0",
-                "phpbench/phpbench": "^1.4.1",
-                "phpunit/phpunit": "^11.5.42",
-                "psalm/plugin-phpunit": "^0.19.5",
-                "vimeo/psalm": "^6.13.1"
+                "phpbench/phpbench": "^1.7.0",
+                "phpunit/phpunit": "^11.5.57",
+                "psalm/plugin-phpunit": "^0.19.7",
+                "vimeo/psalm": "^6.20.10"
             },
             "type": "library",
             "autoload": {
@@ -8300,11 +8324,11 @@
             },
             "funding": [
                 {
-                    "url": "https://funding.communitybridge.org/projects/laminas-project",
-                    "type": "community_bridge"
+                    "url": "https://crowdfunding.linuxfoundation.org/initiatives/laminas-project",
+                    "type": "custom"
                 }
             ],
-            "time": "2025-10-11T18:13:12+00:00"
+            "time": "2026-11-09T22:51:17+00:00"
         },
         {
             "name": "laravolt/avatar",
@@ -11881,21 +11905,22 @@
         },
         {
             "name": "pagerfanta/core",
-            "version": "v4.8.0",
+            "version": "v4.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Pagerfanta/core.git",
-                "reference": "9d014cecdfdb8f377ce4923df9603b741b7353ea"
+                "reference": "f77157ff2154b6e053ba0601dabf1a8058ab914e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Pagerfanta/core/zipball/9d014cecdfdb8f377ce4923df9603b741b7353ea",
-                "reference": "9d014cecdfdb8f377ce4923df9603b741b7353ea",
+                "url": "https://api.github.com/repos/Pagerfanta/core/zipball/f77157ff2154b6e053ba0601dabf1a8058ab914e",
+                "reference": "f77157ff2154b6e053ba0601dabf1a8058ab914e",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "php": "^8.1"
+                "php": "^8.1",
+                "symfony/deprecation-contracts": "^2.1 || ^3.0"
             },
             "require-dev": {
                 "phpunit/phpunit": "^10.5"
@@ -11918,22 +11943,22 @@
                 "pagerfanta"
             ],
             "support": {
-                "source": "https://github.com/Pagerfanta/core/tree/v4.8.0"
+                "source": "https://github.com/Pagerfanta/core/tree/v4.12.0"
             },
-            "time": "2026-01-22T13:51:30+00:00"
+            "time": "2026-10-29T17:10:24+00:00"
         },
         {
             "name": "paragonie/constant_time_encoding",
-            "version": "v3.1.3",
+            "version": "v3.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/paragonie/constant_time_encoding.git",
-                "reference": "d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77"
+                "reference": "ceed38ba49d98b85808edfc4f04750ff61eb9739"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/paragonie/constant_time_encoding/zipball/d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77",
-                "reference": "d5b01a39b3415c2cd581d3bd3a3575c1ebbd8e77",
+                "url": "https://api.github.com/repos/paragonie/constant_time_encoding/zipball/ceed38ba49d98b85808edfc4f04750ff61eb9739",
+                "reference": "ceed38ba49d98b85808edfc4f04750ff61eb9739",
                 "shasum": ""
             },
             "require": {
@@ -11989,7 +12014,131 @@
                 "issues": "https://github.com/paragonie/constant_time_encoding/issues",
                 "source": "https://github.com/paragonie/constant_time_encoding"
             },
-            "time": "2025-09-24T15:06:41+00:00"
+            "time": "2026-11-18T13:55:22+00:00"
+        },
+        {
+            "name": "paragonie/halite",
+            "version": "v5.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/paragonie/halite.git",
+                "reference": "00ce1be57a7ac6ee8535b9f4672f57aa43c5691d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/paragonie/halite/zipball/00ce1be57a7ac6ee8535b9f4672f57aa43c5691d",
+                "reference": "00ce1be57a7ac6ee8535b9f4672f57aa43c5691d",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "paragonie/constant_time_encoding": "^2|^3",
+                "paragonie/hidden-string": "^1|^2",
+                "paragonie/sodium_compat": "^1|^2",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^9",
+                "vimeo/psalm": "^6.8"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ParagonIE\\Halite\\": "./src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MPL-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Paragon Initiative Enterprises",
+                    "email": "info@paragonie.com",
+                    "homepage": "https://paragonie.com"
+                }
+            ],
+            "description": "High-level cryptography interface powered by libsodium",
+            "homepage": "https://github.com/paragonie/halite",
+            "keywords": [
+                "Argon2i",
+                "BLAKE",
+                "BLAKE2",
+                "BLAKE2b",
+                "Curve25519",
+                "Ed25519",
+                "X25519",
+                "Xsalsa20",
+                "argon2",
+                "cryptography",
+                "encryption",
+                "ext-sodium",
+                "hashing",
+                "libsodium",
+                "password",
+                "public-key",
+                "signatures",
+                "sodium"
+            ],
+            "support": {
+                "docs": "https://github.com/paragonie/halite/tree/master/doc",
+                "issues": "https://github.com/paragonie/halite/issues",
+                "source": "https://github.com/paragonie/halite/tree/v5.2.0"
+            },
+            "time": "2026-11-27T02:03:23+00:00"
+        },
+        {
+            "name": "paragonie/hidden-string",
+            "version": "v2.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/paragonie/hidden-string.git",
+                "reference": "87886ab8ed7abb61c8bcf8d67cd3d3527feedbf7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/paragonie/hidden-string/zipball/87886ab8ed7abb61c8bcf8d67cd3d3527feedbf7",
+                "reference": "87886ab8ed7abb61c8bcf8d67cd3d3527feedbf7",
+                "shasum": ""
+            },
+            "require": {
+                "paragonie/constant_time_encoding": "^2|^3",
+                "php": "^7.4|^8"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.5",
+                "vimeo/psalm": "^4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ParagonIE\\HiddenString\\": "./src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MPL-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Paragon Initiative Enterprises",
+                    "email": "info@paragonie.com",
+                    "homepage": "https://paragonie.com"
+                }
+            ],
+            "description": "Encapsulate strings in an object to hide them from stack traces",
+            "homepage": "https://github.com/paragonie/hidden-string",
+            "keywords": [
+                "hidden",
+                "stack trace",
+                "string"
+            ],
+            "support": {
+                "issues": "https://github.com/paragonie/hidden-string/issues",
+                "source": "https://github.com/paragonie/hidden-string/tree/v2.2.0"
+            },
+            "time": "2024-05-08T12:45:06+00:00"
         },
         {
             "name": "paragonie/random_compat",
@@ -12043,16 +12192,16 @@
         },
         {
             "name": "paragonie/sodium_compat",
-            "version": "v2.5.0",
+            "version": "v2.6.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/paragonie/sodium_compat.git",
-                "reference": "4714da6efdc782c06690bc72ce34fae7941c2d9f"
+                "reference": "0e7aada5530964b77c8cb970d97a16dc834651ba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/4714da6efdc782c06690bc72ce34fae7941c2d9f",
-                "reference": "4714da6efdc782c06690bc72ce34fae7941c2d9f",
+                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/0e7aada5530964b77c8cb970d97a16dc834651ba",
+                "reference": "0e7aada5530964b77c8cb970d97a16dc834651ba",
                 "shasum": ""
             },
             "require": {
@@ -12133,9 +12282,9 @@
             ],
             "support": {
                 "issues": "https://github.com/paragonie/sodium_compat/issues",
-                "source": "https://github.com/paragonie/sodium_compat/tree/v2.5.0"
+                "source": "https://github.com/paragonie/sodium_compat/tree/v2.6.3"
             },
-            "time": "2025-12-30T16:12:18+00:00"
+            "time": "2026-12-08T07:44:44+00:00"
         },
         {
             "name": "paygreen/paygreen-php",
@@ -14325,20 +14474,20 @@
         },
         {
             "name": "ramsey/uuid",
-            "version": "4.9.2",
+            "version": "4.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ramsey/uuid.git",
-                "reference": "8429c78ca35a09f27565311b98101e2826affde0"
+                "reference": "f9aa3efc8015fcbc013d84d699583b268ccb593a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ramsey/uuid/zipball/8429c78ca35a09f27565311b98101e2826affde0",
-                "reference": "8429c78ca35a09f27565311b98101e2826affde0",
+                "url": "https://api.github.com/repos/ramsey/uuid/zipball/f9aa3efc8015fcbc013d84d699583b268ccb593a",
+                "reference": "f9aa3efc8015fcbc013d84d699583b268ccb593a",
                 "shasum": ""
             },
             "require": {
-                "brick/math": "^0.8.16 || ^0.9 || ^0.10 || ^0.11 || ^0.12 || ^0.13 || ^0.14",
+                "brick/math": "^0.8.16 || ^0.9 || ^0.10 || ^0.11 || ^0.12 || ^0.13 || ^0.14 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
                 "php": "^8.0",
                 "ramsey/collection": "^1.2 || ^2.0"
             },
@@ -14346,23 +14495,22 @@
                 "rhumsaa/uuid": "self.version"
             },
             "require-dev": {
-                "captainhook/captainhook": "^5.25",
-                "captainhook/plugin-composer": "^5.3",
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "ergebnis/composer-normalize": "^2.47",
-                "mockery/mockery": "^1.6",
-                "paragonie/random-lib": "^2",
-                "php-mock/php-mock": "^2.6",
-                "php-mock/php-mock-mockery": "^1.5",
+                "captainhook/captainhook": "^5.29.3",
+                "captainhook/plugin-composer": "^5.3.3",
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.2.1",
+                "mockery/mockery": "^1.6.15",
+                "paragonie/random-lib": "^2.0.3",
+                "php-mock/php-mock": "^2.7.0",
+                "php-mock/php-mock-mockery": "^1.5.0",
                 "php-parallel-lint/php-parallel-lint": "^1.4.0",
                 "phpbench/phpbench": "^1.2.14",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "^2.1",
-                "phpstan/phpstan-mockery": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpunit/phpunit": "^9.6",
-                "slevomat/coding-standard": "^8.18",
-                "squizlabs/php_codesniffer": "^3.13"
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.3.5",
+                "phpstan/phpstan-mockery": "^2.0.0",
+                "phpstan/phpstan-phpunit": "^2.1.2",
+                "phpunit/phpunit": "^9.6.39",
+                "slevomat/coding-standard": "^8.31.3",
+                "squizlabs/php_codesniffer": "^4.0.4"
             },
             "suggest": {
                 "ext-bcmath": "Enables faster math with arbitrary-precision integers using BCMath.",
@@ -14397,9 +14545,9 @@
             ],
             "support": {
                 "issues": "https://github.com/ramsey/uuid/issues",
-                "source": "https://github.com/ramsey/uuid/tree/4.9.2"
+                "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
-            "time": "2025-12-14T04:43:48+00:00"
+            "time": "2026-11-14T23:23:20+00:00"
         },
         {
             "name": "ramsey/uuid-doctrine",
@@ -16439,79 +16587,36 @@
             "time": "2022-05-05T17:18:02+00:00"
         },
         {
-            "name": "sylius-labs/polyfill-symfony-framework-bundle",
-            "version": "v1.1.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/SyliusLabs/PolyfillSymfonyFrameworkBundle.git",
-                "reference": "1555965cf5e2b564a45d8b50512bdc6d1282b279"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/SyliusLabs/PolyfillSymfonyFrameworkBundle/zipball/1555965cf5e2b564a45d8b50512bdc6d1282b279",
-                "reference": "1555965cf5e2b564a45d8b50512bdc6d1282b279",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.0",
-                "symfony/framework-bundle": "^5.4 || ^6.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^9.5",
-                "vimeo/psalm": "^4.23"
-            },
-            "type": "symfony-bundle",
-            "autoload": {
-                "psr-4": {
-                    "SyliusLabs\\Polyfill\\Symfony\\FrameworkBundle\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Kamil Kokot",
-                    "email": "kamil@kokot.me",
-                    "homepage": "https://kamilkokot.com"
-                }
-            ],
-            "description": "Symfony FrameworkBundle Polyfill",
-            "support": {
-                "issues": "https://github.com/SyliusLabs/PolyfillSymfonyFrameworkBundle/issues",
-                "source": "https://github.com/SyliusLabs/PolyfillSymfonyFrameworkBundle/tree/v1.1.1"
-            },
-            "time": "2022-10-31T08:30:22+00:00"
-        },
-        {
             "name": "sylius/attribute",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Attribute.git",
-                "reference": "3cf6242cf52565c428c66118557c14fdfd20a13e"
+                "reference": "7fc2b0ccfa66cf8af9ae5216edfe447600f99f94"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Attribute/zipball/3cf6242cf52565c428c66118557c14fdfd20a13e",
-                "reference": "3cf6242cf52565c428c66118557c14fdfd20a13e",
+                "url": "https://api.github.com/repos/Sylius/Attribute/zipball/7fc2b0ccfa66cf8af9ae5216edfe447600f99f94",
+                "reference": "7fc2b0ccfa66cf8af9ae5216edfe447600f99f94",
                 "shasum": ""
             },
             "require": {
-                "doctrine/collections": "^1.6",
-                "php": "^8.1",
-                "sylius/registry": "^1.5",
-                "sylius/resource": "^1.11",
-                "symfony/validator": "^5.4.21 || ^6.4"
+                "doctrine/collections": "^2.6",
+                "php": "^8.3",
+                "sylius/registry": "^1.6",
+                "sylius/resource": "^1.14.2",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -16546,7 +16651,7 @@
                 "shop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Attribute/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Attribute/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -16554,51 +16659,46 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/attribute-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusAttributeBundle.git",
-                "reference": "9077bed581b152754d058cfc37742d68789f49de"
+                "reference": "62a5e74b885eaf8af7fc5ecbb26a69b22b9605c4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusAttributeBundle/zipball/9077bed581b152754d058cfc37742d68789f49de",
-                "reference": "9077bed581b152754d058cfc37742d68789f49de",
+                "url": "https://api.github.com/repos/Sylius/SyliusAttributeBundle/zipball/62a5e74b885eaf8af7fc5ecbb26a69b22b9605c4",
+                "reference": "62a5e74b885eaf8af7fc5ecbb26a69b22b9605c4",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "ramsey/uuid": "^4.0",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius/attribute": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "ramsey/uuid": "^4.7",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/attribute": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpspec/prophecy-phpunit": "^2.0",
-                "phpunit/phpunit": "^9.5",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -16634,7 +16734,7 @@
                 "shop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusAttributeBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusAttributeBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -16642,106 +16742,39 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
-        },
-        {
-            "name": "sylius/calendar",
-            "version": "v0.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Sylius/Calendar.git",
-                "reference": "4f75c0d48cda2db035817b4f8ecb7961272d7931"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Calendar/zipball/4f75c0d48cda2db035817b4f8ecb7961272d7931",
-                "reference": "4f75c0d48cda2db035817b4f8ecb7961272d7931",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.0",
-                "symfony/framework-bundle": "^5.4 || ^6.0"
-            },
-            "require-dev": {
-                "behat/behat": "^3.10",
-                "friends-of-behat/symfony-extension": "^2.0",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.3",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5.24",
-                "symfony/flex": "^2.2"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "1.0-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Sylius\\Calendar\\": "src/",
-                    "Sylius\\Calendar\\Tests\\Behat\\": "tests/Behat/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Adam Kasperczak",
-                    "email": "adam.kasperczak@sylius.com"
-                },
-                {
-                    "name": "Sylius project",
-                    "homepage": "https://sylius.com"
-                },
-                {
-                    "name": "Community contributions",
-                    "homepage": "https://github.com/Sylius/Calendar/contributors"
-                }
-            ],
-            "description": "Date handling for PHP applications.",
-            "homepage": "https://sylius.com",
-            "keywords": [
-                "calendar",
-                "client",
-                "date",
-                "time"
-            ],
-            "support": {
-                "issues": "https://github.com/Sylius/Calendar/issues",
-                "source": "https://github.com/Sylius/Calendar/tree/v0.4.0"
-            },
-            "time": "2022-09-05T11:09:28+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/channel",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Channel.git",
-                "reference": "52024ac499811b30e384167352f22765eae47f2b"
+                "reference": "848d9e7e175591417dd9f74524d4a469ef848e84"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Channel/zipball/52024ac499811b30e384167352f22765eae47f2b",
-                "reference": "52024ac499811b30e384167352f22765eae47f2b",
+                "url": "https://api.github.com/repos/Sylius/Channel/zipball/848d9e7e175591417dd9f74524d4a469ef848e84",
+                "reference": "848d9e7e175591417dd9f74524d4a469ef848e84",
                 "shasum": ""
             },
             "require": {
-                "laminas/laminas-stdlib": "^3.3.1",
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/http-foundation": "^5.4.21 || ^6.4"
+                "laminas/laminas-stdlib": "^3.21",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -16778,7 +16811,7 @@
                 "sylius"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Channel/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Channel/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -16786,50 +16819,45 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/channel-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusChannelBundle.git",
-                "reference": "57b15a7dc0bf541091cc637cc5d2632b75139692"
+                "reference": "911aaa601f2a136e5f9116244232bcca00ec4bb7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusChannelBundle/zipball/57b15a7dc0bf541091cc637cc5d2632b75139692",
-                "reference": "57b15a7dc0bf541091cc637cc5d2632b75139692",
+                "url": "https://api.github.com/repos/Sylius/SyliusChannelBundle/zipball/911aaa601f2a136e5f9116244232bcca00ec4bb7",
+                "reference": "911aaa601f2a136e5f9116244232bcca00ec4bb7",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "sylius/channel": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "twig/twig": "3.9.0"
+                "php": "^8.3",
+                "sylius/channel": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "twig/twig": "^2.12 || ^3.3"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "twig/twig": "^3.21"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -16864,7 +16892,7 @@
                 "currency"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusChannelBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusChannelBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -16872,35 +16900,38 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/currency",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Currency.git",
-                "reference": "2ca3f31a8a47429d79d1832478259232bde1531a"
+                "reference": "58b8ea3e47a763f801b866f81ad71a25ca78d355"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Currency/zipball/2ca3f31a8a47429d79d1832478259232bde1531a",
-                "reference": "2ca3f31a8a47429d79d1832478259232bde1531a",
+                "url": "https://api.github.com/repos/Sylius/Currency/zipball/58b8ea3e47a763f801b866f81ad71a25ca78d355",
+                "reference": "58b8ea3e47a763f801b866f81ad71a25ca78d355",
                 "shasum": ""
             },
             "require": {
-                "laminas/laminas-stdlib": "^3.3.1",
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "symfony/intl": "^5.4.21 || ^6.4"
+                "laminas/laminas-stdlib": "^3.21",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "symfony/intl": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -16935,7 +16966,7 @@
                 "money"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Currency/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Currency/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -16943,52 +16974,46 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/currency-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusCurrencyBundle.git",
-                "reference": "3b196c18fae5f4d9bf97867997421d9870afac98"
+                "reference": "4b749aacafcafbd303fab7621312e4bb8ea6c2d1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusCurrencyBundle/zipball/3b196c18fae5f4d9bf97867997421d9870afac98",
-                "reference": "3b196c18fae5f4d9bf97867997421d9870afac98",
+                "url": "https://api.github.com/repos/Sylius/SyliusCurrencyBundle/zipball/4b749aacafcafbd303fab7621312e4bb8ea6c2d1",
+                "reference": "4b749aacafcafbd303fab7621312e4bb8ea6c2d1",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "sylius/currency": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4",
-                "symfony/intl": "^5.4.21 || ^6.4",
-                "symfony/templating": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "twig/twig": "3.9.0"
+                "php": "^8.3",
+                "sylius/currency": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/intl": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "twig/twig": "^2.12 || ^3.3"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "twig/twig": "^3.21"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17024,7 +17049,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Sylius/SyliusCurrencyBundle/issues",
-                "source": "https://github.com/Sylius/SyliusCurrencyBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusCurrencyBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17032,34 +17057,37 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/customer",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Customer.git",
-                "reference": "fad16a4d13320c793d9bd2c63fe0e1778437a3e8"
+                "reference": "96eb1caa11777a944e723448530f1955f7eac223"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Customer/zipball/fad16a4d13320c793d9bd2c63fe0e1778437a3e8",
-                "reference": "fad16a4d13320c793d9bd2c63fe0e1778437a3e8",
+                "url": "https://api.github.com/repos/Sylius/Customer/zipball/96eb1caa11777a944e723448530f1955f7eac223",
+                "reference": "96eb1caa11777a944e723448530f1955f7eac223",
                 "shasum": ""
             },
             "require": {
-                "doctrine/collections": "^1.6",
-                "php": "^8.1",
-                "sylius/resource": "^1.11"
+                "doctrine/collections": "^2.6",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17100,7 +17128,7 @@
                 "groups"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Customer/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Customer/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17108,47 +17136,45 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-30T12:04:24+00:00"
         },
         {
             "name": "sylius/customer-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusCustomerBundle.git",
-                "reference": "ec26c6bf1f662b9e1f4ed429aabcd513c107c23f"
+                "reference": "0f459b0eadfc96e15535185f74f4c964b6b3089e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusCustomerBundle/zipball/ec26c6bf1f662b9e1f4ed429aabcd513c107c23f",
-                "reference": "ec26c6bf1f662b9e1f4ed429aabcd513c107c23f",
+                "url": "https://api.github.com/repos/Sylius/SyliusCustomerBundle/zipball/0f459b0eadfc96e15535185f74f4c964b6b3089e",
+                "reference": "0f459b0eadfc96e15535185f74f4c964b6b3089e",
                 "shasum": ""
             },
             "require": {
-                "doctrine/orm": "^2.13",
-                "egulias/email-validator": "^3.1",
-                "php": "^8.1",
-                "sylius/customer": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4",
-                "webmozart/assert": "^1.9"
+                "doctrine/orm": "^2.20 || ^3.6",
+                "egulias/email-validator": "^4.0",
+                "php": "^8.3",
+                "sylius/customer": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17193,7 +17219,7 @@
                 "groups"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusCustomerBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusCustomerBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17201,34 +17227,37 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/inventory",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Inventory.git",
-                "reference": "19276bfc25750237a9f59c442b32d89321cd84ee"
+                "reference": "261d5eefa34983281df09d21f746224425ddf88e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Inventory/zipball/19276bfc25750237a9f59c442b32d89321cd84ee",
-                "reference": "19276bfc25750237a9f59c442b32d89321cd84ee",
+                "url": "https://api.github.com/repos/Sylius/Inventory/zipball/261d5eefa34983281df09d21f746224425ddf88e",
+                "reference": "261d5eefa34983281df09d21f746224425ddf88e",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "webmozart/assert": "^1.9"
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17264,7 +17293,7 @@
                 "sylius"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Inventory/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Inventory/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17272,35 +17301,39 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/locale",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Locale.git",
-                "reference": "63563dfd14630f316de03aa547390813d3ec64dd"
+                "reference": "ce55af0e9cba8ff0cb121a644f517d5f274e276a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Locale/zipball/63563dfd14630f316de03aa547390813d3ec64dd",
-                "reference": "63563dfd14630f316de03aa547390813d3ec64dd",
+                "url": "https://api.github.com/repos/Sylius/Locale/zipball/ce55af0e9cba8ff0cb121a644f517d5f274e276a",
+                "reference": "ce55af0e9cba8ff0cb121a644f517d5f274e276a",
                 "shasum": ""
             },
             "require": {
-                "laminas/laminas-stdlib": "^3.3.1",
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "symfony/intl": "^5.4.21 || ^6.4"
+                "laminas/laminas-stdlib": "^3.21",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "symfony/intl": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17336,7 +17369,7 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Locale/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Locale/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17344,52 +17377,45 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/locale-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusLocaleBundle.git",
-                "reference": "1b9d7fe425bfbd31d7cafd433bb1ed9438671f9d"
+                "reference": "fe9dca5a3e0d0193daa39497ec47f51313d26bb0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusLocaleBundle/zipball/1b9d7fe425bfbd31d7cafd433bb1ed9438671f9d",
-                "reference": "1b9d7fe425bfbd31d7cafd433bb1ed9438671f9d",
+                "url": "https://api.github.com/repos/Sylius/SyliusLocaleBundle/zipball/fe9dca5a3e0d0193daa39497ec47f51313d26bb0",
+                "reference": "fe9dca5a3e0d0193daa39497ec47f51313d26bb0",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "sylius/locale": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/cache-contracts": "^2.5 || ^3.0",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4",
-                "symfony/templating": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "twig/twig": "3.9.0"
+                "php": "^8.3",
+                "sylius/locale": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/cache-contracts": "^3.5",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofphp/proxy-manager-lts": "^1.0.7",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "twig/twig": "^2.12 || ^3.3"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "twig/twig": "^3.21"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17426,7 +17452,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Sylius/SyliusLocaleBundle/issues",
-                "source": "https://github.com/Sylius/SyliusLocaleBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusLocaleBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17434,52 +17460,46 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/money-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusMoneyBundle.git",
-                "reference": "266f8b08ac9d5b8c1cf54f88f211c4684c4d85b0"
+                "reference": "4cdc61b749dc884056dd16225d74643041ff6676"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusMoneyBundle/zipball/266f8b08ac9d5b8c1cf54f88f211c4684c4d85b0",
-                "reference": "266f8b08ac9d5b8c1cf54f88f211c4684c4d85b0",
+                "url": "https://api.github.com/repos/Sylius/SyliusMoneyBundle/zipball/4cdc61b749dc884056dd16225d74643041ff6676",
+                "reference": "4cdc61b749dc884056dd16225d74643041ff6676",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4",
-                "symfony/intl": "^5.4.21 || ^6.4",
-                "symfony/templating": "^5.4.21 || ^6.4",
-                "webmozart/assert": "^1.9"
-            },
-            "conflict": {
-                "twig/twig": "3.9.0"
+                "php": "^8.3",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/intl": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "sylius/currency-bundle": "^1.13",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "twig/twig": "^2.12 || ^3.3"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "phpunit/phpunit": "^12.5",
+                "sylius/currency-bundle": "^2.0",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "twig/twig": "^3.21"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17514,7 +17534,7 @@
                 "money"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusMoneyBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusMoneyBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17522,35 +17542,38 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-07-22T10:17:41+00:00"
         },
         {
             "name": "sylius/order",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Order.git",
-                "reference": "bdd9c0e1aedf9866b74d30aca89314df703a0be4"
+                "reference": "798832a588335a4c54ccaa4d8cb5e37e20578732"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Order/zipball/bdd9c0e1aedf9866b74d30aca89314df703a0be4",
-                "reference": "bdd9c0e1aedf9866b74d30aca89314df703a0be4",
+                "url": "https://api.github.com/repos/Sylius/Order/zipball/798832a588335a4c54ccaa4d8cb5e37e20578732",
+                "reference": "798832a588335a4c54ccaa4d8cb5e37e20578732",
                 "shasum": ""
             },
             "require": {
-                "laminas/laminas-stdlib": "^3.3.1",
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "webmozart/assert": "^1.9"
+                "laminas/laminas-stdlib": "^3.21",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17586,7 +17609,7 @@
                 "webshop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Order/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Order/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17594,53 +17617,47 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-08-04T12:07:03+00:00"
         },
         {
             "name": "sylius/order-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusOrderBundle.git",
-                "reference": "aa057354ed7f4c0a77331c6867bd0f0274015921"
+                "reference": "bfe37045648619889748a98e4eee3cd808f9f582"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusOrderBundle/zipball/aa057354ed7f4c0a77331c6867bd0f0274015921",
-                "reference": "aa057354ed7f4c0a77331c6867bd0f0274015921",
+                "url": "https://api.github.com/repos/Sylius/SyliusOrderBundle/zipball/bfe37045648619889748a98e4eee3cd808f9f582",
+                "reference": "bfe37045648619889748a98e4eee3cd808f9f582",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius-labs/polyfill-symfony-framework-bundle": "^1.0 || ^1.1",
-                "sylius/money-bundle": "^1.13",
-                "sylius/order": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4",
-                "symfony/service-contracts": "^2.5 || ^3.0",
-                "symfony/templating": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/money-bundle": "^2.0",
+                "sylius/order": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/service-contracts": "^3.5"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "symfony/validator": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17677,7 +17694,7 @@
                 "sylius"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusOrderBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusOrderBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17685,34 +17702,40 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-08-05T10:34:51+00:00"
         },
         {
             "name": "sylius/payment",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Payment.git",
-                "reference": "4ddfc5d474db3a820a4522973be02c90d6d449ba"
+                "reference": "f04e2db5c6493e04ccbd0c965783cb0404d45bdf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Payment/zipball/4ddfc5d474db3a820a4522973be02c90d6d449ba",
-                "reference": "4ddfc5d474db3a820a4522973be02c90d6d449ba",
+                "url": "https://api.github.com/repos/Sylius/Payment/zipball/f04e2db5c6493e04ccbd0c965783cb0404d45bdf",
+                "reference": "f04e2db5c6493e04ccbd0c965783cb0404d45bdf",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "sylius/registry": "^1.5",
-                "sylius/resource": "^1.11"
+                "paragonie/halite": "^5.0",
+                "php": "^8.3",
+                "sylius/registry": "^1.6",
+                "sylius/resource": "^1.14.2",
+                "symfony/uid": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17748,7 +17771,7 @@
                 "webshop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Payment/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Payment/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17756,49 +17779,47 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-08-10T10:51:54+00:00"
         },
         {
             "name": "sylius/payment-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusPaymentBundle.git",
-                "reference": "ba379d06e60e866b97e4f0d4217eaf1f4546630e"
+                "reference": "d1a68c3c7d5da9c63d2a872cc841a6380ee1aad3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusPaymentBundle/zipball/ba379d06e60e866b97e4f0d4217eaf1f4546630e",
-                "reference": "ba379d06e60e866b97e4f0d4217eaf1f4546630e",
+                "url": "https://api.github.com/repos/Sylius/SyliusPaymentBundle/zipball/d1a68c3c7d5da9c63d2a872cc841a6380ee1aad3",
+                "reference": "d1a68c3c7d5da9c63d2a872cc841a6380ee1aad3",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "sylius/payment": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "doctrine/orm": "2.15.2"
+                "php": "^8.3",
+                "sylius/payment": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "sylius/state-machine-abstraction": "^2.0",
+                "symfony/doctrine-bridge": "^6.4 || ^7.4 || ^8.0",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/messenger": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "sylius/locale-bundle": "^1.13",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "sylius/locale-bundle": "^2.0",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17834,7 +17855,7 @@
                 "webshop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusPaymentBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusPaymentBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17842,40 +17863,44 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-11-18T11:03:54+00:00"
         },
         {
             "name": "sylius/product",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Product.git",
-                "reference": "8d9313621cd3b8cd640aaf9956bf851e1d2a9d8d"
+                "reference": "5e22d0d0862b9d07def6a132fb1860892e80dc30"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Product/zipball/8d9313621cd3b8cd640aaf9956bf851e1d2a9d8d",
-                "reference": "8d9313621cd3b8cd640aaf9956bf851e1d2a9d8d",
+                "url": "https://api.github.com/repos/Sylius/Product/zipball/5e22d0d0862b9d07def6a132fb1860892e80dc30",
+                "reference": "5e22d0d0862b9d07def6a132fb1860892e80dc30",
                 "shasum": ""
             },
             "require": {
-                "behat/transliterator": "^1.3",
-                "php": "^8.1",
-                "sylius/attribute": "^1.13",
-                "sylius/resource": "^1.11",
-                "symfony/polyfill-iconv": "^1.17",
-                "webmozart/assert": "^1.9"
+                "behat/transliterator": "^1.5",
+                "php": "^8.3",
+                "sylius/attribute": "^2.0",
+                "sylius/resource": "^1.14.2",
+                "symfony/polyfill-iconv": "^1.31",
+                "symfony/string": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "suggest": {
                 "ext-iconv": "For better performance than using Symfony Polyfill Component"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -17913,7 +17938,7 @@
                 "variants"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Product/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Product/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -17921,54 +17946,48 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/product-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusProductBundle.git",
-                "reference": "a828ece034ea116245156099eacb789c650a7699"
+                "reference": "a3b68a7e64e7e2266a0eda687de6f5db821fffa4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusProductBundle/zipball/a828ece034ea116245156099eacb789c650a7699",
-                "reference": "a828ece034ea116245156099eacb789c650a7699",
+                "url": "https://api.github.com/repos/Sylius/SyliusProductBundle/zipball/a3b68a7e64e7e2266a0eda687de6f5db821fffa4",
+                "reference": "a3b68a7e64e7e2266a0eda687de6f5db821fffa4",
                 "shasum": ""
             },
             "require": {
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "php": "^8.1",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius/attribute-bundle": "^1.13",
-                "sylius/locale-bundle": "^1.13",
-                "sylius/product": "^1.13",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "doctrine/orm": "2.15.2",
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/attribute-bundle": "^2.0",
+                "sylius/locale-bundle": "^2.0",
+                "sylius/product": "^2.0",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "mockery/mockery": "^1.4",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "symfony/validator": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18004,7 +18023,7 @@
                 "shop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusProductBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusProductBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18012,38 +18031,39 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-07-22T10:41:50+00:00"
         },
         {
             "name": "sylius/promotion",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Promotion.git",
-                "reference": "ebeb578ac8e4cd01a5a0909db48ee19de67a5bb8"
+                "reference": "8b75cf6347341ec892b815d10940e12481012d25"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Promotion/zipball/ebeb578ac8e4cd01a5a0909db48ee19de67a5bb8",
-                "reference": "ebeb578ac8e4cd01a5a0909db48ee19de67a5bb8",
+                "url": "https://api.github.com/repos/Sylius/Promotion/zipball/8b75cf6347341ec892b815d10940e12481012d25",
+                "reference": "8b75cf6347341ec892b815d10940e12481012d25",
                 "shasum": ""
             },
             "require": {
-                "doctrine/orm": "^2.13",
-                "php": "^8.1",
-                "sylius/registry": "^1.5",
-                "sylius/resource": "^1.11"
-            },
-            "conflict": {
-                "doctrine/orm": "2.15.2"
+                "doctrine/collections": "^2.6",
+                "php": "^8.3",
+                "sylius/registry": "^1.6",
+                "sylius/resource": "^1.14.2",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18078,7 +18098,7 @@
                 "sylius"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Promotion/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Promotion/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18086,56 +18106,49 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-08-04T13:10:16+00:00"
         },
         {
             "name": "sylius/promotion-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusPromotionBundle.git",
-                "reference": "137df808e3abe6cc0a21352a22d431d8cafd7c0a"
+                "reference": "9d2b56dd9334cb48c857e5e08132d26b656bdf73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusPromotionBundle/zipball/137df808e3abe6cc0a21352a22d431d8cafd7c0a",
-                "reference": "137df808e3abe6cc0a21352a22d431d8cafd7c0a",
+                "url": "https://api.github.com/repos/Sylius/SyliusPromotionBundle/zipball/9d2b56dd9334cb48c857e5e08132d26b656bdf73",
+                "reference": "9d2b56dd9334cb48c857e5e08132d26b656bdf73",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius/calendar": "^0.3 || ^0.4 || ^0.5",
-                "sylius/money-bundle": "^1.13",
-                "sylius/promotion": "^1.13",
-                "sylius/registry": "^1.5",
-                "sylius/resource-bundle": "^1.11",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "doctrine/orm": "2.15.2",
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/money-bundle": "^2.0",
+                "sylius/promotion": "^2.0",
+                "sylius/registry": "^1.6",
+                "sylius/resource-bundle": "^1.14.2",
+                "symfony/clock": "^6.4 || ^7.4 || ^8.0",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpspec/prophecy-phpunit": "^2.0",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4",
-                "symfony/validator": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18172,7 +18185,7 @@
                 "sylius"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusPromotionBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusPromotionBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18180,7 +18193,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/registry",
@@ -18247,91 +18260,107 @@
         },
         {
             "name": "sylius/resource-bundle",
-            "version": "v1.11.0-ALPHA.2",
+            "version": "v1.14.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusResourceBundle.git",
-                "reference": "0f27ece980742d02480dbf4ac31676adfa8818fb"
+                "reference": "9ec90cdc58a053cccdd81ebf9584bdf5b66563f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusResourceBundle/zipball/0f27ece980742d02480dbf4ac31676adfa8818fb",
-                "reference": "0f27ece980742d02480dbf4ac31676adfa8818fb",
+                "url": "https://api.github.com/repos/Sylius/SyliusResourceBundle/zipball/9ec90cdc58a053cccdd81ebf9584bdf5b66563f1",
+                "reference": "9ec90cdc58a053cccdd81ebf9584bdf5b66563f1",
                 "shasum": ""
             },
             "require": {
-                "babdev/pagerfanta-bundle": "^3.7 || ^4.0",
-                "doctrine/collections": "^1.8 || ^2.0",
-                "doctrine/doctrine-bundle": "^2.0",
-                "doctrine/event-manager": "^1.1",
-                "doctrine/inflector": "^1.4 || ^2.0",
-                "doctrine/persistence": "^2.0 || ^3.0",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "gedmo/doctrine-extensions": "^2.4.12 || ^3.0",
-                "jms/serializer-bundle": "^3.5 || ^4.0 || ^5.0",
-                "php": "^8.0",
+                "babdev/pagerfanta-bundle": "^4.4",
+                "doctrine/collections": "^2.2",
+                "doctrine/event-manager": "^1.1 || ^2.0",
+                "doctrine/inflector": "^2.0",
+                "doctrine/persistence": "^3.3 || ^4.0",
+                "php": "^8.2",
                 "sylius/registry": "^1.2",
-                "symfony/config": "^5.4 || ^6.0",
-                "symfony/deprecation-contracts": "^2.1 || ^3.0",
-                "symfony/expression-language": "^5.4 || ^6.0",
-                "symfony/form": "^5.4 || ^6.0",
-                "symfony/framework-bundle": "^5.4 || ^6.0",
-                "symfony/http-foundation": "^5.4 || ^6.0",
-                "symfony/routing": "^5.4 || ^6.0",
-                "symfony/security-core": "^5.4 || ^6.0",
-                "symfony/security-csrf": "^5.4 || ^6.0",
-                "symfony/translation": "^5.4 || ^6.0",
-                "symfony/twig-bundle": "^5.4 || ^6.0",
-                "symfony/validator": "^5.4 || ^6.0",
-                "symfony/yaml": "^5.4 || ^6.0",
-                "webmozart/assert": "^1.8",
-                "willdurand/hateoas-bundle": "^2.0",
-                "willdurand/negotiation": "^3.1",
-                "winzou/state-machine-bundle": "^0.6"
+                "symfony/config": "^6.4 || ^7.4 || ^8.0",
+                "symfony/deprecation-contracts": "^3.5",
+                "symfony/expression-language": "^6.4 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4 || ^7.4 || ^8.0",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.0",
+                "symfony/intl": "^6.4 || ^7.4 || ^8.0",
+                "symfony/routing": "^6.4 || ^7.4 || ^8.0",
+                "symfony/security-core": "^6.4 || ^7.4 || ^8.0",
+                "symfony/security-csrf": "^6.4 || ^7.4 || ^8.0",
+                "symfony/string": "^6.4 || ^7.4 || ^8.0",
+                "symfony/translation": "^6.4 || ^7.4 || ^8.0",
+                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.0",
+                "symfony/yaml": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11",
+                "willdurand/negotiation": "^3.1"
+            },
+            "conflict": {
+                "behat/transliterator": "<1.2",
+                "doctrine/doctrine-bundle": "<2.0",
+                "doctrine/orm": "<2.18",
+                "doctrine/phpcr-odm": "<2.1",
+                "friendsofsymfony/rest-bundle": "<3.7",
+                "gedmo/doctrine-extensions": "<3.17.1",
+                "jms/serializer-bundle": "<5.5",
+                "pagerfanta/pagerfanta": "<4.4",
+                "symfony/workflow": "<6.4 || >=7.0,<7.4",
+                "twig/twig": "<3.0",
+                "willdurand/hateoas-bundle": "<2.5 || ^3.0",
+                "winzou/state-machine-bundle": "<0.6.2"
             },
             "replace": {
                 "sylius/resource": "self.version"
             },
             "require-dev": {
-                "doctrine/orm": "^2.5",
-                "lchrusciel/api-test-case": "^5.0",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2.1",
-                "pagerfanta/pagerfanta": "^3.7 || ^4.0",
-                "pamil/phpspec-skip-example-extension": "^4.2",
-                "phpspec/phpspec": "^7.3",
-                "phpspec/prophecy-phpunit": "^2.0",
-                "phpstan/phpstan": "^1.7",
-                "phpstan/phpstan-phpunit": "^1.1",
+                "coduo/php-matcher": "^6.0",
+                "doctrine/data-fixtures": "^2.0",
+                "doctrine/doctrine-bundle": "^2.13 || ^3.0 || ^4.0",
+                "doctrine/orm": "^2.18 || ^3.3",
+                "jackalope/jackalope": "^2.0",
+                "jackalope/jackalope-doctrine-dbal": "^2.0",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.1.0",
+                "openlss/lib-array2xml": "^1.0",
+                "pagerfanta/pagerfanta": "^4.4",
+                "phpcr/phpcr": "^2.1",
+                "phpstan/phpstan": "^1.12",
+                "phpstan/phpstan-phpunit": "^1.4",
                 "phpstan/phpstan-webmozart-assert": "^1.2",
-                "phpunit/phpunit": "^9.5",
+                "phpunit/phpunit": "^10.0",
                 "rector/rector": "^0.18.2",
-                "sylius-labs/coding-standard": "^4.0",
-                "sylius/grid-bundle": "^1.7 || v1.12.0-ALPHA.1",
-                "symfony/dependency-injection": "^5.4 || ^6.0",
-                "symfony/dotenv": "^5.4 || ^6.0",
-                "symfony/messenger": "^5.4 || ^6.0",
-                "symfony/security-bundle": "^5.4 || ^6.0",
-                "symfony/serializer": "^5.4 || ^6.0",
-                "symfony/stopwatch": "^5.4 || ^6.0",
-                "symfony/uid": "^5.4 || ^6.0",
-                "symfony/workflow": "^5.4 || ^6.0",
-                "twig/twig": "^2.12 || ^3.0",
-                "vimeo/psalm": "^5.20"
+                "sylius-labs/coding-standard": "^4.4",
+                "sylius/grid-bundle": "^1.13 || ^1.15@alpha",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/console": "^6.4 || ^7.4 || ^8.0",
+                "symfony/css-selector": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dotenv": "^6.4 || ^7.4 || ^8.0",
+                "symfony/http-kernel": "^6.4 || ^7.4 || ^8.0",
+                "symfony/messenger": "^6.4 || ^7.4 || ^8.0",
+                "symfony/security-bundle": "^6.4 || ^7.4 || ^8.0",
+                "symfony/serializer": "^6.4 || ^7.4 || ^8.0",
+                "symfony/stopwatch": "^6.4 || ^7.4 || ^8.0",
+                "symfony/uid": "^6.4 || ^7.4 || ^8.0",
+                "twig/twig": "^3.14",
+                "zenstruck/foundry": "^2.3"
             },
             "suggest": {
-                "doctrine/orm": "^2.5",
+                "doctrine/orm": "^2.20",
                 "sylius/locale": "^1.0"
             },
             "type": "symfony-bundle",
             "extra": {
-                "branch-alias": {
-                    "dev-master": "1.10-dev"
+                "symfony": {
+                    "require": "8.0.*"
                 }
             },
             "autoload": {
                 "psr-4": {
                     "Sylius\\Resource\\": "src/Component/src/",
-                    "Sylius\\Component\\Resource\\": "src/Component/",
+                    "Sylius\\Component\\Resource\\": "src/Component/legacy/src/",
                     "Sylius\\Bundle\\ResourceBundle\\": "src/Bundle/"
                 }
             },
@@ -18363,37 +18392,113 @@
             ],
             "support": {
                 "issues": "https://github.com/Sylius/SyliusResourceBundle/issues",
-                "source": "https://github.com/Sylius/SyliusResourceBundle/tree/v1.11.0-ALPHA.2"
+                "source": "https://github.com/Sylius/SyliusResourceBundle/tree/v1.14.2"
             },
-            "time": "2024-01-30T12:05:42+00:00"
+            "funding": [
+                {
+                    "url": "https://github.com/sylius",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-06-22T05:19:23+00:00"
         },
         {
-            "name": "sylius/taxation",
-            "version": "v1.14.16",
+            "name": "sylius/state-machine-abstraction",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
-                "url": "https://github.com/Sylius/Taxation.git",
-                "reference": "f0b254dd90ede5fd557d4b8898107c47e6fa7101"
+                "url": "https://github.com/Sylius/StateMachineAbstraction.git",
+                "reference": "69910912d4418d4c7b2389004a0fdb5211783170"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Taxation/zipball/f0b254dd90ede5fd557d4b8898107c47e6fa7101",
-                "reference": "f0b254dd90ede5fd557d4b8898107c47e6fa7101",
+                "url": "https://api.github.com/repos/Sylius/StateMachineAbstraction/zipball/69910912d4418d4c7b2389004a0fdb5211783170",
+                "reference": "69910912d4418d4c7b2389004a0fdb5211783170",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "sylius/calendar": "^0.3 || ^0.4 || ^0.5",
-                "sylius/registry": "^1.5",
-                "sylius/resource": "^1.11"
+                "php": "^8.3",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/http-kernel": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/workflow": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "matthiasnoback/symfony-config-test": "^6.2",
+                "phpunit/phpunit": "^12.5",
+                "webmozart/assert": "^1.11"
+            },
+            "suggest": {
+                "twig/twig": "Access the state machine in your twig templates (^2.12|^3.3)",
+                "winzou/state-machine": "If you want to use Winzou State Machine (^0.4)",
+                "winzou/state-machine-bundle": "If you want to use Winzou State Machine (^0.6)"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
+                "branch-alias": {
+                    "dev-main": "2.3-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Sylius\\Abstraction\\StateMachine\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jacob Tobiasz",
+                    "email": "jakub.tobiasz@icloud.com"
+                }
+            ],
+            "description": "Abstraction layer for State Machine used in Sylius bundles",
+            "support": {
+                "issues": "https://github.com/Sylius/StateMachineAbstraction/issues",
+                "source": "https://github.com/Sylius/StateMachineAbstraction/tree/v2.3.4"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sylius",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-07-20T11:23:49+00:00"
+        },
+        {
+            "name": "sylius/taxation",
+            "version": "v2.3.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Sylius/Taxation.git",
+                "reference": "209e66dd2475851da76e07387f47214ed54e6e16"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Sylius/Taxation/zipball/209e66dd2475851da76e07387f47214ed54e6e16",
+                "reference": "209e66dd2475851da76e07387f47214ed54e6e16",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3",
+                "sylius/registry": "^1.6",
+                "sylius/resource": "^1.14.2",
+                "symfony/clock": "^6.4 || ^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18431,7 +18536,7 @@
                 "vat"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Taxation/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Taxation/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18439,52 +18544,47 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-22T03:02:53+00:00"
         },
         {
             "name": "sylius/taxation-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusTaxationBundle.git",
-                "reference": "332de8a779fcb4bfa5f9e3ff46e124754c1798ed"
+                "reference": "2973e0ee4964d93ba3efa921e48d0b5c379d7db7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusTaxationBundle/zipball/332de8a779fcb4bfa5f9e3ff46e124754c1798ed",
-                "reference": "332de8a779fcb4bfa5f9e3ff46e124754c1798ed",
+                "url": "https://api.github.com/repos/Sylius/SyliusTaxationBundle/zipball/2973e0ee4964d93ba3efa921e48d0b5c379d7db7",
+                "reference": "2973e0ee4964d93ba3efa921e48d0b5c379d7db7",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius/calendar": "^0.3 || ^0.4 || ^0.5",
-                "sylius/registry": "^1.5",
-                "sylius/resource-bundle": "^1.11",
-                "sylius/taxation": "^1.13",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/registry": "^1.6",
+                "sylius/resource-bundle": "^1.14.2",
+                "sylius/taxation": "^2.0",
+                "symfony/clock": "^6.4 || ^7.4 || ^8.0",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "polishsymfonycommunity/symfony-mocker-container": "^1.0",
-                "symfony/browser-kit": "^5.4.21 || ^6.4",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/form": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.3",
+                "phpunit/phpunit": "^12.5",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0",
+                "symfony/form": "^6.4.1 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18521,7 +18621,7 @@
                 "webshop"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusTaxationBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusTaxationBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18529,35 +18629,39 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "sylius/taxonomy",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/Taxonomy.git",
-                "reference": "bfe8c0eb4d5114e7d97890140b2206531b3cbb52"
+                "reference": "09a7dfc9cd6b98c59487fb57d1d06c107848f109"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/Taxonomy/zipball/bfe8c0eb4d5114e7d97890140b2206531b3cbb52",
-                "reference": "bfe8c0eb4d5114e7d97890140b2206531b3cbb52",
+                "url": "https://api.github.com/repos/Sylius/Taxonomy/zipball/09a7dfc9cd6b98c59487fb57d1d06c107848f109",
+                "reference": "09a7dfc9cd6b98c59487fb57d1d06c107848f109",
                 "shasum": ""
             },
             "require": {
-                "behat/transliterator": "^1.3",
-                "php": "^8.1",
-                "sylius/resource": "^1.11",
-                "webmozart/assert": "^1.9"
+                "behat/transliterator": "^1.5",
+                "php": "^8.3",
+                "sylius/resource": "^1.14.2",
+                "symfony/string": "^6.4 || ^7.4 || ^8.0",
+                "webmozart/assert": "^1.11"
             },
             "require-dev": {
-                "phpspec/phpspec": "^7.2"
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18593,7 +18697,7 @@
                 "taxonomy"
             ],
             "support": {
-                "source": "https://github.com/Sylius/Taxonomy/tree/v1.14.16"
+                "source": "https://github.com/Sylius/Taxonomy/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18601,47 +18705,42 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-14T13:29:44+00:00"
+            "time": "2026-07-20T11:23:49+00:00"
         },
         {
             "name": "sylius/taxonomy-bundle",
-            "version": "v1.14.16",
+            "version": "v2.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Sylius/SyliusTaxonomyBundle.git",
-                "reference": "603c1d102538731affde6c15a45d9012e75adb3c"
+                "reference": "723edb4fdc44849fb1340fb6d4c69737dae7e0b4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Sylius/SyliusTaxonomyBundle/zipball/603c1d102538731affde6c15a45d9012e75adb3c",
-                "reference": "603c1d102538731affde6c15a45d9012e75adb3c",
+                "url": "https://api.github.com/repos/Sylius/SyliusTaxonomyBundle/zipball/723edb4fdc44849fb1340fb6d4c69737dae7e0b4",
+                "reference": "723edb4fdc44849fb1340fb6d4c69737dae7e0b4",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
-                "stof/doctrine-extensions-bundle": "^1.4",
-                "sylius/resource-bundle": "^1.11",
-                "sylius/taxonomy": "^1.13",
-                "symfony/framework-bundle": "^5.4.21 || ^6.4"
-            },
-            "conflict": {
-                "doctrine/orm": "2.15.2",
-                "stof/doctrine-extensions-bundle": "1.8.0"
+                "php": "^8.3",
+                "stof/doctrine-extensions-bundle": "^1.15",
+                "sylius/resource-bundle": "^1.14.2",
+                "sylius/taxonomy": "^2.0",
+                "symfony/framework-bundle": "^6.4.1 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/doctrine-bundle": "^1.12 || ^2.3.1",
-                "doctrine/orm": "^2.13",
-                "friendsofsymfony/rest-bundle": "^3.0",
-                "jms/serializer-bundle": "^4.2",
-                "phpspec/phpspec": "^7.2",
-                "phpunit/phpunit": "^9.5",
-                "symfony/dependency-injection": "^5.4.21 || ^6.4",
-                "symfony/twig-bundle": "^5.4.21 || ^6.4"
+                "doctrine/doctrine-bundle": "^2.18 || ^3.2",
+                "doctrine/orm": "^2.20 || ^3.6",
+                "phpunit/phpunit": "^12.5",
+                "symfony/dependency-injection": "^6.4.1 || ^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
+                "symfony": {
+                    "require": "^7.4"
+                },
                 "branch-alias": {
-                    "dev-main": "1.14-dev"
+                    "dev-main": "2.3-dev"
                 }
             },
             "autoload": {
@@ -18649,7 +18748,7 @@
                     "Sylius\\Bundle\\TaxonomyBundle\\": ""
                 },
                 "exclude-from-classmap": [
-                    "/Tests/"
+                    "/tests/"
                 ]
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -18682,7 +18781,7 @@
                 "taxonomy"
             ],
             "support": {
-                "source": "https://github.com/Sylius/SyliusTaxonomyBundle/tree/v1.14.16"
+                "source": "https://github.com/Sylius/SyliusTaxonomyBundle/tree/v2.3.4"
             },
             "funding": [
                 {
@@ -18690,7 +18789,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-01-15T14:09:09+00:00"
+            "time": "2026-10-13T10:49:16+00:00"
         },
         {
             "name": "symfony/asset",
@@ -19470,16 +19569,16 @@
         },
         {
             "name": "symfony/doctrine-messenger",
-            "version": "v6.4.42",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/doctrine-messenger.git",
-                "reference": "21e0d6e210270d1ebff2fa0dace165627c49119f"
+                "reference": "d13ffd0832931b8ead24c3bcfc18721498e9ae8d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/21e0d6e210270d1ebff2fa0dace165627c49119f",
-                "reference": "21e0d6e210270d1ebff2fa0dace165627c49119f",
+                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/d13ffd0832931b8ead24c3bcfc18721498e9ae8d",
+                "reference": "d13ffd0832931b8ead24c3bcfc18721498e9ae8d",
                 "shasum": ""
             },
             "require": {
@@ -19492,7 +19591,7 @@
                 "doctrine/persistence": "<1.3"
             },
             "require-dev": {
-                "doctrine/persistence": "^1.3|^2|^3",
+                "doctrine/persistence": "^1.3|^2|^3|^4",
                 "symfony/property-access": "^5.4|^6.0|^7.0",
                 "symfony/serializer": "^5.4|^6.0|^7.0"
             },
@@ -19522,7 +19621,7 @@
             "description": "Symfony Doctrine Messenger Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/doctrine-messenger/tree/v6.4.42"
+                "source": "https://github.com/symfony/doctrine-messenger/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -19542,7 +19641,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-16T14:52:47+00:00"
+            "time": "2026-11-10T00:06:52+00:00"
         },
         {
             "name": "symfony/dotenv",
@@ -19867,16 +19966,16 @@
         },
         {
             "name": "symfony/expression-language",
-            "version": "v6.4.42",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/expression-language.git",
-                "reference": "728f0c48560a851e83681dc03efefa65d5fc076e"
+                "reference": "a62e282ae94b5f1266959ed23dd18404cd804a2a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/expression-language/zipball/728f0c48560a851e83681dc03efefa65d5fc076e",
-                "reference": "728f0c48560a851e83681dc03efefa65d5fc076e",
+                "url": "https://api.github.com/repos/symfony/expression-language/zipball/a62e282ae94b5f1266959ed23dd18404cd804a2a",
+                "reference": "a62e282ae94b5f1266959ed23dd18404cd804a2a",
                 "shasum": ""
             },
             "require": {
@@ -19911,7 +20010,7 @@
             "description": "Provides an engine that can compile and evaluate expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/expression-language/tree/v6.4.42"
+                "source": "https://github.com/symfony/expression-language/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -19931,7 +20030,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-08T07:06:12+00:00"
+            "time": "2026-11-24T18:01:43+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -21033,16 +21132,16 @@
         },
         {
             "name": "symfony/messenger",
-            "version": "v6.4.42",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/messenger.git",
-                "reference": "7314155a8ab5c983b67faf09ceb1406fefe18ba4"
+                "reference": "c713228212f9c8c73491a4dd35c781ff4b4cdd18"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/messenger/zipball/7314155a8ab5c983b67faf09ceb1406fefe18ba4",
-                "reference": "7314155a8ab5c983b67faf09ceb1406fefe18ba4",
+                "url": "https://api.github.com/repos/symfony/messenger/zipball/c713228212f9c8c73491a4dd35c781ff4b4cdd18",
+                "reference": "c713228212f9c8c73491a4dd35c781ff4b4cdd18",
                 "shasum": ""
             },
             "require": {
@@ -21100,7 +21199,7 @@
             "description": "Helps applications send and receive messages to/from other applications or via message queues",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/messenger/tree/v6.4.42"
+                "source": "https://github.com/symfony/messenger/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -21120,7 +21219,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-08T07:06:12+00:00"
+            "time": "2026-11-06T14:56:36+00:00"
         },
         {
             "name": "symfony/mime",
@@ -21606,16 +21705,16 @@
         },
         {
             "name": "symfony/polyfill-iconv",
-            "version": "v1.37.0",
+            "version": "v1.43.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-iconv.git",
-                "reference": "2c5729fd241b4b22f6e4b436bc3354a4f262df57"
+                "reference": "254724d95fe01b679cd97d88786e9623ee00bfb7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-iconv/zipball/2c5729fd241b4b22f6e4b436bc3354a4f262df57",
-                "reference": "2c5729fd241b4b22f6e4b436bc3354a4f262df57",
+                "url": "https://api.github.com/repos/symfony/polyfill-iconv/zipball/254724d95fe01b679cd97d88786e9623ee00bfb7",
+                "reference": "254724d95fe01b679cd97d88786e9623ee00bfb7",
                 "shasum": ""
             },
             "require": {
@@ -21666,7 +21765,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-iconv/tree/v1.37.0"
+                "source": "https://github.com/symfony/polyfill-iconv/tree/v1.43.0"
             },
             "funding": [
                 {
@@ -21686,7 +21785,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-09-29T06:25:14+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -22585,6 +22684,89 @@
             "time": "2026-10-30T15:20:09+00:00"
         },
         {
+            "name": "symfony/polyfill-uuid",
+            "version": "v1.43.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-uuid.git",
+                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-uuid/zipball/b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
+                "reference": "b23ff8245cc5c4479ea2be3d0132d2e6dd433993",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "provide": {
+                "ext-uuid": "*"
+            },
+            "suggest": {
+                "ext-uuid": "For best performance"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Uuid\\": ""
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Grégoire Pineau",
+                    "email": "lyrixx@lyrixx.info"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill for uuid functions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "uuid"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-uuid/tree/v1.43.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-09-24T05:20:52+00:00"
+        },
+        {
             "name": "symfony/postmark-mailer",
             "version": "v6.4.45",
             "source": {
@@ -23054,16 +23236,16 @@
         },
         {
             "name": "symfony/redis-messenger",
-            "version": "v6.4.36",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/redis-messenger.git",
-                "reference": "337b88beec2b3c98b46e7a3c3f89880d88e98af0"
+                "reference": "ad329cd9667880887e25142044176ab369b5ad69"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/redis-messenger/zipball/337b88beec2b3c98b46e7a3c3f89880d88e98af0",
-                "reference": "337b88beec2b3c98b46e7a3c3f89880d88e98af0",
+                "url": "https://api.github.com/repos/symfony/redis-messenger/zipball/ad329cd9667880887e25142044176ab369b5ad69",
+                "reference": "ad329cd9667880887e25142044176ab369b5ad69",
                 "shasum": ""
             },
             "require": {
@@ -23101,7 +23283,7 @@
             "description": "Symfony Redis extension Messenger Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/redis-messenger/tree/v6.4.36"
+                "source": "https://github.com/symfony/redis-messenger/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -23121,7 +23303,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-03-12T07:04:55+00:00"
+            "time": "2026-11-10T00:06:52+00:00"
         },
         {
             "name": "symfony/routing",
@@ -24167,76 +24349,6 @@
             "time": "2026-10-23T15:23:41+00:00"
         },
         {
-            "name": "symfony/templating",
-            "version": "v6.4.51",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/templating.git",
-                "reference": "6c32ead6970ec3d8b70f664b5c3f9fc5c200030d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/templating/zipball/6c32ead6970ec3d8b70f664b5c3f9fc5c200030d",
-                "reference": "6c32ead6970ec3d8b70f664b5c3f9fc5c200030d",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1",
-                "symfony/deprecation-contracts": "^2.5|^3",
-                "symfony/polyfill-ctype": "~1.8"
-            },
-            "require-dev": {
-                "psr/log": "^1|^2|^3"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Component\\Templating\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Fabien Potencier",
-                    "email": "fabien@symfony.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides all the tools needed to build any kind of template system",
-            "homepage": "https://symfony.com",
-            "support": {
-                "source": "https://github.com/symfony/templating/tree/v6.4.51"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/nicolas-grekas",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-11-06T10:18:11+00:00"
-        },
-        {
             "name": "symfony/translation",
             "version": "v6.4.51",
             "source": {
@@ -24617,6 +24729,84 @@
                 }
             ],
             "time": "2026-10-09T15:33:37+00:00"
+        },
+        {
+            "name": "symfony/uid",
+            "version": "v6.4.48",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/uid.git",
+                "reference": "357c45dd54432a5062b2707685800109374c80bb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/357c45dd54432a5062b2707685800109374c80bb",
+                "reference": "357c45dd54432a5062b2707685800109374c80bb",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1",
+                "symfony/polyfill-uuid": "^1.15"
+            },
+            "require-dev": {
+                "symfony/console": "^5.4|^6.0|^7.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Uid\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Grégoire Pineau",
+                    "email": "lyrixx@lyrixx.info"
+                },
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides an object-oriented API to generate and represent UIDs",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "UID",
+                "ulid",
+                "uuid"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/uid/tree/v6.4.48"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-12T14:16:54+00:00"
         },
         {
             "name": "symfony/ux-autocomplete",
@@ -25512,16 +25702,16 @@
         },
         {
             "name": "symfony/workflow",
-            "version": "v6.4.37",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/workflow.git",
-                "reference": "0624ea5019589fd6a941f0ff11b899c4caca4fc2"
+                "reference": "89ffc86203876ab7fa4565ea51be13a9fe34f74e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/workflow/zipball/0624ea5019589fd6a941f0ff11b899c4caca4fc2",
-                "reference": "0624ea5019589fd6a941f0ff11b899c4caca4fc2",
+                "url": "https://api.github.com/repos/symfony/workflow/zipball/89ffc86203876ab7fa4565ea51be13a9fe34f74e",
+                "reference": "89ffc86203876ab7fa4565ea51be13a9fe34f74e",
                 "shasum": ""
             },
             "require": {
@@ -25580,7 +25770,7 @@
                 "workflow"
             ],
             "support": {
-                "source": "https://github.com/symfony/workflow/tree/v6.4.37"
+                "source": "https://github.com/symfony/workflow/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -25600,20 +25790,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-13T14:11:12+00:00"
+            "time": "2026-11-06T15:57:29+00:00"
         },
         {
             "name": "symfony/yaml",
-            "version": "v6.4.42",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/yaml.git",
-                "reference": "989dfb75049b77884f3f8cf9e99f103c8f91ca1c"
+                "reference": "03b7e09c39210dd687d9091ebc291924944bc43d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/yaml/zipball/989dfb75049b77884f3f8cf9e99f103c8f91ca1c",
-                "reference": "989dfb75049b77884f3f8cf9e99f103c8f91ca1c",
+                "url": "https://api.github.com/repos/symfony/yaml/zipball/03b7e09c39210dd687d9091ebc291924944bc43d",
+                "reference": "03b7e09c39210dd687d9091ebc291924944bc43d",
                 "shasum": ""
             },
             "require": {
@@ -25656,7 +25846,7 @@
             "description": "Loads and dumps YAML files",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/yaml/tree/v6.4.42"
+                "source": "https://github.com/symfony/yaml/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -25676,7 +25866,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-08T07:06:12+00:00"
+            "time": "2026-11-10T17:31:22+00:00"
         },
         {
             "name": "theofidry/alice-data-fixtures",
@@ -27293,26 +27483,26 @@
         },
         {
             "name": "winzou/state-machine",
-            "version": "0.4.4",
+            "version": "0.4.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/winzou/state-machine.git",
-                "reference": "b7ced0a415a07a2368e4f67dffaa600a5773fb86"
+                "reference": "1a3db37daf0a614a57008c780ff9063529bc689b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/winzou/state-machine/zipball/b7ced0a415a07a2368e4f67dffaa600a5773fb86",
-                "reference": "b7ced0a415a07a2368e4f67dffaa600a5773fb86",
+                "url": "https://api.github.com/repos/winzou/state-machine/zipball/1a3db37daf0a614a57008c780ff9063529bc689b",
+                "reference": "1a3db37daf0a614a57008c780ff9063529bc689b",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.4|^8.0|^8.1",
-                "symfony/event-dispatcher": "^4.4|^5.4|^6.0|^7.0",
-                "symfony/expression-language": "^4.4|^5.4|^6.0|^7.0",
-                "symfony/property-access": "^4.4|^5.4|^6.0|^7.0"
+                "php": "^7.4|^8.0",
+                "symfony/event-dispatcher": "^4.4|^5.4|^6.0|^7.0|^8.0",
+                "symfony/expression-language": "^4.4|^5.4|^6.0|^7.0|^8.0",
+                "symfony/property-access": "^4.4|^5.4|^6.0|^7.0|^8.0"
             },
             "require-dev": {
-                "phpspec/phpspec": "^5.0|^6.0|^7.1",
+                "phpspec/phpspec": "^5.0|^6.0|^7.1|^8.0",
                 "twig/twig": "^2.10|^3.0"
             },
             "suggest": {
@@ -27345,31 +27535,31 @@
             ],
             "support": {
                 "issues": "https://github.com/winzou/state-machine/issues",
-                "source": "https://github.com/winzou/state-machine/tree/0.4.4"
+                "source": "https://github.com/winzou/state-machine/tree/0.4.6"
             },
-            "time": "2024-01-29T09:14:41+00:00"
+            "time": "2026-03-24T10:04:32+00:00"
         },
         {
             "name": "winzou/state-machine-bundle",
-            "version": "v0.6.3",
+            "version": "v0.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/winzou/StateMachineBundle.git",
-                "reference": "10e8d8750a7a9224dcc8796a4b88a55b4d20d8d6"
+                "reference": "8d05c2ce4f2cf2dcd71c534f6df7bf9433448ab8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/winzou/StateMachineBundle/zipball/10e8d8750a7a9224dcc8796a4b88a55b4d20d8d6",
-                "reference": "10e8d8750a7a9224dcc8796a4b88a55b4d20d8d6",
+                "url": "https://api.github.com/repos/winzou/StateMachineBundle/zipball/8d05c2ce4f2cf2dcd71c534f6df7bf9433448ab8",
+                "reference": "8d05c2ce4f2cf2dcd71c534f6df7bf9433448ab8",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.4|^8.0|^8.1",
-                "symfony/framework-bundle": "^4.4|^5.4|^6.0|^7.0",
-                "winzou/state-machine": "~0.4"
+                "php": "^7.4|^8.0",
+                "symfony/framework-bundle": "^4.4|^5.4|^6.0|^7.0|^8.0",
+                "winzou/state-machine": "^0.4"
             },
             "require-dev": {
-                "phpspec/phpspec": "^5.0|^6.0|^7.0"
+                "phpspec/phpspec": "^5.0|^6.0|^7.0|^8.0"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -27395,9 +27585,9 @@
             ],
             "support": {
                 "issues": "https://github.com/winzou/StateMachineBundle/issues",
-                "source": "https://github.com/winzou/StateMachineBundle/tree/v0.6.3"
+                "source": "https://github.com/winzou/StateMachineBundle/tree/v0.6.4"
             },
-            "time": "2025-09-08T08:20:46+00:00"
+            "time": "2026-03-24T10:47:31+00:00"
         },
         {
             "name": "z4kn4fein/php-semver",
