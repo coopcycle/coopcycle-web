@@ -1540,6 +1540,10 @@ class AdminController extends AbstractController
 
         $duplicated = $ruleSet->duplicate($this->translator);
 
+        // The copy does not go through the API processor, which is what would otherwise
+        // give its rules the product option values that hold their names
+        $this->pricingRuleSetManager->createProductOptionValues($duplicated);
+
         // The copy is saved before it is opened, rather than held in a form until
         // submitted: a grid belongs to a rule set that exists, and the form that
         // edits one loads it by id.

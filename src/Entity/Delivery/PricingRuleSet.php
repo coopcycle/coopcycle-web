@@ -221,6 +221,11 @@ class PricingRuleSet
             // do not assign same rule reference
             $ruleCopy = clone $rule;
 
+            // A rule's name lives in its product option values, which a copy does not
+            // inherit (they belong to past orders of the original). Carry the name over
+            // so that whoever saves the copy can recreate them.
+            $ruleCopy->setNameInput($rule->getName());
+
             $matrix = $rule->getMatrix();
             if (null !== $matrix && isset($matrixCopies[$matrix])) {
                 $ruleCopy->setMatrixCell(
