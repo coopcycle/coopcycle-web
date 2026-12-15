@@ -7,6 +7,7 @@ use AppBundle\Entity\Delivery\PricingRuleSet;
 use AppBundle\Sylius\Product\ProductVariantInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\EntityNotFoundException;
 use Sylius\Component\Product\Model\ProductOptionValueInterface;
 use Sylius\Component\Product\Model\ProductVariant as BaseProductVariant;
 use Sylius\Component\Product\Model\ProductVariantTranslationInterface;
@@ -231,11 +232,17 @@ class ProductVariant extends BaseProductVariant implements ProductVariantInterfa
         $weight = $this->getProduct()?->getWeight();
 
         foreach ($this->getOptionValues() as $optionValue) {
-            if (is_null($optionValue->getWeight())) {
+            try {
+                if (is_null($optionValue->getWeight())) {
+                    continue;
+                }
+
+                $weight = ($weight ?? 0) + ($optionValue->getWeight() * $this->getQuantityForOptionValue($optionValue));
+            } catch (EntityNotFoundException $e) {
+                // This happens when an option value has been deleted,
+                // but is still attached to a product variant
                 continue;
             }
-
-            $weight = ($weight ?? 0) + ($optionValue->getWeight() * $this->getQuantityForOptionValue($optionValue));
         }
 
         return $weight;
@@ -245,7 +252,13 @@ class ProductVariant extends BaseProductVariant implements ProductVariantInterfa
     {
         $price = 0;
         foreach ($this->getOptionValues() as $optionValue) {
-            $price += $optionValue->getPrice() * $this->getQuantityForOptionValue($optionValue);
+            try {
+                $price += $optionValue->getPrice() * $this->getQuantityForOptionValue($optionValue);
+            } catch (EntityNotFoundException $e) {
+                // This happens when an option value has been deleted,
+                // but is still attached to a product variant
+                continue;
+            }
         }
         return $price;
     }
