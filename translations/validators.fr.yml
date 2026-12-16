@@ -94,3 +94,6 @@ gift_card.purchase.recipientEmail.mismatch: Les deux adresses e-mail doivent êt
 user.edit.email.guest_customer_exists: >-
   Cette adresse e-mail appartient déjà à un client ayant commandé en tant
   qu'invité, sans compte. Voir ci-dessous pour le fusionner avec ce compte.
+
+form.store.cyke_task_types.empty: Sélectionnez au moins un point à envoyer à Cyke
+form.store.cyke_time_slot.invalid: 'Cette valeur doit respecter le format d''horaires d''ouverture de schema.org, par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »'

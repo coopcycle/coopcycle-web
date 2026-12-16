@@ -1365,11 +1365,9 @@ form.store.cyke_task_types.label: Points envoyés à Cyke
 form.store.cyke_task_types.help: Les points de la livraison envoyés à Cyke. Le point que vous n'envoyez pas correspond par défaut au hub de votre entreprise côté Cyke.
 form.store.cyke_task_types.pickup: Retrait
 form.store.cyke_task_types.dropoff: Livraison
-form.store.cyke_task_types.empty: Sélectionnez au moins un point à envoyer à Cyke
 form.store.cyke_time_slot.label: Horaires d'ouverture pour les livraisons
 form.store.cyke_time_slot.help: 'Les horaires d''ouverture utilisés pour planifier les livraisons envoyées à Cyke, au format schema.org (par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »). Ils doivent correspondre aux horaires d''ouverture configurés dans votre compte Cyke, afin qu''aucune livraison ne soit planifiée en dehors de ceux-ci.'
 form.store.cyke_time_slot.placeholder: 'Mo-Fr 09:00-18:00, Sa 09:00-16:00'
-form.store.cyke_time_slot.invalid: 'Cette valeur doit respecter le format d''horaires d''ouverture de schema.org, par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »'
 adminDashboard.hubs.title: Hubs
 adminDashboard.hubs.createNew: Créer un nouveau hub
 adminDashboard.hubs.help: Les hubs permettent de regrouper des boutiques partageant
