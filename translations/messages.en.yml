@@ -1567,6 +1567,8 @@ restaurant.form.zelty.catalog_not_active: 'The catalog imported from Zelty (« %
   orders are not sent to Zelty.'
 restaurant.form.zelty.go_to_catalogs: Go to catalogs
 restaurant.form.zelty_delivery_fee_dish.placeholder: 'None (delivery fee not sent to Zelty)'
+restaurant.form.zelty_delivery_fee_dish.required_while_orders_enabled: 'Zelty order push is on for this restaurant, so it needs a delivery fee dish. Turn the push off first if you want to clear it.'
+restaurant.form.zelty_delivery_fee_dish.unknown: 'Zelty does not know any dish with the ID %id%. Pick one from the list, or create a delivery fee dish.'
 form.checkout_address.reusable_packaging_en_boite_le_plat_enabled.label: 'I want <a href="%url%" target="_blank">En Boîte Le Plat</a> reusable containers.'
 order.cart.donation: Donation
 order.cart.donation.disclaimer: We offer you to donate %percentage% of the revenue from your order to one of our partner associations. You will not pay more.

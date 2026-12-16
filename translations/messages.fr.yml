@@ -1959,6 +1959,8 @@ restaurant.form.zelty.catalog_not_active: 'Le catalogue importé depuis Zelty (�
   actif, les commandes ne sont pas envoyées à Zelty.'
 restaurant.form.zelty.go_to_catalogs: Voir les catalogues
 restaurant.form.zelty_delivery_fee_dish.placeholder: 'Aucun (les frais de livraison ne sont pas envoyés à Zelty)'
+restaurant.form.zelty_delivery_fee_dish.required_while_orders_enabled: 'L''envoi des commandes vers Zelty est activé pour ce restaurant : un plat de frais de livraison est donc nécessaire. Désactivez l''envoi avant de le retirer.'
+restaurant.form.zelty_delivery_fee_dish.unknown: 'Zelty ne connaît aucun plat portant l''identifiant %id%. Choisissez-en un dans la liste, ou créez un plat de frais de livraison.'
 
 # Éditeur d'emails
 customize.emails: Personnaliser les emails
