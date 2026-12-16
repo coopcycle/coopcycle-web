@@ -7,6 +7,7 @@ namespace Tests\AppBundle\Entity\Subcontracting;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Task;
 use AppBundle\Enum\SubcontractState;
 use PHPUnit\Framework\TestCase;
 
@@ -58,6 +59,7 @@ class SubcontractTest extends TestCase
             'rejected' => [fn(Subcontract $s) => $s->reject('No courier left', new \DateTimeImmutable()), SubcontractState::REJECTED],
             'expired' => [fn(Subcontract $s) => $s->expire(), SubcontractState::EXPIRED],
             'withdrawn' => [fn(Subcontract $s) => $s->withdraw(), SubcontractState::WITHDRAWN],
+            'released' => [fn(Subcontract $s) => $this->accepted($s)->release('Courier sick'), SubcontractState::RELEASED],
         ];
     }
 
@@ -69,6 +71,54 @@ class SubcontractTest extends TestCase
         $this->expectException(\LogicException::class);
 
         $subcontract->accept(new \DateTimeImmutable());
+    }
+
+    public function testCompletesOnceEveryTaskIsDone(): void
+    {
+        $delivery = Delivery::create();
+        $subcontract = $this->accepted($this->createSubcontract($delivery));
+
+        $delivery->getPickup()->setStatus(Task::STATUS_DONE);
+        $this->assertFalse($subcontract->isDone());
+
+        $delivery->getDropoff()->setStatus(Task::STATUS_DONE);
+        $this->assertTrue($subcontract->isDone());
+
+        $subcontract->complete();
+
+        // Done by the subcontractor: the tasks still show it
+        $this->assertSame(SubcontractState::COMPLETED, $subcontract->getState());
+        $this->assertSame($subcontract, $delivery->getDropoff()->getSubcontract());
+    }
+
+    public function testAFailedTaskIsNotDone(): void
+    {
+        $delivery = Delivery::create();
+        $subcontract = $this->accepted($this->createSubcontract($delivery));
+
+        $delivery->getPickup()->setStatus(Task::STATUS_DONE);
+        $delivery->getDropoff()->setStatus(Task::STATUS_FAILED);
+        $subcontract->fail();
+
+        $this->assertFalse($subcontract->isDone());
+        $this->assertSame(SubcontractState::FAILED, $subcontract->getState());
+        $this->assertSame($subcontract, $delivery->getDropoff()->getSubcontract());
+    }
+
+    public function testOnlyAnAcceptedSubcontractIsReleased(): void
+    {
+        $subcontract = $this->createSubcontract(Delivery::create());
+
+        $this->expectException(\LogicException::class);
+
+        $subcontract->release('Courier sick');
+    }
+
+    private function accepted(Subcontract $subcontract): Subcontract
+    {
+        $subcontract->accept(new \DateTimeImmutable('2026-12-07 09:10:00'));
+
+        return $subcontract;
     }
 
     private function createSubcontract(Delivery $delivery): Subcontract
