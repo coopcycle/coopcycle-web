@@ -20,6 +20,7 @@ import {
   openCreateTourModal,
   openReportIncidentModal,
   openSendToWarehouseModal,
+  openSendToSubcontractorModal,
   openTaskRescheduleModal,
   openTaskTaskList,
   removeTasksFromGroup,
@@ -33,7 +34,8 @@ import {
   addTagToTasks,
   removeTagFromTasks,
 } from '../../redux/actions'
-import {selectCouriersWithExclude, selectExpandedTasksGroupsPanelsIds, selectExpandedTourPanelsIds, selectLinkedTasksIds, selectSelectedTasks, selectTaskListsLoading, selectTaskToShow, selectAllTags} from '../../redux/selectors'
+import {selectCouriersWithExclude, selectExpandedTasksGroupsPanelsIds, selectExpandedTourPanelsIds, selectLinkedTasksIds, selectSelectedTasks, selectTaskListsLoading, selectTaskToShow, selectAllTags, selectIsSubcontractingEnabled} from '../../redux/selectors'
+import { isDoneBySubcontractor } from '../../utils/subcontract'
 import {selectUnassignedTasks} from '../../../coopcycle-frontend-js/logistics/redux'
 
 import 'react-contexify/dist/ReactContexify.css'
@@ -57,6 +59,7 @@ export const RESTORE = 'RESTORE'
 export const RESCHEDULE = 'RESCHEDULE'
 export const CREATE_DELIVERY = 'CREATE_DELIVERY'
 export const SEND_TO_WAREHOUSE = 'SEND_TO_WAREHOUSE'
+export const SEND_TO_SUBCONTRACTOR = 'SEND_TO_SUBCONTRACTOR'
 export const CREATE_TOUR = 'CREATE_TOUR'
 export const REPORT_INCIDENT = 'REPORT_INCIDENT'
 export const TAG_MULTI = 'TAG_MULTI'
@@ -159,7 +162,7 @@ function _unassign(tasksToUnassign, unassignTasks) {
   _.forEach(tasksByUsername, (tasks, username) => unassignTasks(username, tasks))
 }
 
-export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, linkedTasksIds, selectedTasksBelongsToTour) {
+export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, linkedTasksIds, selectedTasksBelongsToTour, isSubcontractingEnabled = false) {
   const tasksToUnassign =
   _.filter(selectedTasks, selectedTask =>
     !_.find(unassignedTasks, unassignedTask => unassignedTask['@id'] === selectedTask['@id']))
@@ -175,6 +178,11 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
   const containsExactlyOnePickupAndOneDropoff = selectedTasksByType.PICKUP === 1 && selectedTasksByType.DROPOFF === 1 && selectedTasks.length === 2
 
   if (selectedTasksBelongsToTour) {
+    return []
+  }
+
+  // A subcontractor accepted them: they are done by its couriers, not ours
+  if (selectedTasks.some(isDoneBySubcontractor)) {
     return []
   }
 
@@ -270,6 +278,13 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
     if (containsOnlyCancelledTasks) {
       actions.push(RESTORE)
     }
+
+    // The backend sends the whole delivery: it refuses tasks of several deliveries
+    const canBeSubcontracted = selectedTasks.every(t =>
+      !t.isAssigned && t.status === 'TODO' && !t.subcontract && linkedTasksIds.includes(t['@id']))
+    if (isSubcontractingEnabled && canBeSubcontracted) {
+      actions.push(SEND_TO_SUBCONTRACTOR)
+    }
   }
 
   return actions
@@ -305,7 +320,8 @@ const DynamicMenu = () => {
   const assignSelectedOrders = (username) => assign(username, selectedOrders)
   const assignSelectedTasks = (username) => assign(username, selectedTasks)
 
-  const actions = getAvailableActionsForTasks(selectedTasks, unassignedTasks, linkedTasksIds, selectedTasksBelongsToTour)
+  const isSubcontractingEnabled = useSelector(selectIsSubcontractingEnabled)
+  const actions = getAvailableActionsForTasks(selectedTasks, unassignedTasks, linkedTasksIds, selectedTasksBelongsToTour, isSubcontractingEnabled)
 
   const { hideAll } = useContextMenu({
     id: 'task-contextmenu',
@@ -363,6 +379,7 @@ const DynamicMenu = () => {
 
   const selectedTask = selectedTasks.length > 0 ? selectedTasks[0] : undefined
   const noActionAvailable = selectedTasks.length > 0 && actions.length === 0
+  const doneBySubcontractor = selectedTasks.find(isDoneBySubcontractor)
   const allSelectedTasksDone = selectedTasks.length > 0 && selectedTasks.every(t => t.status === 'DONE')
 
   return (
@@ -477,6 +494,12 @@ const DynamicMenu = () => {
         { t('ADMIN_DASHBOARD_SEND_TO_WAREHOUSE') }
       </Item>
       <Item
+        hidden={ !actions.includes(SEND_TO_SUBCONTRACTOR) }
+        onClick={ () => dispatch(openSendToSubcontractorModal()) }
+      >
+        { t('ADMIN_DASHBOARD_SEND_TO_SUBCONTRACTOR') }
+      </Item>
+      <Item
         hidden={ !actions.includes(CREATE_TOUR) }
         onClick={ () => dispatch(openCreateTourModal()) }
       >
@@ -511,7 +534,9 @@ const DynamicMenu = () => {
       </Item>
       { noActionAvailable && (
         <Item disabled>
-          { t('ADMIN_DASHBOARD_NO_ACTION_AVAILABLE') }
+          { doneBySubcontractor
+            ? t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTOR', { name: doneBySubcontractor.subcontract.subcontractor })
+            : t('ADMIN_DASHBOARD_NO_ACTION_AVAILABLE') }
         </Item>
       )}
       { selectedTasks.length === 0 && (

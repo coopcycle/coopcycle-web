@@ -13,6 +13,7 @@ import { clearSelectedTasks,
 import { belongsToTour, selectGroups, selectOrderOfUnassignedTasks, selectSelectedTasks } from "./selectors"
 import { isValidTasksMultiSelect, sortByPreviousChain, withOrderTasks } from "./utils"
 import { toast } from 'react-toastify'
+import { isDoneBySubcontractor } from '../utils/subcontract'
 import i18next from "i18next"
 
 const parseUsername = id => id.replace('assigned:', '')
@@ -195,6 +196,13 @@ export function handleDragEnd(
     // except from tour or group, keep them as they are organized
     if (source.droppableId !== destination.droppableId && !result.draggableId.startsWith('tour') && !result.draggableId.startsWith('group')) {
       selectedTasks = withOrderTasks(selectedTasks, allTasks, taskIdToTourIdMap)
+    }
+
+    // A subcontractor accepted them: our couriers can't take them
+    const doneBySubcontractor = selectedTasks.find(isDoneBySubcontractor)
+    if (doneBySubcontractor) {
+      toast.warn(i18next.t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTOR', { name: doneBySubcontractor.subcontract.subcontractor }), {autoclose: 15000})
+      return
     }
 
     selectedTasks = sortSelectedTasks(selectedTasks, result, getState, isTourDrag)

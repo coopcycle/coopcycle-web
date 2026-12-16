@@ -20,6 +20,7 @@ import {
   closeCreateTourModal,
   closeReportIncidentModal,
   closeSendToWarehouseModal,
+  closeSendToSubcontractorModal,
   closeTaskRescheduleModal,
   closeMoveToDayModal,
 } from '../redux/actions';
@@ -36,6 +37,7 @@ import CreateTourModalContent from './CreateTourModalContent';
 import TaskRescheduleModalContent from './TaskRescheduleModalContent';
 import TaskReportIncidentModalContent from './TaskReportIncidentModalContent';
 import SendToWarehouseModalContent from './SendToWarehouseModalContent';
+import SendToSubcontractorModalContent from './SendToSubcontractorModalContent';
 import MoveToDayModalContent from './MoveToDayModalContent';
 import { usePreloadedState } from '../hooks/usePreloadedState';
 
@@ -181,6 +183,15 @@ function Modals(props) {
       <Modal
         appElement={document.getElementById('dashboard')}
         style={customStyle}
+        isOpen={props.isSendToSubcontractorModalVisible}
+        onRequestClose={props.closeSendToSubcontractorModal}
+        className="ReactModal__Content--send-to-subcontractor"
+        shouldCloseOnOverlayClick={true}>
+        <SendToSubcontractorModalContent />
+      </Modal>
+      <Modal
+        appElement={document.getElementById('dashboard')}
+        style={customStyle}
         isOpen={props.isMoveToDayModalVisible}
         onRequestClose={props.closeMoveToDayModal}
         className="ReactModal__Content--select-courier"
@@ -204,6 +215,7 @@ function mapStateToProps(state) {
     addTaskToGroupModalIsOpen: state.addTaskToGroupModalIsOpen,
     isCreateDeliveryModalVisible: state.isCreateDeliveryModalVisible,
     isSendToWarehouseModalVisible: state.isSendToWarehouseModalVisible,
+    isSendToSubcontractorModalVisible: state.isSendToSubcontractorModalVisible,
     isCreateTourModalVisible: state.isCreateTourModalVisible,
     isTaskRescheduleModalVisible: state.isTaskRescheduleModalVisible,
     isMoveToDayModalVisible: state.isMoveToDayModalVisible,
@@ -227,6 +239,7 @@ function mapDispatchToProps(dispatch) {
     closeAddTaskToGroupModal: () => dispatch(closeAddTaskToGroupModal()),
     closeCreateDeliveryModal: () => dispatch(closeCreateDeliveryModal()),
     closeSendToWarehouseModal: () => dispatch(closeSendToWarehouseModal()),
+    closeSendToSubcontractorModal: () => dispatch(closeSendToSubcontractorModal()),
     closeCreateTourModal: () => dispatch(closeCreateTourModal()),
     closeTaskRescheduleModal: () => dispatch(closeTaskRescheduleModal()),
     closeMoveToDayModal: () => dispatch(closeMoveToDayModal()),

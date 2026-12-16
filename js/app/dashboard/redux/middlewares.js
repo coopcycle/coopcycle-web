@@ -148,6 +148,10 @@ export const socketIO = ({ dispatch, getState }) => {
         case 'task:unassigned':
           dispatch(updateTask(event.data.task))
           break
+        // A subcontract changed state: its tasks show it ("Awaiting Coop B", "Coop B" or nothing)
+        case 'subcontract:updated':
+          event.data.tasks.forEach(task => dispatch(updateTask(task)))
+          break
         // An import saves a lot of tasks and tours at once, without a live update per
         // task: it says which days it touched, and the board shown reloads once
         case 'import:saved':

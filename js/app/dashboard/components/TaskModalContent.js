@@ -30,6 +30,7 @@ import { selectCurrentTask, selectCurrentTaskEvents } from '../redux/selectors'
 import { selectSelectedDate } from '../../coopcycle-frontend-js/logistics/redux'
 import { phoneNumberExample } from '../utils'
 import { TaskOrderInfo } from './TaskOrderInfo';
+import { isDoneBySubcontractor } from '../utils/subcontract'
 
 const itemColor = event => {
   switch (event.name) {
@@ -162,6 +163,20 @@ class TaskModalContent extends React.Component {
   }
 
   renderFooter(task) {
+    // A subcontractor accepted it: its couriers do it, we only follow
+    if (this.props.task && isDoneBySubcontractor(this.props.task)) {
+      return (
+        <div className="modal-footer">
+          <span className="text-muted">
+            <i className="fa fa-handshake-o mr-1"></i>
+            {this.props.t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTOR', {
+              name: this.props.task.subcontract.subcontractor,
+            })}
+          </span>
+        </div>
+      )
+    }
+
     return (
       <div className="modal-footer">
         {!!task && task.status === 'TODO' && (

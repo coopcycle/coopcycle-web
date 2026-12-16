@@ -1,4 +1,4 @@
-import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
+import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, SEND_TO_SUBCONTRACTOR, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
 
 
 describe('updateTask', () => {
@@ -141,5 +141,56 @@ describe('updateTask', () => {
         const actions = getAvailableActionsForTasks(selectedTasks, unassignedTasks, linkedTasksIds, true)
 
         expect(actions).toStrictEqual([])
+    })
+
+    describe('subcontracting', () => {
+        const pickup = {'@id': '/api/tasks/729', type: 'PICKUP', status: 'TODO', isAssigned: false, previous: null, next: '/api/tasks/730', packages: [], tags: []}
+        const dropoff = {'@id': '/api/tasks/730', type: 'DROPOFF', status: 'TODO', isAssigned: false, previous: '/api/tasks/729', next: null, packages: [], tags: []}
+        const linkedTasksIds = ['/api/tasks/729', '/api/tasks/730']
+
+        it('should offer sending an unassigned delivery to a partner coop', () => {
+            const actions = getAvailableActionsForTasks([pickup, dropoff], [pickup, dropoff], linkedTasksIds, false, true)
+
+            expect(actions).toContain(SEND_TO_SUBCONTRACTOR)
+        })
+
+        it('should not offer it when subcontracting is off', () => {
+            const actions = getAvailableActionsForTasks([pickup, dropoff], [pickup, dropoff], linkedTasksIds, false, false)
+
+            expect(actions).not.toContain(SEND_TO_SUBCONTRACTOR)
+        })
+
+        it('should not offer it for a task that is not part of a delivery', () => {
+            const standalone = {...pickup, '@id': '/api/tasks/800', next: null}
+
+            const actions = getAvailableActionsForTasks([standalone], [standalone], linkedTasksIds, false, true)
+
+            expect(actions).not.toContain(SEND_TO_SUBCONTRACTOR)
+        })
+
+        it('should not offer it for a started task', () => {
+            const started = {...dropoff, status: 'DOING'}
+
+            const actions = getAvailableActionsForTasks([pickup, started], [pickup, started], linkedTasksIds, false, true)
+
+            expect(actions).not.toContain(SEND_TO_SUBCONTRACTOR)
+        })
+
+        it('should still allow assigning a delivery awaiting a partner coop, but not sending it again', () => {
+            const awaiting = {...pickup, subcontract: {state: 'pending', subcontractor: 'Coop B'}}
+
+            const actions = getAvailableActionsForTasks([awaiting], [awaiting], linkedTasksIds, false, true)
+
+            expect(actions).toContain(ASSIGN_MULTI)
+            expect(actions).not.toContain(SEND_TO_SUBCONTRACTOR)
+        })
+
+        it('should offer nothing for a delivery a partner coop accepted', () => {
+            const accepted = {...pickup, subcontract: {state: 'accepted', subcontractor: 'Coop B'}}
+
+            const actions = getAvailableActionsForTasks([accepted], [accepted], linkedTasksIds, false, true)
+
+            expect(actions).toStrictEqual([])
+        })
     })
 })

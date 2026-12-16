@@ -46,6 +46,8 @@ import {
   CLOSE_CREATE_DELIVERY_MODAL,
   OPEN_SEND_TO_WAREHOUSE_MODAL,
   CLOSE_SEND_TO_WAREHOUSE_MODAL,
+  OPEN_SEND_TO_SUBCONTRACTOR_MODAL,
+  CLOSE_SEND_TO_SUBCONTRACTOR_MODAL,
   OPEN_TASK_RESCHEDULE_MODAL,
   CLOSE_TASK_RESCHEDULE_MODAL,
   OPEN_MOVE_TO_DAY_MODAL,
@@ -93,6 +95,7 @@ const initialState = {
   isCreateGroupButtonLoading: false,
   isCreateDeliveryModalVisible: false,
   isSendToWarehouseModalVisible: false,
+  isSendToSubcontractorModalVisible: false,
   isCreateTourModalVisible: false,
   isCreateTourButtonLoading: false,
   isTaskRescheduleModalVisible: false,
@@ -516,6 +519,17 @@ export const moveToDayModalTour = (state = initialState.moveToDayModalTour, acti
       return action.tour
     case CLOSE_MOVE_TO_DAY_MODAL:
       return null
+    default:
+      return state
+  }
+}
+
+export const isSendToSubcontractorModalVisible = (state = false, action) => {
+  switch (action.type) {
+    case OPEN_SEND_TO_SUBCONTRACTOR_MODAL:
+      return true
+    case CLOSE_SEND_TO_SUBCONTRACTOR_MODAL:
+      return false
     default:
       return state
   }

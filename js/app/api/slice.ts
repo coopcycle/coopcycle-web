@@ -11,6 +11,7 @@ import {
   TaxRate,
   Tag,
   Zone,
+  Subcontractor,
   Package,
   StoreTimeSlot,
   Order,
@@ -135,6 +136,12 @@ export const apiSlice = createApi({
           100,
         );
       },
+    }),
+    // The coops a delivery can be sent to
+    getSubcontractors: builder.query<Subcontractor[], void>({
+      query: () => 'api/subcontracting/subcontractors',
+      transformResponse: (response: HydraCollection<Subcontractor>) =>
+        response['hydra:member'],
     }),
     getPackages: builder.query<Package[], void>({
       queryFn: async (args, queryApi, extraOptions, baseQuery) => {
@@ -1007,6 +1014,7 @@ export const {
   useGetTaxRatesQuery,
   useGetTagsQuery,
   useGetZonesQuery,
+  useGetSubcontractorsQuery,
   useGetPackagesQuery,
   useGetOrderTimingQuery,
   useGetOrderQuery,
