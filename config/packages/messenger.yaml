@@ -124,3 +124,6 @@ framework:
             # Calls the contractor coop's instance, which must neither slow
             # down nor fail the task update that sent it
             'AppBundle\Message\Subcontracting\ContractorEvent': async
+            # They call the subcontractor coop's instance, retried on failure
+            'AppBundle\Message\Subcontracting\SendSubcontract': async
+            'AppBundle\Message\Subcontracting\ExpireSubcontract': async
