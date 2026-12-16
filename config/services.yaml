@@ -1179,6 +1179,9 @@ services:
   # which records the assignments (priority 40, see the attribute)
   AppBundle\Doctrine\EventSubscriber\SubcontractAssignmentSubscriber: ~
 
+  # Tells the dispatch boards when a subcontract changes state
+  AppBundle\Doctrine\EventSubscriber\SubcontractLiveUpdateSubscriber: ~
+
   AppBundle\Doctrine\EventSubscriber\TaskSubscriber:
     tags:
       - { name: monolog.logger, channel: coopcycle.logistics }
