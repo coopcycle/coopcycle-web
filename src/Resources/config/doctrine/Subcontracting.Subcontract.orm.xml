@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd" xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping">
+  <entity name="AppBundle\Entity\Subcontracting\Subcontract" table="subcontract">
+    <id name="id" type="guid" column="id">
+      <generator strategy="NONE"/>
+    </id>
+    <field name="state" type="string" column="state" length="32" enum-type="AppBundle\Enum\SubcontractState"/>
+    <field name="remoteId" type="integer" column="remote_id" nullable="true"/>
+    <field name="price" type="integer" column="price" nullable="true"/>
+    <field name="chain" type="json" column="chain"/>
+    <field name="expiresAt" type="datetime" column="expires_at"/>
+    <field name="respondedAt" type="datetime" column="responded_at" nullable="true"/>
+    <field name="rejectionReason" type="string" column="rejection_reason" nullable="true"/>
+    <field name="createdAt" type="datetime" column="created_at">
+      <gedmo:timestampable on="create"/>
+    </field>
+    <field name="updatedAt" type="datetime" column="updated_at">
+      <gedmo:timestampable on="update"/>
+    </field>
+    <many-to-one field="subcontractor" target-entity="AppBundle\Entity\Subcontracting\Subcontractor">
+      <join-columns>
+        <join-column name="subcontractor_id" referenced-column-name="id" nullable="false"/>
+      </join-columns>
+    </many-to-one>
+    <many-to-one field="delivery" target-entity="AppBundle\Entity\Delivery">
+      <join-columns>
+        <join-column name="delivery_id" referenced-column-name="id" nullable="false"/>
+      </join-columns>
+    </many-to-one>
+    <many-to-many field="tasks" target-entity="AppBundle\Entity\Task">
+      <join-table name="subcontract_task">
+        <join-columns>
+          <join-column name="subcontract_id" referenced-column-name="id" on-delete="CASCADE"/>
+        </join-columns>
+        <inverse-join-columns>
+          <join-column name="task_id" referenced-column-name="id"/>
+        </inverse-join-columns>
+      </join-table>
+    </many-to-many>
+  </entity>
+</doctrine-mapping>

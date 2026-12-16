@@ -88,6 +88,11 @@
         <join-column name="organization_id" referenced-column-name="id" on-delete="SET NULL" />
       </join-columns>
     </many-to-one>
+    <many-to-one field="subcontract" target-entity="AppBundle\Entity\Subcontracting\Subcontract">
+      <join-columns>
+        <join-column name="subcontract_id" referenced-column-name="id" nullable="true" on-delete="SET NULL"/>
+      </join-columns>
+    </many-to-one>
     <many-to-one field="recurrenceRule" target-entity="AppBundle\Entity\Task\RecurrenceRule">
       <join-columns>
         <join-column name="rrule_id" referenced-column-name="id" nullable="true" on-delete="SET NULL" />
