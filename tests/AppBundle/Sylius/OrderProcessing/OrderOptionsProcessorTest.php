@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Sylius\OrderProcessing;
 
+use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Restaurant;
 use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Sylius\OrderItem;
@@ -66,9 +67,12 @@ class OrderOptionsProcessorTest extends KernelTestCase
         return $optionValue->reveal();
     }
 
-    private function createProductVariant(array $optionValues = [])
+    private function createProductVariant(array $optionValues = [], ?int $weight = null)
     {
         $productVariant = $this->prophesize(ProductVariantInterface::class);
+        $productVariant
+            ->getWeight()
+            ->willReturn($weight);
         $productVariant
             ->getOptionValues()
             ->willReturn(new ArrayCollection($optionValues));
@@ -98,6 +102,38 @@ class OrderOptionsProcessorTest extends KernelTestCase
         $restaurant = $this->prophesize(Restaurant::class);
 
         return $restaurant->reveal();
+    }
+
+    public function testSnapshotsTheItemWeight()
+    {
+        $order = new Order();
+        $order->addRestaurant($this->createRestaurant());
+
+        $productVariant = $this->createProductVariant([], 4000);
+        $orderItem = $this->createOrderItem(100, $productVariant);
+        $order->addItem($orderItem);
+
+        $this->orderOptionsProcessor->process($order);
+
+        $this->assertEquals(4000, $orderItem->getWeight());
+    }
+
+    public function testDoesNotSnapshotTheItemWeightOnceADeliveryExists()
+    {
+        $order = new Order();
+        $order->addRestaurant($this->createRestaurant());
+
+        // The variant weighs 9000 now, but the weight was already frozen on
+        // the delivery's dropoff task when the order was accepted.
+        $productVariant = $this->createProductVariant([], 9000);
+        $orderItem = $this->createOrderItem(100, $productVariant);
+        $orderItem->setWeight(4000);
+        $order->addItem($orderItem);
+        $order->setDelivery(new Delivery());
+
+        $this->orderOptionsProcessor->process($order);
+
+        $this->assertEquals(4000, $orderItem->getWeight());
     }
 
     public function testOrderItemWithoutOptions()
@@ -197,6 +233,9 @@ class OrderOptionsProcessorTest extends KernelTestCase
         $salad   = $this->createProductOptionValue($ingredients, 'Salad', 100);
 
         $variant = $this->prophesize(ProductVariantInterface::class);
+        $variant
+            ->getWeight()
+            ->willReturn(null);
         $variant
             ->getOptionValues()
             ->willReturn(new ArrayCollection([ $avocado, $salad ]));

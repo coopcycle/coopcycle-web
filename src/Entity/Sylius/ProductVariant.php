@@ -233,14 +233,22 @@ class ProductVariant extends BaseProductVariant implements ProductVariantInterfa
 
         foreach ($this->getOptionValues() as $optionValue) {
             try {
+                // A disabled option value is not something the customer can
+                // order, so it must not weigh anything. Note that the always-on
+                // "disabled_filter" usually hides it altogether, in which case
+                // the proxy throws below instead; both paths skip it.
+                if (!$optionValue->isEnabled()) {
+                    continue;
+                }
+
                 if (is_null($optionValue->getWeight())) {
                     continue;
                 }
 
                 $weight = ($weight ?? 0) + ($optionValue->getWeight() * $this->getQuantityForOptionValue($optionValue));
             } catch (EntityNotFoundException $e) {
-                // This happens when an option value has been deleted,
-                // but is still attached to a product variant
+                // The "disabled_filter" appends "enabled = true", so a disabled
+                // option value still attached to this variant cannot be loaded.
                 continue;
             }
         }
@@ -255,8 +263,8 @@ class ProductVariant extends BaseProductVariant implements ProductVariantInterfa
             try {
                 $price += $optionValue->getPrice() * $this->getQuantityForOptionValue($optionValue);
             } catch (EntityNotFoundException $e) {
-                // This happens when an option value has been deleted,
-                // but is still attached to a product variant
+                // The "disabled_filter" appends "enabled = true", so a disabled
+                // option value still attached to this variant cannot be loaded.
                 continue;
             }
         }

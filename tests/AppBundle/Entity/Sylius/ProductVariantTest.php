@@ -116,10 +116,11 @@ class ProductVariantTest extends TestCase
     }
 
     /**
-     * An option value may have been deleted while still attached to a variant;
-     * loading its proxy then throws. It must not break the whole variant.
+     * The "disabled_filter" hides a disabled option value that is still
+     * attached to a variant, so its proxy throws on any access. It must not
+     * break the whole variant.
      */
-    public function testGetWeightIgnoresDeletedOptionValues()
+    public function testGetWeightIgnoresUnloadableOptionValues()
     {
         $product = new Product();
         $product->setWeight(1000);
@@ -128,7 +129,7 @@ class ProductVariantTest extends TestCase
         $large->setWeight(5000);
 
         $deleted = $this->prophesize(ProductOptionValueInterface::class);
-        $deleted->getWeight()->willThrow(
+        $deleted->isEnabled()->willThrow(
             EntityNotFoundException::fromClassNameAndIdentifier(ProductOptionValue::class, ['id' => 264])
         );
 
@@ -140,7 +141,29 @@ class ProductVariantTest extends TestCase
         $this->assertEquals(6000, $variant->getWeight());
     }
 
-    public function testGetOptionValuesPriceIgnoresDeletedOptionValues()
+    public function testGetWeightSkipsDisabledOptionValues()
+    {
+        $product = new Product();
+        $product->setWeight(1000);
+
+        $large = new ProductOptionValue();
+        $large->setWeight(5000);
+
+        // Disabled, e.g. out of stock or its linked product was disabled.
+        // It is loadable here, but it is not something anyone can order.
+        $disabled = new ProductOptionValue();
+        $disabled->setWeight(2000);
+        $disabled->setEnabled(false);
+
+        $variant = new ProductVariant();
+        $variant->setProduct($product);
+        $variant->addOptionValueWithQuantity($large, 1);
+        $variant->addOptionValueWithQuantity($disabled, 1);
+
+        $this->assertEquals(6000, $variant->getWeight());
+    }
+
+    public function testGetOptionValuesPriceIgnoresUnloadableOptionValues()
     {
         $extra = new ProductOptionValue();
         $extra->setPrice(150);

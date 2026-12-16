@@ -156,6 +156,9 @@ class OrderOptionsFeeProcessorTest extends KernelTestCase
     {
         $productVariant = $this->prophesize(ProductVariantInterface::class);
         $productVariant
+            ->getWeight()
+            ->willReturn(null);
+        $productVariant
             ->getOptionValues()
             ->willReturn(new ArrayCollection($optionValues));
         $productVariant
