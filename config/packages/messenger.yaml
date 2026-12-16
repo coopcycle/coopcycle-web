@@ -127,3 +127,4 @@ framework:
             # They call the subcontractor coop's instance, retried on failure
             'AppBundle\Message\Subcontracting\SendSubcontract': async
             'AppBundle\Message\Subcontracting\ExpireSubcontract': async
+            'AppBundle\Message\Subcontracting\ApplySubcontractEvent': async
