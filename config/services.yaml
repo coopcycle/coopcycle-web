@@ -1175,6 +1175,10 @@ services:
     tags:
       - { name: monolog.logger, channel: coopcycle.logistics }
 
+  # Between TourSubscriber, which assigns the tasks of a tour, and TaskSubscriber,
+  # which records the assignments (priority 40, see the attribute)
+  AppBundle\Doctrine\EventSubscriber\SubcontractAssignmentSubscriber: ~
+
   AppBundle\Doctrine\EventSubscriber\TaskSubscriber:
     tags:
       - { name: monolog.logger, channel: coopcycle.logistics }
