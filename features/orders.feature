@@ -1694,7 +1694,8 @@ Feature: Orders
             "createdAt": "@string@.isDateTime()",
             "client": "@string@.startsWith('/api/stores/')",
             "paymentGateway": @string@,
-            "assignedTo": "@string@||@null@"
+            "assignedTo": "@string@||@null@",
+            "subcontract": null
           },
           "@array_previous_repeat@"
         ],
@@ -1749,6 +1750,7 @@ Feature: Orders
         "hasReceipt":false,
         "paymentMethod":"CARD",
         "assignedTo":null,
+        "subcontract":null,
         "adjustments":{
           "@*@":"@*@"
         },

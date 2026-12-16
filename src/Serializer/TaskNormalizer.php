@@ -83,6 +83,15 @@ class TaskNormalizer implements NormalizerInterface, ContextAwareDenormalizerInt
                 $data['assignedTo'] = $object->getAssignedCourier()->getUsername();
             }
 
+            // Who does the task instead of our couriers, for the dispatch board
+            $data['subcontract'] = null;
+            if (null !== ($subcontract = $object->getSubcontract())) {
+                $data['subcontract'] = [
+                    'state' => $subcontract->getState()->value,
+                    'subcontractor' => $subcontract->getSubcontractor()->getName(),
+                ];
+            }
+
             $data['previous'] = null;
             if ($object->hasPrevious()) {
                 $data['previous'] = $this->iriConverter->getIriFromResource($object->getPrevious());

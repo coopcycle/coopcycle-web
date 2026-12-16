@@ -86,22 +86,22 @@ class SubcontractSender
     private function assertAllowed(Delivery $delivery, Subcontractor $subcontractor, array $tasks): void
     {
         if (!$subcontractor->isEnabled()) {
-            throw new SubcontractNotAllowedException(sprintf('Subcontractor "%s" is disabled', $subcontractor->getName()));
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::DISABLED, sprintf('Subcontractor "%s" is disabled', $subcontractor->getName()));
         }
 
         // Only possible once we work for someone ourselves: the chain then carries their hosts
         if ($subcontractor->getHost() === $this->instanceHost) {
-            throw new SubcontractNotAllowedException(sprintf('Subcontractor "%s" is this instance', $subcontractor->getName()));
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::SAME_INSTANCE, sprintf('Subcontractor "%s" is this instance', $subcontractor->getName()));
         }
 
         $handedOver = array_filter($tasks, fn(Task $task) => !is_null($task->getSubcontract()));
         if (!empty($handedOver)) {
-            throw new SubcontractNotAllowedException(sprintf('Delivery #%d is already handed to a subcontractor', $delivery->getId()));
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::ALREADY_HANDED_OVER, sprintf('Delivery #%d is already handed to a subcontractor', $delivery->getId()));
         }
 
         $started = array_filter($tasks, fn(Task $task) => $task->isAssigned() || Task::STATUS_TODO !== $task->getStatus());
         if (!empty($started)) {
-            throw new SubcontractNotAllowedException(sprintf('Delivery #%d has tasks that are assigned or no longer to do', $delivery->getId()));
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::STARTED, sprintf('Delivery #%d has tasks that are assigned or no longer to do', $delivery->getId()));
         }
     }
 

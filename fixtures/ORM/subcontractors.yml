@@ -1,0 +1,17 @@
+include:
+  - users.yml
+
+AppBundle\Entity\Subcontracting\Subcontractor:
+  subcontractor_coop_b:
+    name: 'Coop B'
+    baseUrl: 'https://b.coopcycle.org'
+    clientId: 'coop_b_client'
+    clientSecret: 'coop_b_secret'
+    sharePercent: 80
+  subcontractor_coop_c:
+    name: 'Coop C'
+    baseUrl: 'https://c.coopcycle.org'
+    clientId: 'coop_c_client'
+    clientSecret: 'coop_c_secret'
+    sharePercent: 80
+    enabled: false

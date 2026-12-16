@@ -4242,6 +4242,7 @@ Feature: Deliveries
         "state": "accepted",
         "paymentMethod": "CARD",
         "assignedTo": null,
+        "subcontract": null,
         "adjustments": {
             "delivery": [],
             "delivery_promotion": [],
@@ -4368,6 +4369,7 @@ Feature: Deliveries
       "state": "accepted",
       "paymentMethod": "CARD",
       "assignedTo": null,
+      "subcontract": null,
       "adjustments": {
           "delivery": [],
           "delivery_promotion": [],
