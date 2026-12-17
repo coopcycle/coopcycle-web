@@ -5,6 +5,7 @@ import moment from 'moment'
 import { useContextMenu } from 'react-contexify'
 import _ from 'lodash'
 import { Draggable } from "@hello-pangea/dnd"
+import { Tag } from 'antd'
 
 
 import { setCurrentTask, toggleTask, selectTask, selectTasksByIds } from '../redux/actions'
@@ -13,6 +14,7 @@ import { selectSelectedDate, selectTasksWithColor } from '../../coopcycle-fronte
 
 import { addressAsText } from '../utils'
 import TaskEta from './TaskEta'
+import { isAwaitingSubcontractor, isDoneBySubcontractor } from '../utils/subcontract'
 import { getTaskPackages, getTaskVolumeUnits, selectTaskById } from '../../../shared/src/logistics/redux/selectors'
 import { formatVolumeUnits, formatWeight } from '../redux/utils'
 import { toast } from 'react-toastify'
@@ -101,6 +103,31 @@ const TaskTags = ({ task }) => {
           <i key={ tag.slug } className="fa fa-circle" style={{ color: tag.color }}></i>
         )) }
       </span>
+    )
+  }
+
+  return null
+}
+
+// "Awaiting Coop B" until it answers, then "Coop B": its couriers do the task
+const TaskSubcontract = ({ task }) => {
+  const { t } = useTranslation()
+
+  if (isAwaitingSubcontractor(task)) {
+    return (
+      <Tag className="task__subcontract ml-1" color="warning">
+        <i className="fa fa-clock-o mr-1"></i>
+        { t('ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR', { name: task.subcontract.subcontractor }) }
+      </Tag>
+    )
+  }
+
+  if (isDoneBySubcontractor(task)) {
+    return (
+      <Tag className="task__subcontract ml-1" color="processing">
+        <i className="fa fa-handshake-o mr-1"></i>
+        { task.subcontract.subcontractor }
+      </Tag>
     )
   }
 
@@ -290,6 +317,7 @@ class Task extends React.Component {
           <TaskCaption task={ task } />
           <TaskAttrs task={ task } />
           <TaskTags task={ task } />
+          <TaskSubcontract task={ task } />
           <TaskIconRight task={ task } onRemove={ this.props.onRemove } />
           <TaskEta
             after={ task.after }
@@ -316,7 +344,7 @@ class Task extends React.Component {
       return taskContent
     } else {
       return (
-        <Draggable key={ task['@id'] } draggableId={ task['@id'] } index={ this.props.draggableIndex }>
+        <Draggable key={ task['@id'] } draggableId={ task['@id'] } index={ this.props.draggableIndex } isDragDisabled={ isDoneBySubcontractor(task) }>
           {(provided, snapshot) => {
             return (
               <div

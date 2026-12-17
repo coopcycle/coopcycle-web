@@ -2637,6 +2637,12 @@ subcontracting.section.closings.help: Les demandes pour ces jours sont refusées
 subcontracting.incident.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Indiquez son prix, puis envoyez-la à nouveau."
 subcontracting.returned.rejected: "%subcontractor% a refusé la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
 subcontracting.returned.released: "%subcontractor% a rendu la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
+subcontracting.send.error.one_delivery: "Sélectionnez les tâches d'une seule livraison."
+subcontracting.send.error.disabled: "%subcontractor% est en pause : activez-la d'abord dans les réglages de sous-traitance."
+subcontracting.send.error.same_instance: "%subcontractor% est cette plateforme : une livraison ne peut pas lui être envoyée."
+subcontracting.send.error.already_handed_over: "Cette livraison est déjà envoyée à un sous-traitant."
+subcontracting.send.error.started: "Seule une livraison dont toutes les tâches sont non assignées et à faire peut être envoyée."
+subcontracting.send.error.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Un incident a été ouvert sur son retrait."
 form.subcontracting.subcontractor.enabled.label: Confier des livraisons à cette coopérative
 form.subcontracting.subcontractor.enabled.help: Décochez pour suspendre l'envoi sans perdre la configuration.
 form.subcontracting.contractor.enabled.label: Accepter les demandes de cette coopérative

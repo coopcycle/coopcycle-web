@@ -409,7 +409,8 @@ html, body {
   min-width: 40%;
 }
 
-.ReactModal__Content--send-to-warehouse {
+.ReactModal__Content--send-to-warehouse,
+.ReactModal__Content--send-to-subcontractor {
   min-width: 0;
   width: 40%;
   padding: 0;

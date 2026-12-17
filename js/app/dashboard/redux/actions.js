@@ -110,6 +110,9 @@ export const CLOSE_CREATE_DELIVERY_MODAL = 'CLOSE_CREATE_DELIVERY_MODAL'
 export const OPEN_SEND_TO_WAREHOUSE_MODAL = 'OPEN_SEND_TO_WAREHOUSE_MODAL'
 export const CLOSE_SEND_TO_WAREHOUSE_MODAL = 'CLOSE_SEND_TO_WAREHOUSE_MODAL'
 
+export const OPEN_SEND_TO_SUBCONTRACTOR_MODAL = 'OPEN_SEND_TO_SUBCONTRACTOR_MODAL'
+export const CLOSE_SEND_TO_SUBCONTRACTOR_MODAL = 'CLOSE_SEND_TO_SUBCONTRACTOR_MODAL'
+
 export const OPEN_TASK_RESCHEDULE_MODAL = 'OPEN_TASK_RESCHEDULE_MODAL'
 export const CLOSE_TASK_RESCHEDULE_MODAL = 'CLOSE_TASK_RESCHEDULE_MODAL'
 
@@ -2188,6 +2191,43 @@ export function openSendToWarehouseModal() {
 
 export function closeSendToWarehouseModal() {
   return { type: CLOSE_SEND_TO_WAREHOUSE_MODAL }
+}
+
+export function openSendToSubcontractorModal() {
+  return { type: OPEN_SEND_TO_SUBCONTRACTOR_MODAL }
+}
+
+export function closeSendToSubcontractorModal() {
+  return { type: CLOSE_SEND_TO_SUBCONTRACTOR_MODAL }
+}
+
+// The backend sends the whole delivery of the selected tasks, and answers with
+// its tasks, which now show the subcontractor. A refusal is explained in the
+// dispatcher's language: it is thrown for the modal to show.
+export function sendToSubcontractor(tasks, subcontractor) {
+  return function(dispatch, getState) {
+    const { jwt } = getState()
+
+    return createClient(dispatch).request({
+      method: 'post',
+      url: `${subcontractor['@id']}/send`,
+      data: {
+        tasks: tasks.map(t => t['@id']),
+      },
+      headers: {
+        'Authorization': `Bearer ${jwt}`,
+        'Accept': 'application/ld+json',
+        'Content-Type': 'application/ld+json',
+      }
+    })
+      .then((response) => {
+        response.data.tasks.forEach(task => dispatch(updateTask(task)))
+        dispatch(closeSendToSubcontractorModal())
+      })
+      .catch((error) => {
+        throw new Error(error.response?.data?.['hydra:description'] ?? error.message)
+      })
+  }
 }
 
 export function sendToWarehouse(tasks, warehouse) {

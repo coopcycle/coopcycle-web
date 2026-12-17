@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace AppBundle\Entity\Subcontracting;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use AppBundle\Api\Dto\SendToSubcontractorInput;
+use AppBundle\Api\State\EnabledSubcontractorsProvider;
+use AppBundle\Api\State\SendToSubcontractorProcessor;
 use AppBundle\Enum\SubcontractingPriceMode;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Gedmo\Timestampable\Traits\Timestampable;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -18,17 +26,45 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * OAuth credentials of an ApiApp with the "subcontracting" scope. We give it
  * the event secret, which it uses to sign the events it sends back to us.
  *
+ * Dispatchers only see its name, to choose who to send a delivery to.
+ *
  * @see docs/subcontracting.md
  */
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            uriTemplate: '/subcontracting/subcontractors',
+            paginationEnabled: false,
+            provider: EnabledSubcontractorsProvider::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            openapiContext: ['summary' => 'The subcontractors a delivery can be sent to.'],
+        ),
+        new Get(
+            uriTemplate: '/subcontracting/subcontractors/{id}',
+            security: "is_granted('ROLE_DISPATCHER')",
+        ),
+        new Post(
+            uriTemplate: '/subcontracting/subcontractors/{id}/send',
+            input: SendToSubcontractorInput::class,
+            processor: SendToSubcontractorProcessor::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            denormalizationContext: ['groups' => ['subcontractor_send']],
+            openapiContext: ['summary' => 'Sends the delivery of the given tasks to this subcontractor.'],
+        ),
+    ],
+    normalizationContext: ['groups' => ['subcontractor']],
+)]
 class Subcontractor
 {
     use Timestampable;
 
     public const DEFAULT_ACCEPT_TIMEOUT = 30;
 
+    #[Groups(['subcontractor'])]
     private ?int $id = null;
 
     #[Assert\NotBlank]
+    #[Groups(['subcontractor'])]
     private string $name = '';
 
     #[Assert\NotBlank]

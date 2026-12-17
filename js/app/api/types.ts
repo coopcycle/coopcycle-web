@@ -354,6 +354,7 @@ export type Task = JsonLdEntity & {
   before: string;
   group?: TaskGroup;
   assignedTo?: User;
+  subcontract?: TaskSubcontract | null;
   doorstep: boolean;
   ref?: string;
   recurrenceRule?: RecurrenceRule;
@@ -363,6 +364,28 @@ export type Task = JsonLdEntity & {
   traveledDistanceMeter: number;
   packages?: TaskPackage[];
   metadata: Record<string, unknown>;
+};
+
+export type SubcontractState =
+  | 'pending'
+  | 'accepted'
+  | 'rejected'
+  | 'expired'
+  | 'withdrawn'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
+  | 'released';
+
+// The coop that does the task instead of our couriers
+export type TaskSubcontract = {
+  state: SubcontractState;
+  subcontractor: string;
+};
+
+export type Subcontractor = JsonLdEntity & {
+  id: number;
+  name: string;
 };
 
 export type Delivery = JsonLdEntity & {
