@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace AppBundle\Entity\Subcontracting;
 
+use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Store;
+use AppBundle\Entity\Task;
 use AppBundle\Entity\Zone;
+use AppBundle\Utils\PostalCodeFilter;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 /**
  * Sends a delivery to the subcontractor automatically when every criterion
  * that is set matches. An empty criterion matches everything.
+ *
+ * Zones and postal codes must match every dropoff, weekdays every day
+ * a task starts or ends on, so a rule never sends a delivery that is
+ * partly outside of what was agreed with the subcontractor.
  */
 class SubcontractorRule
 {
@@ -134,5 +141,58 @@ class SubcontractorRule
         $this->weekdays = $weekdays;
 
         return $this;
+    }
+
+    public function matches(Delivery $delivery): bool
+    {
+        return $this->matchesStore($delivery)
+            && $this->matchesDropoffs(...array_filter($delivery->getTasks(), fn(Task $task) => $task->isDropoff()))
+            && $this->matchesWeekdays(...$delivery->getTasks());
+    }
+
+    private function matchesStore(Delivery $delivery): bool
+    {
+        if ($this->stores->isEmpty()) {
+            return true;
+        }
+
+        return null !== $delivery->getStore() && $this->stores->contains($delivery->getStore());
+    }
+
+    private function matchesDropoffs(Task ...$dropoffs): bool
+    {
+        $zones = $this->zones->toArray();
+        $postalCodes = new PostalCodeFilter($this->postalCodes);
+
+        foreach ($dropoffs as $dropoff) {
+            $address = $dropoff->getAddress();
+
+            $isInZone = empty($zones)
+                || !empty(array_filter($zones, fn(Zone $zone) => $zone->containsAddress($address)));
+            $hasPostalCode = !$postalCodes->isEnabled() || $postalCodes->matches($address->getPostalCode());
+
+            if (!$isInZone || !$hasPostalCode) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function matchesWeekdays(Task ...$tasks): bool
+    {
+        if (empty($this->weekdays)) {
+            return true;
+        }
+
+        foreach ($tasks as $task) {
+            foreach (array_filter([$task->getAfter(), $task->getBefore()]) as $date) {
+                if (!in_array(intval($date->format('N')), $this->weekdays, true)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }
