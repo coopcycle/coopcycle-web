@@ -1,8 +1,11 @@
 import React from 'react'
 import { Timeline } from 'antd'
 import moment from 'moment'
+import { useTranslation } from 'react-i18next'
 
 export default function TaskTimeline({ isLoadingEvents, events }) {
+  const { t } = useTranslation()
+
   if (isLoadingEvents) {
     return (
       <div className="text-center">
@@ -20,6 +23,7 @@ export default function TaskTimeline({ isLoadingEvents, events }) {
         return 'red'
       case 'task:rescheduled':
       case 'task:incident-reported':
+      case 'task:subcontract-returned':
         return 'orange'
       default:
         return 'blue'
@@ -38,6 +42,14 @@ export default function TaskTimeline({ isLoadingEvents, events }) {
         <p>
           {moment(event.createdAt).format('lll')} {event.name}
         </p>
+        {event.name === 'task:subcontract-returned' && (
+          <p>
+            {t(`TASK_TIMELINE_SUBCONTRACT_RETURNED_${event.data.state?.toUpperCase()}`, {
+              name: event.data.subcontractor,
+              defaultValue: event.data.subcontractor,
+            })}
+          </p>
+        )}
         {event.data.reason && (
           <p style={{ fontFamily: 'monospace' }}>{event.data.reason}</p>
         )}

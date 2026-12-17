@@ -7,6 +7,7 @@ namespace AppBundle\MessageHandler\Subcontracting;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Message\Subcontracting\ExpireSubcontract;
 use AppBundle\Service\Subcontracting\Exception\RequestAlreadyAcceptedException;
+use AppBundle\Service\Subcontracting\SubcontractHistory;
 use AppBundle\Service\Subcontracting\SubcontractorClient;
 use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,6 +27,7 @@ class ExpireSubcontractHandler
     public function __construct(
         private EntityManagerInterface $entityManager,
         private SubcontractorClient $client,
+        private SubcontractHistory $history,
         private LoggerInterface $subcontractingLogger,
     ) {
     }
@@ -58,6 +60,7 @@ class ExpireSubcontractHandler
         }
 
         $subcontract->expire();
+        $this->history->returned($subcontract);
         $this->entityManager->flush();
 
         $this->subcontractingLogger->info('Subcontract expired, the tasks are back', $logContext);

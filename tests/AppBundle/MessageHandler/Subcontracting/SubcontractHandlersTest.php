@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\MessageHandler\Subcontracting;
 
+use AppBundle\Domain\Task\Event\TaskSubcontractReturned;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
@@ -14,6 +15,7 @@ use AppBundle\MessageHandler\Subcontracting\ExpireSubcontractHandler;
 use AppBundle\MessageHandler\Subcontracting\SendSubcontractHandler;
 use AppBundle\Service\Subcontracting\Exception\RequestAlreadyAcceptedException;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
+use AppBundle\Service\Subcontracting\SubcontractHistory;
 use AppBundle\Service\Subcontracting\SubcontractorClient;
 use AppBundle\Service\Subcontracting\SubcontractUpdater;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,10 +24,15 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 class SubcontractHandlersTest extends TestCase
 {
     use ProphecyTrait;
+
+    /** @var TaskSubcontractReturned[] what the task history got */
+    private array $history = [];
 
     public function testAppliesTheAnswerOfASubcontractorThatAcceptsOnArrival(): void
     {
@@ -39,6 +46,7 @@ class SubcontractHandlersTest extends TestCase
 
         $this->assertSame(SubcontractState::ACCEPTED, $subcontract->getState());
         $this->assertSame(42, $subcontract->getRemoteId());
+        $this->assertEmpty($this->history);
     }
 
     public function testAppliesTheAnswerOfASubcontractorThatRejectsOnArrival(): void
@@ -53,6 +61,7 @@ class SubcontractHandlersTest extends TestCase
         $this->assertSame(SubcontractState::REJECTED, $subcontract->getState());
         $this->assertSame('closed', $subcontract->getRejectionReason());
         $this->assertNull($subcontract->getDelivery()->getPickup()->getSubcontract());
+        $this->assertHistory('rejected', 'closed');
     }
 
     public function testNeverSendsASubcontractWeTookBack(): void
@@ -90,6 +99,7 @@ class SubcontractHandlersTest extends TestCase
 
         $this->assertSame(SubcontractState::EXPIRED, $subcontract->getState());
         $this->assertNull($subcontract->getDelivery()->getDropoff()->getSubcontract());
+        $this->assertHistory('expired', null);
     }
 
     public function testARequestAcceptedBeforeItExpiredStaysAccepted(): void
@@ -115,14 +125,36 @@ class SubcontractHandlersTest extends TestCase
             $this->createEntityManager($subcontract),
             $client,
             $payloadBuilder->reveal(),
-            new SubcontractUpdater(new NullLogger()),
+            new SubcontractUpdater($this->createHistory(), new NullLogger()),
             new NullLogger(),
         );
     }
 
     private function createExpireHandler(Subcontract $subcontract, SubcontractorClient $client): ExpireSubcontractHandler
     {
-        return new ExpireSubcontractHandler($this->createEntityManager($subcontract), $client, new NullLogger());
+        return new ExpireSubcontractHandler($this->createEntityManager($subcontract), $client, $this->createHistory(), new NullLogger());
+    }
+
+    private function createHistory(): SubcontractHistory
+    {
+        // Callbacks are bound to the prophecy, not to the test
+        $history = &$this->history;
+        $bus = $this->prophesize(MessageBusInterface::class);
+        $bus->dispatch(Argument::type(TaskSubcontractReturned::class))->will(function ($args) use (&$history) {
+            $history[] = $args[0];
+
+            return new Envelope($args[0]);
+        });
+
+        return new SubcontractHistory($bus->reveal());
+    }
+
+    private function assertHistory(string $state, ?string $reason): void
+    {
+        $this->assertCount(2, $this->history, 'One line in the history of each task');
+        foreach ($this->history as $event) {
+            $this->assertSame(['subcontractor' => 'Coop B', 'state' => $state, 'notes' => $reason], $event->toPayload());
+        }
     }
 
     private function createEntityManager(Subcontract $subcontract): EntityManagerInterface
