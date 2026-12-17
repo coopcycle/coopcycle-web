@@ -144,7 +144,18 @@ class FeatureContext implements Context, SnippetAcceptingContext
 
     protected function getContainer()
     {
-        return $this->kernel->getContainer();
+        $container = $this->kernel->getContainer();
+
+        // Sylius 2 made its services private by default, and the steps below
+        // pull factories, managers and modifiers straight out of the container.
+        // test.service_container is the one that still hands those over; it is
+        // what the framework provides tests for exactly this, and it only
+        // exists in the test environment.
+        if ($container->has('test.service_container')) {
+            return $container->get('test.service_container');
+        }
+
+        return $container;
     }
 
     #[BeforeScenario]
@@ -626,7 +637,7 @@ class FeatureContext implements Context, SnippetAcceptingContext
     {
         $user = $this->userManager->findUserByUsername($username);
 
-        $feedUrl = $this->getContainer()->get('test.service_container')
+        $feedUrl = $this->getContainer()
             ->get(CalendarFeed::class)
             ->getFeedUrl($user);
 
@@ -846,8 +857,8 @@ class FeatureContext implements Context, SnippetAcceptingContext
             $item->setVariant($variant);
             $item->setUnitPrice($variant->getPrice());
 
-            $this->getContainer()->get('sylius.order_item_quantity_modifier')->modify($item, 1);
-            $this->getContainer()->get('sylius.order_modifier')->addToOrder($order, $item);
+            $this->getContainer()->get('sylius.modifier.order_item_quantity')->modify($item, 1);
+            $this->getContainer()->get('sylius.modifier.order')->addToOrder($order, $item);
         }
 
         $this->orderProcessor->process($order);

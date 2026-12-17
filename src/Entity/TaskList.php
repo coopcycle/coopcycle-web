@@ -364,6 +364,26 @@ class TaskList implements TaskCollectionInterface, VersionedCollectionInterface
         $item->setParent($this);
     }
 
+    /**
+     * Doctrine applies `<order-by position>` only when the list is loaded, so
+     * code that renumbers the items in memory must call this, or whatever
+     * reads the list before it is reloaded sees the previous order: the route
+     * computed on flush, the live updates, the API response.
+     *
+     * The collection's own `clear()`, not `$this->clear()`, which would detach
+     * the items: the orphan removal it schedules is cancelled by `add()`.
+     */
+    public function sortItemsByPosition(): void
+    {
+        $items = $this->items->toArray();
+        usort($items, fn(Item $a, Item $b) => $a->getPosition() <=> $b->getPosition());
+
+        $this->items->clear();
+        foreach ($items as $item) {
+            $this->items->add($item);
+        }
+    }
+
     public function appendTask(Task $task) {
         $item = new Item();
         $item->setTask($task);

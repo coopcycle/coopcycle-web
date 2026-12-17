@@ -10,6 +10,7 @@ use AppBundle\Service\SettingsManager;
 use AppBundle\Service\Shift\Compliance\ConstraintTemplates;
 use AppBundle\Service\Shift\Compliance\LegalConfig;
 use AppBundle\Service\Shift\ScheduleGenerator;
+use AppBundle\Service\Shift\TimeTrackingConfig;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
 final class ShiftSettingsProcessor implements ProcessorInterface
@@ -36,6 +37,10 @@ final class ShiftSettingsProcessor implements ProcessorInterface
             $config['serviceLevel'] = max(0.5, min(0.99, $data->serviceLevel));
         }
 
+        if (null !== $data->timeTracking) {
+            $config[TimeTrackingConfig::KEY] = $data->timeTracking;
+        }
+
         $this->settingsManager->set('shift_planning_config', json_encode($config));
         $this->settingsManager->flush();
 
@@ -56,7 +61,8 @@ final class ShiftSettingsProcessor implements ProcessorInterface
                 'template' => $this->legalConfig->getTemplate(),
                 'rules' => $this->legalConfig->getOverrides(),
             ],
-            ConstraintTemplates::TEMPLATES
+            ConstraintTemplates::TEMPLATES,
+            (bool) ($config[TimeTrackingConfig::KEY] ?? false)
         );
     }
 

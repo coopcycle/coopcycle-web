@@ -1,3 +1,9 @@
 knp_paginator:
     template:
+        # KnpPaginatorBundle 6 dropped the Bootstrap 3 templates (only v4 and
+        # v5 ship now), and the admin is still on bootstrap-sass 3. They live
+        # in templates/bundles/KnpPaginatorBundle/, copied verbatim from
+        # v5.9.0, so the markup is unchanged and @KnpPaginator/... still
+        # resolves -- 16 templates reference that path directly. Drop them
+        # once the admin leaves Bootstrap 3.
         pagination: '@KnpPaginator/Pagination/twitter_bootstrap_v3_pagination.html.twig'

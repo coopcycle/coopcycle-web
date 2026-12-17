@@ -2,8 +2,11 @@
 
 namespace AppBundle\MessageHandler;
 
+use AppBundle\Address\StreetAddressParser;
 use AppBundle\Entity\Cyke\Delivery as CykeDelivery;
 use AppBundle\Entity\Delivery;
+use AppBundle\Entity\Store;
+use AppBundle\Entity\Task;
 use AppBundle\Message\DeliveryCreated;
 use AppBundle\OpeningHours\SpatieOpeningHoursRegistry;
 use AppBundle\Service\SettingsManager;
@@ -32,6 +35,7 @@ class CreateCykeDelivery
         private EntityManagerInterface $entityManager,
         private PhoneNumberUtil $phoneNumberUtil,
         private SettingsManager $settingsManager,
+        private StreetAddressParser $streetAddressParser,
         private bool $cykeEnabled = false,
         ?LoggerInterface $logger = null)
     {
@@ -64,42 +68,33 @@ class CreateCykeDelivery
             return;
         }
 
-        $dropoff = $delivery->getDropoff();
-        $address = $dropoff->getAddress();
+        // A task with no address can't be turned into a Cyke "place", so it is
+        // dropped here rather than halfway through building the payload.
+        $tasks = array_filter(
+            [
+                Store::CYKE_TASK_TYPE_PICKUP => $store->sendsCykeTaskType(Store::CYKE_TASK_TYPE_PICKUP) ? $delivery->getPickup() : null,
+                Store::CYKE_TASK_TYPE_DROPOFF => $store->sendsCykeTaskType(Store::CYKE_TASK_TYPE_DROPOFF) ? $delivery->getDropoff() : null,
+            ],
+            fn(?Task $task): bool => null !== $task && null !== $task->getAddress()
+        );
 
-        $telephone = $address->getTelephone();
+        if (empty($tasks)) {
+            $this->logger->warning(sprintf(
+                'Delivery #%d carries none of the tasks configured for Cyke (%s), skipping',
+                $delivery->getId(),
+                implode(', ', $store->getCykeTaskTypes())
+            ));
 
-        // EDIFACT-imported deliveries don't always carry a recipient phone number,
-        // and Cyke requires one — fall back to the platform's own configured
-        // phone number rather than leaving it blank.
-        if (null === $telephone) {
-            $fallback = $this->settingsManager->get('phone_number');
-            if ($fallback instanceof PhoneNumber) {
-                $telephone = $fallback;
-            }
+            return;
         }
 
-        // EDIFACT-imported deliveries (see SyncTransportersCommand) carry no real
-        // time information, only a date — the task's After/Before end up spanning
-        // the whole day, which Cyke rejects (slot already begun/ended, or outside
-        // opening hours). We send a slot that fits the store's configured Cyke
-        // opening hours instead, on the dropoff's calendar date.
-        [$slotStart, $slotEnd] = $this->buildCykeSlot($dropoff->getAfter(), $store->getCykeTimeSlot());
+        // Packages & comments are carried by one task only. The dropoff is what
+        // CoopCycle actually populates (see ImportFromPoint::addPackageToTask),
+        // so we keep using it whenever it's part of what we send, and only fall
+        // back to the pickup for pickup-only stores.
+        $referenceTask = $tasks[Store::CYKE_TASK_TYPE_DROPOFF] ?? $tasks[Store::CYKE_TASK_TYPE_PICKUP];
 
         $payload = [
-            'dropoff' => [
-                'slot_starting_at' => $slotStart->toIso8601String(),
-                'slot_ending_at' => $slotEnd->toIso8601String(),
-                'place' => [
-                    'recipient_name' => $address->getContactName() ?: $address->getName(),
-                    'recipient_phone' => $telephone ? $this->phoneNumberUtil->format($telephone, PhoneNumberFormat::E164) : null,
-                    'company_name' => $address->getCompany(),
-                    'address' => $address->getStreetAddress(),
-                    'postal_code' => $address->getPostalCode(),
-                    'city' => $address->getAddressLocality(),
-                    'address_instructions' => $address->getDescription(),
-                ],
-            ],
             // CoopCycle doesn't track per-delivery package details for every store,
             // and Cyke requires at least one package, so we always send the single
             // default package type configured for the store, with the actual
@@ -108,12 +103,16 @@ class CreateCykeDelivery
             'packages' => [
                 [
                     'package_type_id' => (int) $store->getCykePackageTypeId(),
-                    'amount' => $dropoff->totalPackages() ?: 1,
+                    'amount' => $referenceTask->totalPackages() ?: 1,
                 ],
             ],
-            'comments' => $dropoff->getComments(),
+            'comments' => $referenceTask->getComments(),
             'client_order_reference' => (string) $delivery->getId(),
         ];
+
+        foreach ($tasks as $key => $task) {
+            $payload[$key] = $this->buildTaskPayload($task, $store);
+        }
 
         $this->logger->info(
             sprintf('Sending delivery #%d to Cyke', $delivery->getId()),
@@ -157,6 +156,61 @@ class CreateCykeDelivery
                 ['payload' => $payload]
             );
         }
+    }
+
+    /**
+     * Builds the pickup/dropoff section of a Cyke delivery, i.e. the slot and
+     * the place, out of one of our tasks.
+     */
+    private function buildTaskPayload(Task $task, Store $store): array
+    {
+        $address = $task->getAddress();
+
+        $telephone = $address->getTelephone();
+
+        // EDIFACT-imported deliveries don't always carry a recipient phone number,
+        // and Cyke requires one — fall back to the platform's own configured
+        // phone number rather than leaving it blank.
+        if (null === $telephone) {
+            $fallback = $this->settingsManager->get('phone_number');
+            if ($fallback instanceof PhoneNumber) {
+                $telephone = $fallback;
+            }
+        }
+
+        // EDIFACT-imported deliveries (see SyncTransportersCommand) carry no real
+        // time information, only a date — the task's After/Before end up spanning
+        // the whole day, which Cyke rejects (slot already begun/ended, or outside
+        // opening hours). We send a slot that fits the store's configured Cyke
+        // opening hours instead, on the task's calendar date.
+        [$slotStart, $slotEnd] = $this->buildCykeSlot($task->getAfter(), $store->getCykeTimeSlot());
+
+        // Our addresses are stored "formatted" by the geocoder, i.e. the street
+        // address already contains the postal code, the city and sometimes the
+        // country ("64 Rue Alexandre Dumas, 75011 Paris, France"). Cyke has its
+        // own postal_code & city fields and concatenates them with the address,
+        // so sending the formatted one makes it geocode "… 75011 Paris, France
+        // 75011 Paris" and flag the delivery as "géolocalisation imprécise".
+        // Send the street-level part only.
+        $parsedAddress = $this->streetAddressParser->parse(
+            $address->getStreetAddress(),
+            $address->getPostalCode(),
+            $address->getAddressLocality()
+        );
+
+        return [
+            'slot_starting_at' => $slotStart->toIso8601String(),
+            'slot_ending_at' => $slotEnd->toIso8601String(),
+            'place' => [
+                'recipient_name' => $address->getContactName() ?: $address->getName(),
+                'recipient_phone' => $telephone ? $this->phoneNumberUtil->format($telephone, PhoneNumberFormat::E164) : null,
+                'company_name' => $address->getCompany(),
+                'address' => $parsedAddress->streetAddress,
+                'postal_code' => $parsedAddress->postalCode,
+                'city' => $parsedAddress->city,
+                'address_instructions' => $address->getDescription(),
+            ],
+        ];
     }
 
     /**

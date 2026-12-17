@@ -4,6 +4,8 @@ namespace Tests\AppBundle\Integration\Zelty;
 
 use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Sylius\Product;
+use AppBundle\Entity\Sylius\ProductOption;
+use AppBundle\Entity\Sylius\ProductOptionValue;
 use AppBundle\Entity\Sylius\ProductVariant;
 use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Entity\Sylius\TaxRate;
@@ -13,6 +15,7 @@ use AppBundle\Integration\Zelty\Dto\ZeltyPrice;
 use AppBundle\Integration\Zelty\ZeltyImageMapper;
 use AppBundle\Integration\Zelty\ZeltyMenuMapper;
 use Cocur\Slugify\SlugifyInterface;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\FilterCollection;
 use Doctrine\Persistence\ObjectRepository;
@@ -273,6 +276,71 @@ class ZeltyMenuMapperTest extends TestCase
         $this->assertSame($burger, $value->getProduct());
     }
 
+    /**
+     * The global DisabledFilter hides option values with enabled=false, including from
+     * the "dependsOn" many-to-many collection Doctrine hydrates. Re-importing a catalog
+     * that holds a disabled menu used to re-add a dependency that was already in the
+     * join table, and Postgres rejected the duplicate primary key.
+     */
+    public function testDependencyOnADisabledPartOptionValueIsNotAddedTwice(): void
+    {
+        $filterEnabled = new \stdClass();
+        $filterEnabled->value = true;
+
+        // The part option value already exists in database, and is disabled.
+        $partOptionValue = new ProductOptionValue();
+        $partOptionValue->setFallbackLocale('fr');
+        $partOptionValue->setCurrentLocale('fr');
+        $partOptionValue->setCode('ZMP_BURGER_ZD_BURGER');
+        $partOptionValue->setEnabled(false);
+
+        // The dish option value already depends on it, but the filter hides that.
+        $dishOptionValue = new ProductOptionValue();
+        $dishOptionValue->setFallbackLocale('fr');
+        $dishOptionValue->setCurrentLocale('fr');
+        $dishOptionValue->setCode('ZD_BURGER_CHEESE');
+        $dependsOn = new FilteredDependsOnCollection(
+            fn () => $filterEnabled->value,
+            [$partOptionValue]
+        );
+        $dishOptionValue->setDependsOn($dependsOn);
+
+        $dishOption = new ProductOption();
+        $dishOption->setFallbackLocale('fr');
+        $dishOption->setCurrentLocale('fr');
+        $dishOption->setCode('ZO_CHEESE');
+        $dishOption->addValue($dishOptionValue);
+
+        $reduced = $this->taxCategory('BASE_REDUCED');
+        $burger = $this->dishProduct($reduced);
+        $burger->addOption($dishOption);
+
+        $menu = new ZeltyItem(
+            id: 'ZM5',
+            type: ZeltyItem::TYPE_MENU,
+            name: 'Menu Burger',
+            price: new ZeltyPrice(price: 690),
+            parts: ['ZMP_BURGER'],
+        );
+
+        $mapper = $this->buildMapper(
+            $filterEnabled,
+            ['ZMP_BURGER_ZD_BURGER' => $partOptionValue]
+        );
+
+        $mapper->importMenus(
+            [$menu],
+            ['ZMP_BURGER' => new ZeltyMenuPart(id: 'ZMP_BURGER', name: 'Burger', dishIds: ['ZD_BURGER'])],
+            ['ZD_BURGER' => $burger],
+            [],
+            new LocalBusiness(),
+            'fr',
+        );
+
+        $this->assertCount(1, $dependsOn->unfiltered());
+        $this->assertTrue($filterEnabled->value, 'The filter must be restored afterwards');
+    }
+
     private function dishProduct(TaxCategory $taxCategory): Product
     {
         $product = new Product();
@@ -294,13 +362,27 @@ class ZeltyMenuMapperTest extends TestCase
         return $category;
     }
 
-    private function buildMapper(): ZeltyMenuMapper
+    private function buildMapper(?\stdClass $filterEnabled = null, array $optionValuesByCode = []): ZeltyMenuMapper
     {
         $repository = $this->createMock(ObjectRepository::class);
-        $repository->method('findOneBy')->willReturn(null);
+        $repository->method('findOneBy')->willReturnCallback(
+            fn (array $criteria) => $optionValuesByCode[$criteria['code'] ?? ''] ?? null
+        );
 
         $filters = $this->createMock(FilterCollection::class);
-        $filters->method('isEnabled')->willReturn(false);
+        $filters->method('isEnabled')->willReturnCallback(
+            fn () => null !== $filterEnabled && $filterEnabled->value
+        );
+        $filters->method('disable')->willReturnCallback(function () use ($filterEnabled) {
+            if (null !== $filterEnabled) {
+                $filterEnabled->value = false;
+            }
+        });
+        $filters->method('enable')->willReturnCallback(function () use ($filterEnabled) {
+            if (null !== $filterEnabled) {
+                $filterEnabled->value = true;
+            }
+        });
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repository);
@@ -332,5 +414,34 @@ class ZeltyMenuMapperTest extends TestCase
         $imageMapper = $this->createMock(ZeltyImageMapper::class);
 
         return new ZeltyMenuMapper($productFactory, $variantFactory, $em, $slugify, $imageMapper);
+    }
+}
+
+/**
+ * Stands in for the "dependsOn" collection Doctrine hydrates: while the DisabledFilter
+ * is on, the disabled values it holds are invisible.
+ */
+class FilteredDependsOnCollection extends ArrayCollection
+{
+    private $filterEnabled;
+
+    public function __construct(callable $filterEnabled, array $elements = [])
+    {
+        parent::__construct($elements);
+        $this->filterEnabled = $filterEnabled;
+    }
+
+    public function contains($element): bool
+    {
+        if (($this->filterEnabled)()) {
+            return false;
+        }
+
+        return parent::contains($element);
+    }
+
+    public function unfiltered(): array
+    {
+        return parent::toArray();
     }
 }

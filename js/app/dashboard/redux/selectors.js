@@ -66,6 +66,7 @@ export const selectExpandedTasksGroupsPanelsIds = state => state.logistics.ui.ex
 export const selectTaskToShow = state => state.logistics.ui.taskToShow
 export const selectLoadingTourPanelsIds = state => state.logistics.ui.loadingTourPanelsIds
 export const selectTaskListsLoading = state => state.logistics.ui.taskListsLoading
+export const selectPlannedShiftsSyncing = state => state.logistics.ui.plannedShiftsSyncing === true
 export const selectVehiclesLoading = state => state.logistics.ui.vehiclesLoading
 export const selectTrailersLoading = state => state.logistics.ui.trailersLoading
 export const selectWarehousesLoading = state => state.logistics.ui.warehousesLoading
@@ -103,6 +104,13 @@ export const selectFiltersSetting = state => state.settings.filters
 export const selectMapFiltersSetting = state => state.settings.mapFilters
 export const selectHiddenCouriersSetting = state => state.settings.filters.hiddenCouriers
 export const selectAreToursEnabled = state => state.settings.toursEnabled
+export const selectDashboardView = state => state.settings.dashboardView
+export const selectIsTimelineView = state => state.settings.dashboardView === 'timeline'
+export const selectTimelineZoom = state => state.settings.timelineZoom
+export const selectTimelineFullDay = state => state.settings.timelineFullDay
+export const selectTimelineLocked = state => state.settings.timelineLocked
+
+export const selectIsShiftPlanningEnabled = state => state.config.shiftPlanningEnabled === true
 export const selectIsRecurrenceRulesVisible = state => state.settings.isRecurrenceRulesVisible
 export const selectTaskListGroupMode = state => state.taskListGroupMode
 export const selectSplitDirection = state => state.rightPanelSplitDirection
@@ -507,6 +515,31 @@ export const selectLinkedTasksIds = createSelector(
   (tasks) => {
     const groups = taskUtils.groupLinkedTasks(tasks)
     return Object.keys(groups)
+  }
+)
+
+/**
+ * The deliveries on the board, as the groups of task IRIs that belong together.
+ *
+ * `groupLinkedTasks` keys every member by its own IRI and hands each of them
+ * the same array, so one delivery comes back once per task it holds. This
+ * gives each group once, and only those with something to link.
+ */
+export const selectLinkedTaskGroups = createSelector(
+  taskSelectors.selectAll,
+  (tasks) => {
+    const groups = taskUtils.groupLinkedTasks(tasks)
+    const seen = new Set()
+
+    return Object.values(groups).filter(ids => {
+      if (ids.length < 2 || seen.has(ids.join('|'))) {
+        return false
+      }
+
+      seen.add(ids.join('|'))
+
+      return true
+    })
   }
 )
 

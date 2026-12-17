@@ -3,6 +3,7 @@
 namespace AppBundle\Action\Order;
 
 use AppBundle\Api\Dto\PaymentMethodsOutput;
+use AppBundle\Service\GiftCard\GiftCardManager;
 use AppBundle\Service\PaygreenManager;
 use AppBundle\Service\SettingsManager;
 use Sylius\Component\Payment\Model\PaymentInterface;
@@ -17,6 +18,7 @@ class PaymentMethods
     public function __construct(
         private SettingsManager $settingsManager,
         private PaygreenManager $paygreenManager,
+        private GiftCardManager $giftCardManager,
         bool $cashEnabled,
         bool $edenredEnabled)
     {
@@ -36,7 +38,14 @@ class PaymentMethods
             $output->addMethod('cash_on_delivery');
         }
 
-        if ($this->edenredEnabled && $data->supportsEdenred()) {
+        // A gift card and a meal voucher cannot be combined -- the pair
+        // double-counts the platform fee at invoicing, and GiftCardManager
+        // resolves it by dropping the gift card. Offering the choice here
+        // would let a client pick the one option that silently costs the
+        // customer their gift card.
+        $hasGiftCard = $this->giftCardManager->isApplied($data);
+
+        if (!$hasGiftCard && $this->edenredEnabled && $data->supportsEdenred()) {
             // TODO Also check if balance is > 0
             $output->addMethod('edenred');
         }
@@ -46,14 +55,16 @@ class PaymentMethods
         if ($data->supportsPaygreen()) {
             $paygreenPlatforms = $this->paygreenManager->getEnabledPlatforms($data->getRestaurant()->getPaygreenShopId());
 
-            if (in_array('restoflash', $paygreenPlatforms)) {
-                $output->addMethod('restoflash');
-            }
-            if (in_array('conecs', $paygreenPlatforms)) {
-                $output->addMethod('conecs');
-            }
-            if (in_array('swile', $paygreenPlatforms)) {
-                $output->addMethod('swile');
+            if (!$hasGiftCard) {
+                if (in_array('restoflash', $paygreenPlatforms)) {
+                    $output->addMethod('restoflash');
+                }
+                if (in_array('conecs', $paygreenPlatforms)) {
+                    $output->addMethod('conecs');
+                }
+                if (in_array('swile', $paygreenPlatforms)) {
+                    $output->addMethod('swile');
+                }
             }
             if (in_array('google_pay', $paygreenPlatforms)) {
                 $output->addMethod('google_pay');

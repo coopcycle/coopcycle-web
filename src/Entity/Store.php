@@ -211,6 +211,14 @@ class Store extends LocalBusiness implements TaggableInterface, OrganizationAwar
 
     private ?string $document;
 
+    public const CYKE_TASK_TYPE_PICKUP = 'pickup';
+    public const CYKE_TASK_TYPE_DROPOFF = 'dropoff';
+
+    public const CYKE_TASK_TYPES = [
+        self::CYKE_TASK_TYPE_PICKUP,
+        self::CYKE_TASK_TYPE_DROPOFF,
+    ];
+
     private ?string $cykeUserEmail = null;
 
     private ?string $cykeUserToken = null;
@@ -220,6 +228,15 @@ class Store extends LocalBusiness implements TaggableInterface, OrganizationAwar
     private ?string $cykePackageTypeId = null;
 
     private ?string $cykeTimeSlot = null;
+
+    /**
+     * Which of the delivery's tasks are sent to Cyke. An empty value means the
+     * historical behaviour, i.e. the dropoff only (Cyke then defaults the
+     * pickup to the company's own hub).
+     *
+     * @var string[]
+     */
+    private array $cykeTaskTypes = [];
 
     public function __construct()
     {
@@ -785,5 +802,35 @@ class Store extends LocalBusiness implements TaggableInterface, OrganizationAwar
         $this->cykeTimeSlot = $cykeTimeSlot;
 
         return $this;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getCykeTaskTypes(): array
+    {
+        // Stores configured before this setting existed (and stores that
+        // unchecked everything) keep sending the dropoff only.
+        return empty($this->cykeTaskTypes) ? [self::CYKE_TASK_TYPE_DROPOFF] : $this->cykeTaskTypes;
+    }
+
+    /**
+     * @param string[]|null $cykeTaskTypes
+     */
+    public function setCykeTaskTypes(?array $cykeTaskTypes): Store
+    {
+        // Intersecting with the allowed list (in that order) both rejects
+        // unknown values and keeps the stored order stable.
+        $this->cykeTaskTypes = array_values(array_intersect(
+            self::CYKE_TASK_TYPES,
+            $cykeTaskTypes ?? []
+        ));
+
+        return $this;
+    }
+
+    public function sendsCykeTaskType(string $taskType): bool
+    {
+        return in_array($taskType, $this->getCykeTaskTypes(), true);
     }
 }

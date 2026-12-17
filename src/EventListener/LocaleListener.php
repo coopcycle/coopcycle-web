@@ -60,7 +60,7 @@ class LocaleListener implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return array(
             // must be registered BEFORE the default Locale listener
