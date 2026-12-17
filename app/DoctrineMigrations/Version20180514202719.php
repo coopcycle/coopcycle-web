@@ -5,15 +5,13 @@ namespace Application\Migrations;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\DBAL\Schema\Schema;
 use Ramsey\Uuid\Uuid;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-class Version20180514202719 extends AbstractMigration implements ContainerAwareInterface
+class Version20180514202719 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     private $locale;
 

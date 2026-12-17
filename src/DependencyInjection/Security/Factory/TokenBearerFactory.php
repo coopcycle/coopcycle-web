@@ -27,7 +27,7 @@ class TokenBearerFactory implements AuthenticatorFactoryInterface
         return 'bearer_token';
     }
 
-    public function addConfiguration(NodeDefinition $node)
+    public function addConfiguration(NodeDefinition $node): void
     {
     }
 

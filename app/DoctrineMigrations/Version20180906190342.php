@@ -5,15 +5,13 @@ namespace Application\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Stripe;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20180906190342 extends AbstractMigration implements ContainerAwareInterface
+final class Version20180906190342 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     private $settingsManager;
 

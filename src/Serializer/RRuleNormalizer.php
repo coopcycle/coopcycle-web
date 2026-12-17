@@ -21,17 +21,17 @@ class RRuleNormalizer implements NormalizerInterface, DenormalizerInterface
         return $object->getString();
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Rule;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         return new Rule($data);
     }
 
-    public function supportsDenormalization($data, $type, $format = null): bool
+    public function supportsDenormalization($data, $type, $format = null, array $context = []): bool
     {
         return $type === Rule::class && \is_string($data);
     }

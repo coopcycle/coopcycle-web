@@ -199,7 +199,7 @@ class TaskTest extends TestCase
 
         $validatorBuilder = new ValidatorBuilder();
         $validator = $validatorBuilder
-            ->enableAnnotationMapping()
+            ->enableAttributeMapping()
             ->setConstraintValidatorFactory($factory->reveal())
             ->getValidator();
 

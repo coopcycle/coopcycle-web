@@ -69,7 +69,7 @@ class HubType extends AbstractType
             ]);
     }
 
-    public function finishView(FormView $view, FormInterface $form, array $options)
+    public function finishView(FormView $view, FormInterface $form, array $options): void
     {
         usort($view['restaurants']->children, function (FormView $a, FormView $b) {
 

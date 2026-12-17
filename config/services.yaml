@@ -92,6 +92,12 @@ parameters:
 
 services:
 
+  # Symfony 7 dropped the autowiring alias for the concrete ObjectNormalizer.
+  # The dozen normalizers that inject it do so to get plain object
+  # normalization without re-entering the serializer chain, so widening them
+  # to NormalizerInterface would make them call back into themselves.
+  Symfony\Component\Serializer\Normalizer\ObjectNormalizer: '@serializer.normalizer.object'
+
   _defaults:
     autowire: true
     autoconfigure: true

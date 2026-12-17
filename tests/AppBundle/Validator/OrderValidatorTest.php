@@ -20,6 +20,7 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class OrderValidatorTest extends ConstraintValidatorTestCase
 {
@@ -41,7 +42,7 @@ class OrderValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new OrderValidator(
             $this->priceFormatter->reveal(),

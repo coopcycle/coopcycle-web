@@ -26,7 +26,7 @@ class WoopitDeliveryRequestNormalizer implements NormalizerInterface
         return $this->normalizer->normalize($object, $format, $context);
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $data instanceof QuoteRequest
             && $data->state === QuoteRequest::STATE_CONFIRMED;

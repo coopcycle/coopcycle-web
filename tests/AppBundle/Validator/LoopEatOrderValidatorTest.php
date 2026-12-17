@@ -18,6 +18,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class LoopEatOrderValidatorTest extends ConstraintValidatorTestCase
 {
@@ -40,7 +41,7 @@ class LoopEatOrderValidatorTest extends ConstraintValidatorTestCase
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new LoopEatOrderValidator(
             $this->loopeatClient->reveal(),

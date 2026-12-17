@@ -16,7 +16,7 @@ class FoodtechEnabledAwareLoader extends Loader
     	$this->isFoodtechEnabled = $isFoodtechEnabled;
     }
 
-    public function load(mixed $resource, $type = null)
+    public function load(mixed $resource, ?string $type = null): mixed
     {
         if (true === $this->isLoaded) {
             throw new \RuntimeException('Do not add the "foodtech_enabled_aware" loader twice');
@@ -39,7 +39,7 @@ class FoodtechEnabledAwareLoader extends Loader
         return $routes;
     }
 
-    public function supports(mixed $resource, $type = null): bool
+    public function supports(mixed $resource, ?string $type = null): bool
     {
         return 'foodtech_enabled_aware' === $type;
     }

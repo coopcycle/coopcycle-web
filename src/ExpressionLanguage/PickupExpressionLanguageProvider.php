@@ -53,7 +53,7 @@ class PickupExpressionLanguageProvider implements ExpressionFunctionProviderInte
             // FIXME Need to test compilation
         };
 
-        $hoursEvaluator = function ($arguments, $task, ?string $expression = null): float|bool {
+        $hoursEvaluator = function ($arguments, $task, ?string $expression = null): int|float|bool {
 
             if (null === $expression) {
                 @trigger_error('Not passing an expression as the 2nd argument is deprecated', E_USER_DEPRECATED);
@@ -74,7 +74,7 @@ class PickupExpressionLanguageProvider implements ExpressionFunctionProviderInte
             }
 
             $before = Carbon::instance($task->before);
-            $diff = abs($before->diffInHours($now));
+            $diff = self::wholeFloatToInt(abs($before->diffInHours($now)));
 
             if (null === $expression) {
                 return $diff;
@@ -102,7 +102,7 @@ class PickupExpressionLanguageProvider implements ExpressionFunctionProviderInte
             $after = Carbon::instance($task->after);
             $before = Carbon::instance($task->before);
 
-            $diff = abs($before->diffInHours($after));
+            $diff = self::wholeFloatToInt(abs($before->diffInHours($after)));
 
             if (null === $expression) {
                 return $diff;
@@ -118,5 +118,21 @@ class PickupExpressionLanguageProvider implements ExpressionFunctionProviderInte
             new ExpressionFunction('diff_hours', $hoursCompiler, $hoursEvaluator),
             new ExpressionFunction('time_range_length', $timeRangeLengthCompiler, $timeRangeLengthEvaluator),
         );
+    }
+
+    /**
+     * Carbon 3 returns a float from diffInHours(), and Symfony 7 compares
+     * strictly in the expression language's "in" operator, so a rule reading
+     * "time_range_length(dropoff, 'hours') in 2..8" stopped matching a
+     * three-hour range: 3.0 is not identical to any int in that range. On
+     * Symfony 6.4 the same comparison was loose and matched.
+     *
+     * Returning an int for a whole number restores that, and leaves a
+     * fractional value alone, so 2.5 still compares as it always did with
+     * >, < and in.
+     */
+    private static function wholeFloatToInt(int|float $value): int|float
+    {
+        return is_float($value) && $value == (int) $value ? (int) $value : $value;
     }
 }

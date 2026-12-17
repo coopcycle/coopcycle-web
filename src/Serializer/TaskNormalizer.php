@@ -146,7 +146,7 @@ class TaskNormalizer implements NormalizerInterface, DenormalizerInterface
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof Task;
     }
 
-    public function denormalize($data, $class, $format = null, array $context = array())
+    public function denormalize($data, $class, $format = null, array $context = array()): mixed
     {
         /**
          * FIXME: Avoid using this method in the new code

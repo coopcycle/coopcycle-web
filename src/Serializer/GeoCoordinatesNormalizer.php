@@ -26,7 +26,7 @@ class GeoCoordinatesNormalizer implements NormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof GeoCoordinates;
     }

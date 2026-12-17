@@ -4,15 +4,13 @@ namespace Application\Migrations;
 
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\DBAL\Schema\Schema;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-class Version20180327161806 extends AbstractMigration implements ContainerAwareInterface
+class Version20180327161806 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     const PRODUCT_CODE = 'CPCCL-ODDLVR';
 

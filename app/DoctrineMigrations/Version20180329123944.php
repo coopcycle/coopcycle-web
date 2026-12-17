@@ -5,15 +5,13 @@ namespace Application\Migrations;
 use AppBundle\Entity\Restaurant;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\DBAL\Schema\Schema;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-class Version20180329123944 extends AbstractMigration implements ContainerAwareInterface
+class Version20180329123944 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     const BATCH_SIZE = 20;
 

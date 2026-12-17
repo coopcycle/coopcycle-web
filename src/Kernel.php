@@ -38,13 +38,27 @@ class Kernel extends BaseKernel
      */
     public function getProjectDir(): string
     {
+        // Absolute, always: a relative value here makes the config globs in
+        // MicroKernelTrait match nothing on Symfony 7, so the container is
+        // built from bundle defaults and the first bundle to require an
+        // option reports it missing -- pointing at config that is in fact
+        // present and correct. See the note in bin/console.
         if (isset($_ENV['APP_PROJECT_DIR'])) {
-            return $_ENV['APP_PROJECT_DIR'];
+            return $this->toAbsoluteDir($_ENV['APP_PROJECT_DIR']);
         } elseif (isset($_SERVER['APP_PROJECT_DIR'])) {
-            return $_SERVER['APP_PROJECT_DIR'];
+            return $this->toAbsoluteDir($_SERVER['APP_PROJECT_DIR']);
         }
 
         return parent::getProjectDir();
+    }
+
+    private function toAbsoluteDir(string $dir): string
+    {
+        if (str_starts_with($dir, '/')) {
+            return $dir;
+        }
+
+        return realpath($dir) ?: $dir;
     }
 
     /**

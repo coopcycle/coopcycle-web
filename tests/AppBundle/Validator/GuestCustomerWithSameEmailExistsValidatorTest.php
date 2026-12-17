@@ -10,6 +10,7 @@ use AppBundle\Security\Canonicalizer;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
 
 class GuestCustomerWithSameEmailExistsValidatorTest extends ConstraintValidatorTestCase
 {
@@ -24,7 +25,7 @@ class GuestCustomerWithSameEmailExistsValidatorTest extends ConstraintValidatorT
         parent::setUp();
     }
 
-    protected function createValidator()
+    protected function createValidator(): ConstraintValidatorInterface
     {
         return new GuestCustomerWithSameEmailExistsValidator(
             new Canonicalizer(),

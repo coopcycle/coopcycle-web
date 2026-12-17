@@ -5,15 +5,13 @@ namespace Application\Migrations;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\DBAL\Schema\Schema;
 use libphonenumber\NumberParseException;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-class Version20180530092507 extends AbstractMigration implements ContainerAwareInterface
+class Version20180530092507 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     public function up(Schema $schema) : void
     {

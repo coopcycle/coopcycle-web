@@ -43,9 +43,7 @@ class CheckoutCustomerType extends AbstractType
                     'translation_domain' => 'NucleosProfileBundle',
                     'constraints' => [
                         new Assert\NotBlank(),
-                        new Assert\Email([
-                            'mode' => Assert\Email::VALIDATION_MODE_STRICT,
-                        ]),
+                        new Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT),
                         new AssertUserWithSameEmailNotExists(),
                     ],
                     'help' => 'form.email.help',

@@ -12,7 +12,7 @@ class StoreTest extends TestCase
     public function testPackagesRequiredNeedsPackageSet(): void
     {
         $validator = (new ValidatorBuilder())
-            ->enableAnnotationMapping()
+            ->enableAttributeMapping()
             ->getValidator();
 
         $store = new Store();

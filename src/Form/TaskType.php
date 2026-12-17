@@ -214,7 +214,7 @@ class TaskType extends AbstractType
         $resolver->setAllowedTypes('with_package_set', ['null', PackageSet::class]);
     }
 
-    public function finishView(FormView $view, FormInterface $form, array $options)
+    public function finishView(FormView $view, FormInterface $form, array $options): void
     {
         $taskType = strtolower($view->vars['value']->getType());
 

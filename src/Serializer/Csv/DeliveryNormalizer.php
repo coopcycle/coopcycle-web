@@ -59,7 +59,7 @@ class DeliveryNormalizer implements NormalizerInterface
         ];
     }
 
-    public function supportsNormalization($data, $format = null): bool
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         return 'csv' === $format && $data instanceof Delivery;
     }

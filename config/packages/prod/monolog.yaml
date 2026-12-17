@@ -11,9 +11,10 @@ monolog:
             type: fingers_crossed
             action_level: error
             handler: default_file
-            excluded_404s:
-              # regex: exclude all 404 errors from the logs
-              - ^/
+            # Symfony 7 / monolog-bundle dropped excluded_404s. The regex below
+            # matched every path, so this is the same rule said directly.
+            excluded_http_codes:
+              - 404
         default_file:
             type: rotating_file
             path: "%env(APP_LOG_DIR)%/%kernel.environment%.log"

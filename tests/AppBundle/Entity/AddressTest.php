@@ -11,7 +11,7 @@ class AddressTest extends TestCase
     protected function setUp(): void
     {
         $this->validator = Validation::createValidatorBuilder()
-            ->enableAnnotationMapping()
+            ->enableAttributeMapping()
             ->getValidator();
     }
 

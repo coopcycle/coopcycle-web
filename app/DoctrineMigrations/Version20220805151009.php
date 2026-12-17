@@ -7,16 +7,14 @@ namespace Application\Migrations;
 use AppBundle\Entity\Package;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20220805151009 extends AbstractMigration implements ContainerAwareInterface
+final class Version20220805151009 extends AbstractMigration
 {
-    use ContainerAwareTrait;
+    use LegacyContainerAware;
 
     public function getDescription(): string
     {

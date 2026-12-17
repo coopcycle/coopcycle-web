@@ -55,4 +55,3 @@ twig:
         invitation_link_provider: '@AppBundle\Service\InvitationLinkProviderService'
         paygreen_environment: '%env(PAYGREEN_ENVIRONMENT)%'
 
-    exception_controller: null
