@@ -46,6 +46,20 @@ class SubcontractorClient
      * @throws RequestAlreadyAcceptedException
      * @throws ExceptionInterface when the subcontractor can't be reached, or answers an error
      */
+    /**
+     * The request as the subcontractor sees it: its state and the status of each task, by our reference.
+     *
+     * @return array<string,mixed> state, rejectionReason, and tasks: a list of {ref, status}
+     *
+     * @throws ExceptionInterface
+     */
+    public function get(Subcontract $subcontract): array
+    {
+        $path = sprintf('%s/%d', self::REQUESTS_PATH, $subcontract->getRemoteId());
+
+        return $this->call($subcontract->getSubcontractor(), 'GET', $path);
+    }
+
     public function withdraw(Subcontract $subcontract): array
     {
         $subcontractor = $subcontract->getSubcontractor();

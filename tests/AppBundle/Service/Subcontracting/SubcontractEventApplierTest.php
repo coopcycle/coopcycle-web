@@ -18,6 +18,7 @@ use AppBundle\Service\LiveUpdates;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAcceptedException;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
 use AppBundle\Service\Subcontracting\SubcontractEventApplier;
+use AppBundle\Service\Subcontracting\SubcontractHistory;
 use AppBundle\Service\Subcontracting\TaskImageCopier;
 use AppBundle\Service\TaskManager;
 use libphonenumber\PhoneNumberUtil;
@@ -41,6 +42,7 @@ class SubcontractEventApplierTest extends TestCase
     private ObjectProphecy $taskImageCopier;
     private ObjectProphecy $createIncident;
     private ObjectProphecy $liveUpdates;
+    private ObjectProphecy $history;
 
     protected function setUp(): void
     {
@@ -66,6 +68,7 @@ class SubcontractEventApplierTest extends TestCase
         $this->createIncident = $this->prophesize(CreateIncident::class);
         $this->createIncident->__invoke(Argument::cetera())->willReturnArgument(0);
         $this->liveUpdates = $this->prophesize(LiveUpdates::class);
+        $this->history = $this->prophesize(SubcontractHistory::class);
     }
 
     // ----------------------------------------------------------------------
@@ -88,6 +91,7 @@ class SubcontractEventApplierTest extends TestCase
         $this->assertSame('No courier left', $this->subcontract->getRejectionReason());
         $this->assertNull($this->delivery->getPickup()->getSubcontract());
         $this->liveUpdates->toDispatchers(Argument::type(SubcontractReturned::class))->shouldHaveBeenCalledOnce();
+        $this->history->returned($this->subcontract)->shouldHaveBeenCalledOnce();
     }
 
     public function testARejectionAfterWeTookTheTasksBackChangesNothing(): void
@@ -98,6 +102,7 @@ class SubcontractEventApplierTest extends TestCase
 
         $this->assertSame(SubcontractState::EXPIRED, $this->subcontract->getState());
         $this->liveUpdates->toDispatchers(Argument::any())->shouldNotHaveBeenCalled();
+        $this->history->returned(Argument::any())->shouldNotHaveBeenCalled();
     }
 
     public function testAReleaseGivesTheTasksBackAndTellsTheDispatchers(): void
@@ -110,6 +115,7 @@ class SubcontractEventApplierTest extends TestCase
         $this->assertSame('Courier sick', $this->subcontract->getRejectionReason());
         $this->assertNull($this->delivery->getDropoff()->getSubcontract());
         $this->liveUpdates->toDispatchers(Argument::type(SubcontractReturned::class))->shouldHaveBeenCalledOnce();
+        $this->history->returned($this->subcontract)->shouldHaveBeenCalledOnce();
     }
 
     public function testACancelWeAlreadyAppliedChangesNothing(): void
@@ -270,6 +276,7 @@ class SubcontractEventApplierTest extends TestCase
             $this->taskImageCopier->reveal(),
             $this->createIncident->reveal(),
             $this->liveUpdates->reveal(),
+            $this->history->reveal(),
             new NullLogger(),
         );
 

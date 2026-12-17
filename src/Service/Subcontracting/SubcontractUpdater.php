@@ -15,8 +15,10 @@ use Psr\Log\LoggerInterface;
  */
 class SubcontractUpdater
 {
-    public function __construct(private LoggerInterface $subcontractingLogger)
-    {
+    public function __construct(
+        private SubcontractHistory $history,
+        private LoggerInterface $subcontractingLogger,
+    ) {
     }
 
     /**
@@ -39,6 +41,10 @@ class SubcontractUpdater
             'withdrawn' => $subcontract->withdraw(),
             default => null,
         };
+
+        if (!$subcontract->isPending() && !$subcontract->isAccepted()) {
+            $this->history->returned($subcontract);
+        }
 
         $this->subcontractingLogger->info(sprintf('Subcontract is %s', $subcontract->getState()->value), [
             'subcontractor' => $subcontract->getSubcontractor()->getHost(),

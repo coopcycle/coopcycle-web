@@ -36,6 +36,7 @@ class SubcontractEventApplier
         private TaskImageCopier $taskImageCopier,
         private CreateIncident $createIncident,
         private LiveUpdates $liveUpdates,
+        private SubcontractHistory $history,
         private LoggerInterface $subcontractingLogger,
     ) {
     }
@@ -82,6 +83,7 @@ class SubcontractEventApplier
 
         $subcontract->reject($event->getData()['reason'] ?? '', $event->getOccurredAt());
         $this->liveUpdates->toDispatchers(new SubcontractReturned($subcontract));
+        $this->history->returned($subcontract);
         $this->logApplied($event);
     }
 
@@ -96,6 +98,7 @@ class SubcontractEventApplier
 
         $subcontract->release($event->getData()['reason'] ?? '');
         $this->liveUpdates->toDispatchers(new SubcontractReturned($subcontract));
+        $this->history->returned($subcontract);
         $this->logApplied($event);
     }
 
@@ -115,6 +118,7 @@ class SubcontractEventApplier
 
         $subcontract->cancel();
         $this->liveUpdates->toDispatchers(new SubcontractReturned($subcontract));
+        $this->history->returned($subcontract);
         $this->logApplied($event);
     }
 

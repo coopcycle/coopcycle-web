@@ -38,7 +38,7 @@ class RequestCanceller
      */
     public function cancel(SubcontractRequest $request): void
     {
-        $this->locker->whileAccepted($request, function (SubcontractRequest $request): void {
+        $this->whileAccepted($request, function (SubcontractRequest $request): void {
             $request->cancel();
             $this->cancelTasks($request);
         });
@@ -54,7 +54,7 @@ class RequestCanceller
      */
     public function release(SubcontractRequest $request, string $reason): void
     {
-        $this->locker->whileAccepted($request, function (SubcontractRequest $request) use ($reason): void {
+        $this->whileAccepted($request, function (SubcontractRequest $request) use ($reason): void {
             $request->release($reason);
             $this->cancelTasks($request);
         });
@@ -62,6 +62,29 @@ class RequestCanceller
         $this->notifier->requestReleased($request);
 
         $this->subcontractingLogger->info('Subcontract request given back to the contractor', $this->getLogContext($request));
+    }
+
+    /**
+     * Cancelling the last task cancels the order, through a Messenger handler:
+     * our subcontractor's refusal then comes wrapped, and must stay a 409.
+     *
+     * @param callable(SubcontractRequest):void $change
+     *
+     * @throws ConflictHttpException
+     */
+    private function whileAccepted(SubcontractRequest $request, callable $change): void
+    {
+        try {
+            $this->locker->whileAccepted($request, $change);
+        } catch (\Throwable $e) {
+            for ($cause = $e; null !== $cause; $cause = $cause->getPrevious()) {
+                if ($cause instanceof ConflictHttpException) {
+                    throw $cause;
+                }
+            }
+
+            throw $e;
+        }
     }
 
     private function cancelTasks(SubcontractRequest $request): void
