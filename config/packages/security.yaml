@@ -77,6 +77,13 @@ security:
             stateless: true
             security: false
 
+        # Calls from contractor coops, with an ApiApp of their store
+        api_subcontracting_requests:
+            pattern:   ^/api/subcontracting/requests
+            methods: [ GET, POST ]
+            stateless: true
+            bearer_token: true
+
         api_deliveries:
             pattern:   ^/api/deliveries
             methods: [ GET, POST, PUT, DELETE ]

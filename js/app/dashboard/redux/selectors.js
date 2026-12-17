@@ -104,6 +104,9 @@ export const selectFiltersSetting = state => state.settings.filters
 export const selectMapFiltersSetting = state => state.settings.mapFilters
 export const selectHiddenCouriersSetting = state => state.settings.filters.hiddenCouriers
 export const selectAreToursEnabled = state => state.settings.toursEnabled
+
+export const selectIsSubcontractingEnabled = state => Boolean(state.config.subcontractingEnabled)
+
 export const selectDashboardView = state => state.settings.dashboardView
 export const selectIsTimelineView = state => state.settings.dashboardView === 'timeline'
 export const selectTimelineZoom = state => state.settings.timelineZoom

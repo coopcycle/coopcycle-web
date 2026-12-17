@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AppBundle\Entity\Subcontracting;
 
+use AppBundle\Entity\Task;
 use AppBundle\Entity\Zone;
+use AppBundle\Utils\PostalCodeFilter;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
@@ -85,5 +87,19 @@ class AcceptanceRule
         $this->postalCodes = $postalCodes;
 
         return $this;
+    }
+
+    public function matches(Task $dropoff): bool
+    {
+        $address = $dropoff->getAddress();
+
+        $zones = $this->zones->toArray();
+        $isInZone = empty($zones)
+            || !empty(array_filter($zones, fn(Zone $zone) => $zone->containsAddress($address)));
+
+        $postalCodes = new PostalCodeFilter($this->postalCodes);
+        $hasPostalCode = !$postalCodes->isEnabled() || $postalCodes->matches($address->getPostalCode());
+
+        return $isInZone && $hasPostalCode;
     }
 }

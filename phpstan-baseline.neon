@@ -187,6 +187,12 @@ parameters:
 			path: src/Entity/Subcontracting/Contractor.php
 
 		-
+			message: '#^Property AppBundle\\Entity\\Subcontracting\\SubcontractRequest\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Subcontracting/SubcontractRequest.php
+
+		-
 			message: '#^Property AppBundle\\Entity\\Subcontracting\\Subcontractor\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
 			identifier: property.unusedType
 			count: 1

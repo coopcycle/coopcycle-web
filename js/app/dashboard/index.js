@@ -89,6 +89,7 @@ async function start(tasksRequest, tasksListsRequest, toursRequest) {
       exportEnabled: dashboardEl.dataset.exportEnabled,
       initialTask: initialTask,
       precogEnabled: dashboardEl.dataset.precogEnabled === 'true',
+      subcontractingEnabled: dashboardEl.dataset.subcontractingEnabled === 'true',
       shiftPlanningEnabled: dashboardEl.dataset.shiftPlanningEnabled === 'true',
     },
     tracking: {

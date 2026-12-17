@@ -9,6 +9,7 @@ import Task from './Task'
 import TaskGroup from './TaskGroup'
 import RecurrenceRule from './RecurrenceRule'
 import UnassignedTasksPopoverContent from './UnassignedTasksPopoverContent'
+import { SubcontractRequests } from './SubcontractRequests'
 import {
   setTaskListGroupMode,
   setCurrentRecurrenceRule,
@@ -27,6 +28,7 @@ import {
   selectIsTourDragging,
   selectOrderOfUnassignedTasks,
   selectUnassignedTasksLoading,
+  selectIsSubcontractingEnabled,
 } from '../redux/selectors'
 import { getDroppableListStyle } from '../utils'
 import clsx from 'clsx'
@@ -104,6 +106,7 @@ export const UnassignedTasks = () => {
   const isTourDragging = useSelector(selectIsTourDragging)
   const unassignedTasksIdsOrder = useSelector(selectOrderOfUnassignedTasks)
   const unassignedTasksLoading = useSelector(selectUnassignedTasksLoading)
+  const isSubcontractingEnabled = useSelector(selectIsSubcontractingEnabled)
 
   // waiting for https://github.com/coopcycle/coopcycle-web/issues/4196 to resolve to bring this code back to life
   // handle manual sorting of tasks into the unassigned column
@@ -144,6 +147,7 @@ export const UnassignedTasks = () => {
           opacity: unassignedTasksLoading ? 0.7 : 1,
           pointerEvents: unassignedTasksLoading ? 'none' : 'initial',
         }}>
+        {isSubcontractingEnabled ? <SubcontractRequests /> : null}
         {isRecurrenceRulesVisible &&
           recurrenceRules.map((rrule, index) => (
             <RecurrenceRule
