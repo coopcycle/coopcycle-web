@@ -431,6 +431,10 @@ services:
     arguments:
       $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
 
+  AppBundle\Command\ReconcileSubcontractsCommand:
+    arguments:
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+
   AppBundle\Service\Loyalty\LoyaltyProgramStatus:
     arguments:
       $envEnabled: '%env(bool:LOYALTY_PROGRAM_ENABLED)%'

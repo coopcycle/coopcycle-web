@@ -53,6 +53,10 @@ class BaseProvider implements ScheduleProviderInterface
                 RecurringMessage::cron('43 * * * *', new RunCommandMessage('coopcycle:gift-cards:settle-pending')),
                 // A backstop for the suppression webhooks Postmark couldn't deliver.
                 RecurringMessage::cron('47 4 * * *', new RunCommandMessage('coopcycle:marketing:sync-suppressions')),
+                // A backstop for the events a subcontractor couldn't deliver: a
+                // delivery is done within hours, so a lost "done" must not wait
+                // for the night. Without subcontracting, the command does nothing.
+                RecurringMessage::cron('*/15 * * * *', new RunCommandMessage('coopcycle:subcontracting:reconcile')),
             )
             // Without this, two workers consuming the schedule would each get
             // their own trigger, and a campaign would go out twice.
