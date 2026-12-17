@@ -232,6 +232,26 @@ class Subcontract
     }
 
     /**
+     * We cancelled the delivery before the subcontractor picked it up.
+     *
+     * The cancelled tasks keep pointing at the subcontract. When only some of
+     * them are cancelled, the others come back to us: the subcontractor does
+     * all of a delivery or nothing.
+     */
+    public function cancel(Task ...$cancelled): void
+    {
+        $this->assertAccepted();
+
+        $this->state = SubcontractState::CANCELLED;
+
+        foreach ($this->tasks as $task) {
+            if ($task->getSubcontract() === $this && !in_array($task, $cancelled, true)) {
+                $task->setSubcontract(null);
+            }
+        }
+    }
+
+    /**
      * Every task we handed over is done. The tasks keep pointing at the
      * subcontract: they were done by the subcontractor.
      */
