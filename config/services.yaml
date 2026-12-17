@@ -1183,6 +1183,9 @@ services:
   # which records the assignments (priority 40, see the attribute)
   AppBundle\Doctrine\EventSubscriber\SubcontractAssignmentSubscriber: ~
 
+  # Before TaskSubscriber, which records the cancellations (priority 40, see the attribute)
+  AppBundle\Doctrine\EventSubscriber\ContractorTaskCancellationSubscriber: ~
+
   # Tells the dispatch boards when a subcontract changes state
   AppBundle\Doctrine\EventSubscriber\SubcontractLiveUpdateSubscriber: ~
 

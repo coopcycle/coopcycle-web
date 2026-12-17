@@ -699,3 +699,63 @@ Feature: Subcontracting
       """
     Then the response status code should be 409
     And the JSON node "hydra:description" should be equal to "Cette livraison est déjà récupérée : elle ne peut plus être rendue à Acme."
+
+  Scenario: A dispatcher can't simply cancel a delivery we do for a contractor
+    Given the contractor of the store "Acme" accepts the postal codes "75" automatically
+    When I add "Content-Type" header equal to "application/json"
+    And I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests" with body:
+      """
+      {
+        "remoteId": "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01",
+        "chain": ["a.coopcycle.org"],
+        "price": 1000,
+        "currency": "EUR",
+        "expiresAt": "2026-12-07T09:30:00+01:00",
+        "tasks": [
+          {
+            "ref": "a.coopcycle.org/tasks/1",
+            "type": "PICKUP",
+            "address": {
+              "streetAddress": "24, Rue de la Paix Paris",
+              "postalCode": "75002",
+              "geo": { "latitude": 48.870473, "longitude": 2.331933 }
+            },
+            "before": "2026-12-07T11:00:00+01:00"
+          },
+          {
+            "ref": "a.coopcycle.org/tasks/2",
+            "type": "DROPOFF",
+            "address": {
+              "streetAddress": "48, Rue de Rivoli Paris",
+              "postalCode": "75004",
+              "geo": { "latitude": 48.857127, "longitude": 2.354766 }
+            },
+            "before": "2026-12-07T12:00:00+01:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the JSON node "state" should be equal to "accepted"
+    Given the user "dispatcher" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "dispatcher" sends a "PUT" request to "/api/tasks/2/cancel" with body:
+      """
+      {}
+      """
+    Then the response status code should be 409
+    And the JSON node "hydra:description" should be equal to "Cette livraison est faite pour Acme : rendez-la depuis le tableau de dispatch, pour que la coop soit prévenue."
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "dispatcher" sends a "PUT" request to "/api/tasks/cancel" with body:
+      """
+      {
+        "tasks": ["/api/tasks/1", "/api/tasks/2"]
+      }
+      """
+    Then the response status code should be 200
+    And the JSON node "success" should have 0 elements
+    And the JSON node "failed./api/tasks/1" should be equal to "Cette livraison est faite pour Acme : rendez-la depuis le tableau de dispatch, pour que la coop soit prévenue."
+    And the tasks of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" should have status "TODO"

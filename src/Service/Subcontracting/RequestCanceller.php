@@ -15,6 +15,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  * it up: the contractor cancels it, or one of our dispatchers gives it back.
  * Our tasks are cancelled either way.
  *
+ * Cancelling those tasks any other way is refused, see ContractorTaskGuard.
+ *
  * @see docs/subcontracting.md
  */
 class RequestCanceller

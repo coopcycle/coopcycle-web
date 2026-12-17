@@ -2612,6 +2612,7 @@ subcontracting.send.error.started: "Seule une livraison dont toutes les tâches 
 subcontracting.send.error.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Un incident a été ouvert sur son retrait."
 subcontracting.release.error.picked_up: "Cette livraison est déjà récupérée : elle ne peut plus être rendue à %contractor%."
 subcontracting.release.error.not_accepted: "Cette livraison n'est plus faite pour %contractor%."
+subcontracting.cancel.error.done_for_contractor: "Cette livraison est faite pour %contractor% : rendez-la depuis le tableau de dispatch, pour que la coop soit prévenue."
 form.subcontracting.subcontractor.enabled.label: Confier des livraisons à cette coopérative
 form.subcontracting.subcontractor.enabled.help: Décochez pour suspendre l'envoi sans perdre la configuration.
 form.subcontracting.contractor.enabled.label: Accepter les demandes de cette coopérative
