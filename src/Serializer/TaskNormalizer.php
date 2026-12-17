@@ -89,6 +89,8 @@ class TaskNormalizer implements NormalizerInterface, DenormalizerInterface
                 $data['subcontract'] = [
                     'state' => $subcontract->getState()->value,
                     'subcontractor' => $subcontract->getSubcontractor()->getName(),
+                    // Until then the tasks come back to us if it hasn't answered
+                    'expiresAt' => $subcontract->getExpiresAt()?->format(\DateTimeInterface::ATOM),
                 ];
             }
 

@@ -16,7 +16,8 @@ use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
  * Sends the tasks of a subcontract to the dispatch boards when it is created
- * or changes state, so "Awaiting Coop B" becomes "Coop B" or goes away.
+ * or changes state, so "Awaiting Coop B" becomes "Coop B" or goes away,
+ * and the dispatchers are told when it is refused, expires or comes back.
  *
  * An acceptance changes no field of the tasks, so no "task:updated" is sent
  * for them: this is what the board needs instead. Subcontracts change in many
@@ -63,6 +64,13 @@ class SubcontractLiveUpdateSubscriber
 
         foreach ($changed as $subcontract) {
             $this->liveUpdates->toDispatchers(new SubcontractUpdated(), [
+                // For the board to tell what happened ("Coop B refused delivery #12: …")
+                'subcontract' => [
+                    'state' => $subcontract->getState()->value,
+                    'subcontractor' => $subcontract->getSubcontractor()->getName(),
+                    'delivery' => $subcontract->getDelivery()->getId(),
+                    'reason' => $subcontract->getRejectionReason(),
+                ],
                 'tasks' => array_map(
                     fn (Task $task): array => $this->normalizer->normalize($task, 'jsonld', ['groups' => ['task', 'delivery', 'address']]),
                     $subcontract->getTasks(),

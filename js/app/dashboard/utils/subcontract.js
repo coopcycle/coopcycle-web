@@ -17,3 +17,40 @@ export function isDoneBySubcontractor(task) {
 export function isForContractor(task) {
   return Boolean(task?.metadata?.subcontract_ref)
 }
+
+// What the board says when a delivery we sent comes back, or is taken.
+// The tasks are back in "unassigned" on their own: this says why, and that
+// someone has to assign them again. No toast for our own sending or withdrawal.
+const RETURNED_STATES = ['rejected', 'expired', 'released']
+
+export function subcontractNotice(subcontract) {
+  switch (subcontract?.state) {
+    case 'accepted':
+      return { type: 'success', key: 'ADMIN_DASHBOARD_SUBCONTRACT_ACCEPTED' }
+    case 'rejected':
+      return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_REJECTED' }
+    case 'expired':
+      return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_EXPIRED' }
+    case 'released':
+      return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_RELEASED' }
+    default:
+      return null
+  }
+}
+
+export function isReturnedToUs(subcontract) {
+  return RETURNED_STATES.includes(subcontract?.state)
+}
+
+// The backend explains a refusal it expects (400, 409) in the dispatcher's
+// language. Anything else (a crash, the network) gets our own words.
+export function subcontractingErrorMessage(error, fallback) {
+  const status = error?.response?.status
+  const description = error?.response?.data?.['hydra:description']
+
+  if ([400, 409].includes(status) && description) {
+    return description
+  }
+
+  return fallback
+}

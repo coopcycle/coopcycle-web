@@ -1204,6 +1204,9 @@ services:
   # Tells the dispatch boards when a subcontract changes state
   AppBundle\Doctrine\EventSubscriber\SubcontractLiveUpdateSubscriber: ~
 
+  # Tells the dispatch boards when a request from a contractor comes in or is answered
+  AppBundle\Doctrine\EventSubscriber\SubcontractRequestLiveUpdateSubscriber: ~
+
   AppBundle\Doctrine\EventSubscriber\TaskSubscriber:
     tags:
       - { name: monolog.logger, channel: coopcycle.logistics }

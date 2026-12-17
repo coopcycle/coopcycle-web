@@ -2,6 +2,7 @@ import _ from 'lodash'
 import moment from 'moment'
 import { toast } from 'react-toastify'
 import i18next from 'i18next'
+import { subcontractingErrorMessage } from '../utils/subcontract'
 
 import { taskComparator, isInDateRange, withoutItemsIRIs } from './utils'
 import {
@@ -2227,7 +2228,7 @@ export function sendToSubcontractor(tasks, subcontractor) {
         dispatch(closeSendToSubcontractorModal())
       })
       .catch((error) => {
-        throw new Error(error.response?.data?.['hydra:description'] ?? error.message)
+        throw new Error(subcontractingErrorMessage(error, i18next.t('ADMIN_DASHBOARD_SEND_TO_SUBCONTRACTOR_ERROR')))
       })
   }
 }
@@ -2264,7 +2265,7 @@ export function giveBackToContractor(task, reason) {
         dispatch(closeGiveBackToContractorModal())
       })
       .catch((error) => {
-        throw new Error(error.response?.data?.['hydra:description'] ?? error.message)
+        throw new Error(subcontractingErrorMessage(error, i18next.t('ADMIN_DASHBOARD_GIVE_BACK_TO_CONTRACTOR_ERROR')))
       })
   }
 }

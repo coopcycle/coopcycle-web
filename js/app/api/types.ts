@@ -386,6 +386,11 @@ export type TaskSubcontract = {
 export type Subcontractor = JsonLdEntity & {
   id: number;
   name: string;
+  priceMode: 'share' | 'subcontractor_pricing';
+  // Whole percents of our price before tax, when priceMode is 'share'
+  sharePercent: number | null;
+  // Minutes it has to answer a request
+  acceptTimeout: number;
 };
 
 export type Delivery = JsonLdEntity & {

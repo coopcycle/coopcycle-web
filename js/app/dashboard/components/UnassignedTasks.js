@@ -10,6 +10,7 @@ import TaskGroup from './TaskGroup'
 import RecurrenceRule from './RecurrenceRule'
 import UnassignedTasksPopoverContent from './UnassignedTasksPopoverContent'
 import { SubcontractRequests } from './SubcontractRequests'
+import { isDoneBySubcontractor } from '../utils/subcontract'
 import {
   setTaskListGroupMode,
   setCurrentRecurrenceRule,
@@ -52,6 +53,40 @@ const StandaloneTasks = ({ tasks, offset }) => {
       />
     )
   })
+}
+
+// Tasks a partner coop accepted: its couriers do them, there is nothing to
+// assign. They are kept apart, folded, so "unassigned" stays a to-do list.
+const DoneBySubcontractorTasks = ({ tasks }) => {
+  const { t } = useTranslation()
+  const [isOpen, setIsOpen] = useState(false)
+
+  if (tasks.length === 0) {
+    return null
+  }
+
+  return (
+    <div className="dashboard__subcontracted" data-testid="done-by-subcontractor-tasks">
+      <a
+        href="#"
+        className="dashboard__subcontracted__toggle"
+        onClick={e => {
+          e.preventDefault()
+          setIsOpen(!isOpen)
+        }}>
+        <i className={`fa fa-fw fa-caret-${isOpen ? 'down' : 'right'}`}></i>
+        <i className="fa fa-handshake-o mr-1"></i>
+        {t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTORS', { count: tasks.length })}
+      </a>
+      {isOpen ? (
+        <div className="list-group m-0">
+          {tasks.map(task => (
+            <Task taskId={task['@id']} key={task['@id']} taskWithoutDrag />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 const Buttons = () => {
@@ -107,6 +142,8 @@ export const UnassignedTasks = () => {
   const unassignedTasksIdsOrder = useSelector(selectOrderOfUnassignedTasks)
   const unassignedTasksLoading = useSelector(selectUnassignedTasksLoading)
   const isSubcontractingEnabled = useSelector(selectIsSubcontractingEnabled)
+
+  const [doneBySubcontractor, toAssign] = _.partition(standaloneTasks, isDoneBySubcontractor)
 
   // waiting for https://github.com/coopcycle/coopcycle-web/issues/4196 to resolve to bring this code back to life
   // handle manual sorting of tasks into the unassigned column
@@ -215,7 +252,7 @@ export const UnassignedTasks = () => {
                   })}
                   style={getDroppableListStyle(snapshot.isDraggingOver)}>
                   <StandaloneTasks
-                    tasks={standaloneTasks}
+                    tasks={toAssign}
                     unassignedTasksIdsOrder={unassignedTasksIdsOrder}
                     offset={0}
                   />
@@ -225,6 +262,7 @@ export const UnassignedTasks = () => {
             </div>
           )}
         </Droppable>
+        <DoneBySubcontractorTasks tasks={doneBySubcontractor} />
       </div>
     </div>
   )

@@ -5,7 +5,6 @@ import moment from 'moment'
 import { useContextMenu } from 'react-contexify'
 import _ from 'lodash'
 import { Draggable } from "@hello-pangea/dnd"
-import { Tag } from 'antd'
 
 
 import { setCurrentTask, toggleTask, selectTask, selectTasksByIds } from '../redux/actions'
@@ -14,7 +13,8 @@ import { selectSelectedDate, selectTasksWithColor } from '../../coopcycle-fronte
 
 import { addressAsText } from '../utils'
 import TaskEta from './TaskEta'
-import { isAwaitingSubcontractor, isDoneBySubcontractor } from '../utils/subcontract'
+import { isAwaitingSubcontractor, isDoneBySubcontractor, isForContractor } from '../utils/subcontract'
+import { useNow } from '../utils/useNow'
 import { getTaskPackages, getTaskVolumeUnits, selectTaskById } from '../../../shared/src/logistics/redux/selectors'
 import { formatVolumeUnits, formatWeight } from '../redux/utils'
 import { toast } from 'react-toastify'
@@ -109,29 +109,58 @@ const TaskTags = ({ task }) => {
   return null
 }
 
-// "Awaiting Coop B" until it answers, then "Coop B": its couriers do the task
+// Who else is in the delivery, kept as small as the tag dots next to it:
+// "⏱ Coop B · 12 min" until it answers, then "🤝 Coop B": its couriers do the task.
+// At the subcontractor's, a purple 🤝 says another coop sent it to us: its name
+// is already the store name on the card. In a chain (A → B → C), B sees both.
 const TaskSubcontract = ({ task }) => {
   const { t } = useTranslation()
 
-  if (isAwaitingSubcontractor(task)) {
-    return (
-      <Tag className="task__subcontract ml-1" color="warning">
-        <i className="fa fa-clock-o mr-1"></i>
-        { t('ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR', { name: task.subcontract.subcontractor }) }
-      </Tag>
-    )
+  const forContractor = isForContractor(task)
+  const awaiting = isAwaitingSubcontractor(task)
+  const doneBySubcontractor = isDoneBySubcontractor(task)
+
+  if (!forContractor && !awaiting && !doneBySubcontractor) {
+    return null
   }
 
-  if (isDoneBySubcontractor(task)) {
-    return (
-      <Tag className="task__subcontract ml-1" color="processing">
-        <i className="fa fa-handshake-o mr-1"></i>
-        { task.subcontract.subcontractor }
-      </Tag>
-    )
-  }
+  return (
+    <span className="task__subcontract">
+      { forContractor ? (
+        <i
+          className="fa fa-handshake-o task__subcontract--for-contractor"
+          title={ t('ADMIN_DASHBOARD_FOR_CONTRACTOR', { name: task.orgName }) }
+          data-testid="task-for-contractor"></i>
+      ) : null }
+      { awaiting ? <AwaitingSubcontractor task={ task } /> : null }
+      { doneBySubcontractor ? (
+        <span
+          className="task__subcontract--done"
+          title={ t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTOR', { name: task.subcontract.subcontractor }) }>
+          <i className="fa fa-handshake-o"></i> { task.subcontract.subcontractor }
+        </span>
+      ) : null }
+    </span>
+  )
+}
 
-  return null
+// The tasks come back to us when it expires: say how long is left
+const AwaitingSubcontractor = ({ task }) => {
+  const { t } = useTranslation()
+  const now = useNow(15000)
+
+  const { subcontractor, expiresAt } = task.subcontract
+  const minutesLeft = expiresAt ? Math.max(0, Math.ceil(moment(expiresAt).diff(now, 'minutes', true))) : null
+
+  return (
+    <span
+      className="task__subcontract--awaiting"
+      title={ t('ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR', { name: subcontractor }) }
+      data-testid="task-awaiting-subcontractor">
+      <i className="fa fa-clock-o"></i> { subcontractor }
+      { minutesLeft !== null ? ` · ${t('ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR_LEFT', { count: minutesLeft })}` : null }
+    </span>
+  )
 }
 
 const TaskIconRight = ({ task, onRemove }) => {

@@ -415,6 +415,48 @@ html, body {
   width: 40%;
   padding: 0;
 }
+// Partner coops on a task card, as small as the tag dots
+.task__subcontract {
+  margin-left: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+
+  > * + * {
+    margin-left: 4px;
+  }
+}
+
+.task__subcontract--for-contractor {
+  color: #722ed1;
+}
+
+.task__subcontract--done {
+  color: #1677ff;
+}
+
+.task__subcontract--awaiting {
+  color: #d48806;
+}
+
+// Tasks a partner coop does, folded below the ones to assign
+.dashboard__subcontracted {
+  margin-top: 8px;
+  border-top: 1px solid #ddd;
+}
+
+.dashboard__subcontracted__toggle {
+  display: block;
+  padding: 6px 4px;
+  color: #777;
+  font-size: 12px;
+
+  &:hover,
+  &:focus {
+    color: #333;
+    text-decoration: none;
+  }
+}
+
 .ReactModal__Content--filters {
   min-width: 66.666%;
 }

@@ -21,6 +21,10 @@ import {
   precogCompletionEnded,
 } from './actions'
 import _ from 'lodash'
+import i18next from 'i18next'
+import { toast } from 'react-toastify'
+import { apiSlice } from '../../api/slice'
+import { isReturnedToUs, subcontractNotice } from '../utils/subcontract'
 import { createCentrifuge, subscribe } from '../../centrifugo/client'
 import { selectSelectedDate } from '../../coopcycle-frontend-js/logistics/redux'
 import { selectLastOptimResult } from './selectors'
@@ -111,6 +115,25 @@ const pulse = _.debounce(() => {
   setTimeout(() => $pulse.removeClass('pulse--animate'), 2000)
 }, 2000)
 
+// Tells why the tasks of a delivery we sent came back, or that they were taken.
+// The ones that came back wait for a dispatcher: they stay until closed.
+function notifySubcontractUpdated(subcontract) {
+  const notice = subcontractNotice(subcontract)
+  if (!notice) {
+    return
+  }
+
+  const message = [
+    i18next.t(notice.key, { name: subcontract.subcontractor, delivery: subcontract.delivery }),
+    subcontract.reason ? i18next.t('ADMIN_DASHBOARD_SUBCONTRACT_REASON', { reason: subcontract.reason }) : null,
+  ].filter(Boolean).join(' ')
+
+  toast(message, {
+    type: notice.type,
+    autoClose: isReturnedToUs(subcontract) ? false : 5000,
+  })
+}
+
 export const socketIO = ({ dispatch, getState }) => {
   /*
     Synchronization between mobile dispatch or other web dispatch instances.
@@ -151,6 +174,15 @@ export const socketIO = ({ dispatch, getState }) => {
         // A subcontract changed state: its tasks show it ("Awaiting Coop B", "Coop B" or nothing)
         case 'subcontract:updated':
           event.data.tasks.forEach(task => dispatch(updateTask(task)))
+          notifySubcontractUpdated(event.data.subcontract)
+          break
+        // A coop asks us to do a delivery, or a request changed: the list follows at once,
+        // as requests expire within minutes
+        case 'subcontract_request:updated':
+          dispatch(apiSlice.util.invalidateTags(['SubcontractRequest']))
+          if (event.data.state === 'pending') {
+            toast.info(i18next.t('SUBCONTRACT_REQUEST_RECEIVED', { name: event.data.contractorName }))
+          }
           break
         // An import saves a lot of tasks and tours at once, without a live update per
         // task: it says which days it touched, and the board shown reloads once

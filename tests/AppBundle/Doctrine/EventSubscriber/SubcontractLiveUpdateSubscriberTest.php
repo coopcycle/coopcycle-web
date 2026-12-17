@@ -72,7 +72,11 @@ class SubcontractLiveUpdateSubscriberTest extends KernelTestCase
         $tasks = $this->publishedTasks();
 
         $this->assertCount(2, $tasks);
-        $this->assertSame(['state' => 'pending', 'subcontractor' => 'Coop B'], $tasks[0]['subcontract']);
+        $this->assertSame([
+            'state' => 'pending',
+            'subcontractor' => 'Coop B',
+            'expiresAt' => (new \DateTimeImmutable('2026-12-07 09:30:00'))->format(\DateTimeInterface::ATOM),
+        ], $tasks[0]['subcontract']);
     }
 
     public function testTheBoardsSeeTheAcceptance(): void
@@ -101,6 +105,14 @@ class SubcontractLiveUpdateSubscriberTest extends KernelTestCase
 
         $this->assertCount(2, $tasks);
         $this->assertNull($tasks[0]['subcontract']);
+
+        // The board says why
+        $this->assertSame([
+            'state' => 'rejected',
+            'subcontractor' => 'Coop B',
+            'delivery' => $subcontract->getDelivery()->getId(),
+            'reason' => 'No courier left',
+        ], $this->publishedSubcontract());
     }
 
     public function testNothingIsSentWhenTheStateStays(): void
@@ -116,9 +128,19 @@ class SubcontractLiveUpdateSubscriberTest extends KernelTestCase
 
     private function publishedTasks(): array
     {
+        return $this->publishedUpdate()['tasks'] ?? [];
+    }
+
+    private function publishedSubcontract(): ?array
+    {
+        return $this->publishedUpdate()['subcontract'] ?? null;
+    }
+
+    private function publishedUpdate(): array
+    {
         $updates = array_values(array_filter($this->published, fn (array $published): bool => $published[0] instanceof SubcontractUpdated));
 
-        return $updates[0][1]['tasks'] ?? [];
+        return $updates[0][1] ?? [];
     }
 
     private function createSubcontract(): Subcontract

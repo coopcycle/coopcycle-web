@@ -26,7 +26,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * ConnectionCode: the OAuth credentials of an ApiApp with the "subcontracting"
  * scope, and the event secret it signs the events it sends back to us with.
  *
- * Dispatchers only see its name, to choose who to send a delivery to.
+ * Dispatchers see its name, what it is paid and how long it has to answer,
+ * to choose who to send a delivery to.
  *
  * @see docs/subcontracting.md
  */
@@ -76,18 +77,21 @@ class Subcontractor
 
     private string $eventSecret;
 
+    #[Groups(['subcontractor'])]
     private SubcontractingPriceMode $priceMode = SubcontractingPriceMode::SHARE;
 
     /**
      * Whole percents of our price before tax, used when the price mode is SHARE.
      */
     #[Assert\Range(min: 1, max: 100)]
+    #[Groups(['subcontractor'])]
     private ?int $sharePercent = null;
 
     /**
      * Minutes the subcontractor has to answer a request.
      */
     #[Assert\Positive]
+    #[Groups(['subcontractor'])]
     private int $acceptTimeout = self::DEFAULT_ACCEPT_TIMEOUT;
 
     private bool $enabled = true;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import moment from 'moment'
 import { Button, Input, Space } from 'antd'
 import { useTranslation } from 'react-i18next'
@@ -10,8 +10,10 @@ import {
   useRejectSubcontractRequestMutation,
 } from '../../api/slice'
 import { money } from '../../utils/format'
+import { useNow } from '../utils/useNow'
 
-// Requests expire within minutes: keep the list and the time left fresh
+// New requests and answers come live. Polling is the fallback when the live
+// connection drops: requests expire within minutes.
 const POLLING_INTERVAL = 30000
 
 function _timeWindow({ after, before }) {
@@ -146,15 +148,10 @@ export const SubcontractRequests = () => {
     pollingInterval: POLLING_INTERVAL,
   })
 
-  // Re-render now and then, so the time left goes down between two polls
-  const [, setNow] = useState(Date.now())
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), POLLING_INTERVAL / 2)
+  // Re-render now and then, so the time left goes down between two updates
+  const now = useNow(POLLING_INTERVAL / 2)
 
-    return () => clearInterval(interval)
-  }, [])
-
-  const pending = requests.filter(request => moment(request.expiresAt).isAfter())
+  const pending = requests.filter(request => moment(request.expiresAt).isAfter(now))
 
   if (pending.length === 0) {
     return null
