@@ -11,8 +11,10 @@ use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Enum\SubcontractState;
 use AppBundle\Message\Subcontracting\ExpireSubcontract;
 use AppBundle\Message\Subcontracting\SendSubcontract;
+use AppBundle\Message\Subcontracting\SubcontractReturned;
 use AppBundle\MessageHandler\Subcontracting\ExpireSubcontractHandler;
 use AppBundle\MessageHandler\Subcontracting\SendSubcontractHandler;
+use AppBundle\Service\LiveUpdates;
 use AppBundle\Service\Subcontracting\Exception\RequestAlreadyAcceptedException;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
 use AppBundle\Service\Subcontracting\SubcontractHistory;
@@ -24,8 +26,13 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;
+use Symfony\Component\HttpClient\Exception\ClientException;
+use Symfony\Component\HttpClient\Exception\ServerException;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 class SubcontractHandlersTest extends TestCase
 {
@@ -33,6 +40,9 @@ class SubcontractHandlersTest extends TestCase
 
     /** @var TaskSubcontractReturned[] what the task history got */
     private array $history = [];
+
+    /** @var array what reached our dispatchers */
+    private array $published = [];
 
     public function testAppliesTheAnswerOfASubcontractorThatAcceptsOnArrival(): void
     {
@@ -62,6 +72,40 @@ class SubcontractHandlersTest extends TestCase
         $this->assertSame('closed', $subcontract->getRejectionReason());
         $this->assertNull($subcontract->getDelivery()->getPickup()->getSubcontract());
         $this->assertHistory('rejected', 'closed');
+    }
+
+    public function testTheTasksComeBackAtOnceWhenTheSubcontractorRefusesOurCall(): void
+    {
+        $subcontract = $this->createSubcontract();
+
+        // Wrong or revoked connection code: it never got the request, retrying won't help
+        $client = $this->prophesize(SubcontractorClient::class);
+        $client->send(Argument::cetera())->willThrow(new ClientException($this->response(401)));
+
+        $this->createSendHandler($subcontract, $client->reveal())(new SendSubcontract($subcontract->getId()));
+
+        $this->assertSame(SubcontractState::UNREACHABLE, $subcontract->getState());
+        $this->assertSame('HTTP 401', $subcontract->getRejectionReason());
+        $this->assertNull($subcontract->getDelivery()->getPickup()->getSubcontract());
+        $this->assertHistory('unreachable', 'HTTP 401');
+        $this->assertCount(1, array_filter($this->published, fn ($message) => $message instanceof SubcontractReturned));
+    }
+
+    public function testAServerErrorIsSentAgain(): void
+    {
+        $subcontract = $this->createSubcontract();
+
+        // It may be down for a moment, or may have the request already: Messenger retries
+        $client = $this->prophesize(SubcontractorClient::class);
+        $client->send(Argument::cetera())->willThrow(new ServerException($this->response(502)));
+
+        try {
+            $this->createSendHandler($subcontract, $client->reveal())(new SendSubcontract($subcontract->getId()));
+            $this->fail('The error should reach Messenger');
+        } catch (ServerException) {
+        }
+
+        $this->assertSame(SubcontractState::PENDING, $subcontract->getState());
     }
 
     public function testNeverSendsASubcontractWeTookBack(): void
@@ -127,12 +171,31 @@ class SubcontractHandlersTest extends TestCase
             $payloadBuilder->reveal(),
             new SubcontractUpdater($this->createHistory(), new NullLogger()),
             new NullLogger(),
+            $this->createLiveUpdates(),
+            $this->createHistory(),
         );
     }
 
     private function createExpireHandler(Subcontract $subcontract, SubcontractorClient $client): ExpireSubcontractHandler
     {
         return new ExpireSubcontractHandler($this->createEntityManager($subcontract), $client, $this->createHistory(), new NullLogger());
+    }
+
+    private function createLiveUpdates(): LiveUpdates
+    {
+        $liveUpdates = $this->createMock(LiveUpdates::class);
+        $liveUpdates->method('toDispatchers')->willReturnCallback(function ($message): void {
+            $this->published[] = $message;
+        });
+
+        return $liveUpdates;
+    }
+
+    private function response(int $status): ResponseInterface
+    {
+        $client = new MockHttpClient(new MockResponse('', ['http_code' => $status]));
+
+        return $client->request('POST', 'https://b.coopcycle.org/api/subcontracting/requests');
     }
 
     private function createHistory(): SubcontractHistory

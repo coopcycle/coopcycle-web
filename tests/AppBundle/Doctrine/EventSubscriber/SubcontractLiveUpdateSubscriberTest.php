@@ -110,7 +110,7 @@ class SubcontractLiveUpdateSubscriberTest extends KernelTestCase
         $this->assertSame([
             'state' => 'rejected',
             'subcontractor' => 'Coop B',
-            'delivery' => $subcontract->getDelivery()->getId(),
+            'delivery' => sprintf('#%d', $subcontract->getDelivery()->getId()),
             'reason' => 'No courier left',
         ], $this->publishedSubcontract());
     }

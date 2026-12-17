@@ -7,6 +7,7 @@ namespace Tests\AppBundle\Entity\Subcontracting;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Task;
 use AppBundle\Enum\SubcontractState;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +61,27 @@ class SubcontractTest extends TestCase
             'expired' => [fn(Subcontract $s) => $s->expire(), SubcontractState::EXPIRED],
             'withdrawn' => [fn(Subcontract $s) => $s->withdraw(), SubcontractState::WITHDRAWN],
             'released' => [fn(Subcontract $s) => $this->accepted($s)->release('Courier sick'), SubcontractState::RELEASED],
+            'unreachable' => [fn(Subcontract $s) => $s->unreachable('HTTP 401'), SubcontractState::UNREACHABLE],
         ];
+    }
+
+    public function testDispatchersKnowTheDeliveryByItsOrderNumber(): void
+    {
+        $order = new Order();
+        $order->setNumber('16A');
+
+        $delivery = Delivery::create();
+        $delivery->setOrder($order);
+
+        $this->assertSame('16A', $this->createSubcontract($delivery)->getDeliveryNumber());
+    }
+
+    public function testADeliveryWithoutOrderIsKnownByItsId(): void
+    {
+        $delivery = Delivery::create();
+        (new \ReflectionProperty(Delivery::class, 'id'))->setValue($delivery, 1211);
+
+        $this->assertSame('#1211', $this->createSubcontract($delivery)->getDeliveryNumber());
     }
 
     public function testOnlyAPendingSubcontractChanges(): void

@@ -114,6 +114,15 @@ class Subcontract
     /**
      * @return Task[]
      */
+    /**
+     * The delivery as our dispatchers know it: its order number ("16A", the
+     * start of the task numbers on the board), or its id when it has no order.
+     */
+    public function getDeliveryNumber(): string
+    {
+        return $this->delivery?->getOrder()?->getNumber() ?: sprintf('#%d', $this->delivery?->getId());
+    }
+
     public function getTasks(): array
     {
         return $this->tasks->toArray();
@@ -208,6 +217,19 @@ class Subcontract
         $this->assertPending();
 
         $this->state = SubcontractState::EXPIRED;
+        $this->giveTasksBack();
+    }
+
+    /**
+     * The subcontractor refused our call, so it never got the request: no
+     * point waiting for its answer until it expires.
+     */
+    public function unreachable(string $reason): void
+    {
+        $this->assertPending();
+
+        $this->state = SubcontractState::UNREACHABLE;
+        $this->rejectionReason = $reason;
         $this->giveTasksBack();
     }
 

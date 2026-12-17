@@ -8,7 +8,7 @@ describe('subcontractNotice', () => {
     })
   })
 
-  it.each(['rejected', 'expired', 'released'])('warns when the tasks come back (%s)', state => {
+  it.each(['rejected', 'expired', 'released', 'unreachable'])('warns when the tasks come back (%s)', state => {
     expect(subcontractNotice({ state }).type).toBe('warning')
     expect(isReturnedToUs({ state })).toBe(true)
   })

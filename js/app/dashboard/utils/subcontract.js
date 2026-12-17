@@ -21,7 +21,7 @@ export function isForContractor(task) {
 // What the board says when a delivery we sent comes back, or is taken.
 // The tasks are back in "unassigned" on their own: this says why, and that
 // someone has to assign them again. No toast for our own sending or withdrawal.
-const RETURNED_STATES = ['rejected', 'expired', 'released']
+const RETURNED_STATES = ['rejected', 'expired', 'released', 'unreachable']
 
 export function subcontractNotice(subcontract) {
   switch (subcontract?.state) {
@@ -33,6 +33,8 @@ export function subcontractNotice(subcontract) {
       return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_EXPIRED' }
     case 'released':
       return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_RELEASED' }
+    case 'unreachable':
+      return { type: 'warning', key: 'ADMIN_DASHBOARD_SUBCONTRACT_UNREACHABLE' }
     default:
       return null
   }

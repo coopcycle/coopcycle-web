@@ -68,7 +68,7 @@ class SubcontractLiveUpdateSubscriber
                 'subcontract' => [
                     'state' => $subcontract->getState()->value,
                     'subcontractor' => $subcontract->getSubcontractor()->getName(),
-                    'delivery' => $subcontract->getDelivery()->getId(),
+                    'delivery' => $subcontract->getDeliveryNumber(),
                     'reason' => $subcontract->getRejectionReason(),
                 ],
                 'tasks' => array_map(

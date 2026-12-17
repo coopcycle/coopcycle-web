@@ -14,7 +14,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Tells our dispatchers that a subcontractor gave a delivery back to us
- * (it refused it, released it before pickup, or cancelled it while our own cancel failed):
+ * (it refused it, released it before pickup, cancelled it while our own cancel failed,
+ * or refused our call so it never got it):
  * its tasks are theirs to assign again.
  */
 class SubcontractReturned implements NamedMessage, HumanReadableEventInterface
@@ -33,12 +34,13 @@ class SubcontractReturned implements NamedMessage, HumanReadableEventInterface
         $key = match ($this->subcontract->getState()) {
             SubcontractState::RELEASED => 'subcontracting.returned.released',
             SubcontractState::CANCELLED => 'subcontracting.returned.cancelled',
+            SubcontractState::UNREACHABLE => 'subcontracting.returned.unreachable',
             default => 'subcontracting.returned.rejected',
         };
 
         return $translator->trans($key, [
             '%subcontractor%' => $this->subcontract->getSubcontractor()->getName(),
-            '%delivery%' => $this->subcontract->getDelivery()->getId(),
+            '%delivery%' => $this->subcontract->getDeliveryNumber(),
             '%reason%' => $this->subcontract->getRejectionReason(),
         ]);
     }

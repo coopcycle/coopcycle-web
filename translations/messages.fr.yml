@@ -2641,9 +2641,10 @@ subcontracting.section.requests: Demandes
 subcontracting.section.closings: Fermetures
 subcontracting.section.closings.help: Les demandes pour ces jours sont refusées automatiquement.
 subcontracting.incident.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Indiquez son prix, puis envoyez-la à nouveau."
-subcontracting.returned.rejected: "%subcontractor% a refusé la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
-subcontracting.returned.released: "%subcontractor% a rendu la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
-subcontracting.returned.cancelled: "%subcontractor% a annulé la livraison n°%delivery% à notre demande, mais notre propre annulation a échoué. Ses tâches sont de nouveau à assigner."
+subcontracting.returned.rejected: "%subcontractor% a refusé la livraison %delivery% : %reason%. Ses tâches sont de nouveau à assigner."
+subcontracting.returned.released: "%subcontractor% a rendu la livraison %delivery% : %reason%. Ses tâches sont de nouveau à assigner."
+subcontracting.returned.cancelled: "%subcontractor% a annulé la livraison %delivery% à notre demande, mais notre propre annulation a échoué. Ses tâches sont de nouveau à assigner."
+subcontracting.returned.unreachable: "%subcontractor% n'a pas pu recevoir la livraison %delivery% (%reason%) : vérifiez le code de connexion. Ses tâches sont de nouveau à assigner."
 subcontracting.send.error.one_delivery: "Sélectionnez les tâches d'une seule livraison."
 subcontracting.send.error.disabled: "%subcontractor% est en pause : activez-la d'abord dans les réglages de sous-traitance."
 subcontracting.send.error.same_instance: "%subcontractor% est cette plateforme : une livraison ne peut pas lui être envoyée."
