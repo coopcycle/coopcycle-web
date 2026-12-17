@@ -167,7 +167,7 @@
         "SUBCONTRACT_REQUESTS": "Demande de sous-traitance",
         "SUBCONTRACT_REQUESTS_plural": "{{count}} demandes de sous-traitance",
         "SUBCONTRACT_REQUEST_EXPIRES": "Expire {{time}}",
-        "SUBCONTRACT_REQUEST_PRICE": "Prix proposé : {{price}}",
+        "SUBCONTRACT_REQUEST_PRICE": "Prix proposé : {{price}} HT",
         "SUBCONTRACT_REQUEST_PRICED_BY_US": "Prix calculé avec nos règles de tarification",
         "SUBCONTRACT_REQUEST_ACCEPT": "Accepter",
         "SUBCONTRACT_REQUEST_REJECT": "Refuser",

@@ -2644,21 +2644,26 @@ subcontracting.contractors.empty: No coop configured yet.
 subcontracting.deleted: The coop has been removed.
 subcontracting.rules.add: Add a rule
 subcontracting.closed_periods.add: Add a closed period
-subcontracting.subcontractor.instructions: "The other coop needs this information to set us up as a coop that sends them deliveries:"
-subcontracting.subcontractor.event_secret_after_save: Shown once saved.
-subcontracting.contractor.instructions: "To receive deliveries from another coop:"
-subcontracting.contractor.instructions.store: Create a store for that coop. Its deliveries will belong to it, be priced with its pricing rules and appear in its invoicing export.
-subcontracting.contractor.instructions.api_app: "Create an API app for that store with the \"Subcontracting\" scope, and give its client ID and secret to the coop:"
-subcontracting.contractor.instructions.address: "Give the coop the address of this instance:"
+subcontracting.subcontractor.instructions: "Ask the other coop for a connection code. They make it in their subcontracting settings, under \"Coops that send us deliveries\", with the address of this instance:"
+subcontracting.contractor.instructions: "Choose the store of this coop, or name the one to create, and enter the address of their instance. Once saved, you get the connection code to give them."
+subcontracting.subcontractor.connected_to: "Connected to:"
+form.subcontracting.subcontractor.connection_code.label: Connection code
+form.subcontracting.subcontractor.connection_code.help: "Given by the other coop, once they have added us as a coop that sends them deliveries."
+form.subcontracting.subcontractor.connection_code.reconnect_help: "To reconnect, paste a new code from the other coop. Leave empty to keep the connection."
+form.subcontracting.contractor.store.new: Create a store
+form.subcontracting.contractor.store.new.help: "Deliveries from this coop belong to this store, are priced with its pricing rules and appear in its invoicing export."
+form.subcontracting.contractor.store_name.label: Name of the store to create
+subcontracting.contractor.store.link: "Store settings: pricing rules, invoicing"
+subcontracting.contractor.code.title: Connection code
+subcontracting.contractor.code.instructions: "Give this code to the coop: they paste it when they add us as a coop they send deliveries to."
+subcontracting.contractor.code.private: "It holds the secrets of the connection: send it privately, as you would a password."
+subcontracting.contractor.code.renew: Make a new code
+subcontracting.contractor.code.renew.confirm: "The current code stops working at once: the coop has to paste the new one to send us deliveries again. Continue?"
+subcontracting.contractor.code.renewed: "A new code is ready. Give it to the coop."
 form.subcontracting.base_url.label: Instance address
-form.subcontracting.event_secret.label: Event secret
 form.subcontracting.enabled.label: Enabled
-form.subcontracting.postal_codes.help: Separated by commas. Leave empty to match every postal code.
+form.subcontracting.postal_codes.help: "Every dropoff has to have a postal code starting with one of these, separated by commas. A short code covers a whole area: \"75\" matches all of Paris, \"7501\" 75010 to 75019. A full code only matches itself: \"93100\". Short and full codes can be mixed: \"75, 93100\". Leave empty for every postal code."
 form.subcontracting.subcontractor.name.label: Name
-form.subcontracting.subcontractor.base_url.help: "The address of the other coop's instance, for example https://coop.coopcycle.org"
-form.subcontracting.subcontractor.client_id.label: Client ID
-form.subcontracting.subcontractor.client_id.help: From the API app the other coop created for us.
-form.subcontracting.subcontractor.client_secret.label: Client secret
 form.subcontracting.subcontractor.price_mode.label: Price
 form.subcontracting.subcontractor.price_mode.share: A share of our price, before tax
 form.subcontracting.subcontractor.price_mode.subcontractor_pricing: Their own pricing rules
@@ -2667,20 +2672,21 @@ form.subcontracting.subcontractor.share_percent.help: Percentage of our price be
 form.subcontracting.subcontractor.accept_timeout.label: Time to answer (minutes)
 form.subcontracting.subcontractor.accept_timeout.help: After this delay, a request the coop hasn't answered comes back to us.
 form.subcontracting.subcontractor.rules.label: Automatic sending
-form.subcontracting.subcontractor.rules.help: A delivery is sent to this coop automatically when it matches one of these rules. Without rules, deliveries are only sent by hand from the dispatch board.
+form.subcontracting.subcontractor.rules.help: "A delivery is sent to this coop automatically when it matches one of these rules. Within a rule, every criterion you fill in has to match. Without rules, deliveries are only sent by hand from the dispatch board."
 form.subcontracting.rule.stores.label: Stores
 form.subcontracting.rule.zones.label: Zones
 form.subcontracting.rule.postal_codes.label: Postal codes
 form.subcontracting.rule.weekdays.label: Days
-form.subcontracting.rule.empty_matches_all: Leave empty to match everything.
+form.subcontracting.rule.stores.help: "Deliveries ordered by one of these stores. Hold Ctrl (Cmd on a Mac) to choose several, or to remove one. Leave empty for every store."
+form.subcontracting.rule.zones.help: "Every dropoff has to be in one of these zones. Hold Ctrl (Cmd on a Mac) to choose several, or to remove one. Leave empty for everywhere."
+form.subcontracting.rule.weekdays.help: "Every task has to start and end on one of these days. Leave empty for every day."
 form.subcontracting.contractor.store.label: Store
 form.subcontracting.contractor.store.help: The store created for this coop.
 form.subcontracting.contractor.base_url.help: "The address of the other coop's instance, for example https://coop.coopcycle.org"
-form.subcontracting.contractor.event_secret.help: Given by the other coop. Used to sign the updates we send them.
 form.subcontracting.contractor.closed_weekdays.label: Closed on
 form.subcontracting.contractor.closing_rules.label: Closed periods
 form.subcontracting.contractor.acceptance_rules.label: Automatic acceptance
-form.subcontracting.contractor.acceptance_rules.help: A request is accepted automatically when it matches one of these rules. Other requests wait for a dispatcher.
+form.subcontracting.contractor.acceptance_rules.help: "A request is accepted automatically when it matches one of these rules. Within a rule, every criterion you fill in has to match. Other requests wait for a dispatcher."
 form.subcontracting.closed_period.start.label: From
 form.subcontracting.closed_period.end.label: To
 subcontracting.section.connection: Connection

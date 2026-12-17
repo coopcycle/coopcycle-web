@@ -93,6 +93,8 @@ marketing.campaign.field.scheduledAt.in_the_past: Choisissez une date future.
 gift_card.purchase.recipientEmail.mismatch: Les deux adresses e-mail doivent être identiques.
 subcontracting.share_percent.required: Indiquez la part versée à la coopérative.
 subcontracting.contractor.store.unique: Cette boutique est déjà utilisée par une autre coopérative.
+subcontracting.contractor.store.required: Choisissez une boutique, ou nommez celle à créer.
+subcontracting.connection_code.invalid: "Ce n'est pas un code de connexion complet : copiez-le à nouveau depuis la page de l'autre coopérative."
 
 user.edit.email.guest_customer_exists: >-
   Cette adresse e-mail appartient déjà à un client ayant commandé en tant

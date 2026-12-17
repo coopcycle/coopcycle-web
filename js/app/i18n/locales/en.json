@@ -244,7 +244,7 @@
         "SUBCONTRACT_REQUESTS": "Subcontract request",
         "SUBCONTRACT_REQUESTS_plural": "{{count}} subcontract requests",
         "SUBCONTRACT_REQUEST_EXPIRES": "Expires {{time}}",
-        "SUBCONTRACT_REQUEST_PRICE": "Price offered: {{price}}",
+        "SUBCONTRACT_REQUEST_PRICE": "Price offered: {{price}} VAT excl.",
         "SUBCONTRACT_REQUEST_PRICED_BY_US": "Priced with our pricing rules",
         "SUBCONTRACT_REQUEST_ACCEPT": "Accept",
         "SUBCONTRACT_REQUEST_REJECT": "Reject",

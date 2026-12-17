@@ -6,15 +6,20 @@ namespace AppBundle\Form\Subcontracting;
 
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Enum\SubcontractingPriceMode;
+use AppBundle\Service\Subcontracting\ConnectionCode;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class SubcontractorType extends AbstractType
 {
@@ -23,18 +28,6 @@ class SubcontractorType extends AbstractType
         $builder
             ->add('name', TextType::class, [
                 'label' => 'form.subcontracting.subcontractor.name.label',
-            ])
-            ->add('baseUrl', UrlType::class, [
-                'label' => 'form.subcontracting.base_url.label',
-                'help' => 'form.subcontracting.subcontractor.base_url.help',
-                'default_protocol' => 'https',
-            ])
-            ->add('clientId', TextType::class, [
-                'label' => 'form.subcontracting.subcontractor.client_id.label',
-                'help' => 'form.subcontracting.subcontractor.client_id.help',
-            ])
-            ->add('clientSecret', TextType::class, [
-                'label' => 'form.subcontracting.subcontractor.client_secret.label',
             ])
             ->add('priceMode', EnumType::class, [
                 'label' => false,
@@ -69,6 +62,60 @@ class SubcontractorType extends AbstractType
                 'by_reference' => false,
                 'required' => false,
             ]);
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) {
+            /** @var Subcontractor $subcontractor */
+            $subcontractor = $event->getData();
+            $isNew = is_null($subcontractor->getId());
+
+            $event->getForm()->add('connectionCode', TextareaType::class, [
+                'label' => 'form.subcontracting.subcontractor.connection_code.label',
+                'help' => $isNew ? 'form.subcontracting.subcontractor.connection_code.help' : 'form.subcontracting.subcontractor.connection_code.reconnect_help',
+                'mapped' => false,
+                'required' => $isNew,
+                'constraints' => array_merge($isNew ? [new Assert\NotBlank()] : [], [
+                    new Assert\Callback(function (?string $code, ExecutionContextInterface $context) {
+                        if (is_null(self::connectionCode($code))) {
+                            $context->buildViolation('subcontracting.connection_code.invalid')->addViolation();
+                        }
+                    }),
+                ]),
+                'attr' => ['rows' => 3, 'spellcheck' => 'false', 'autocomplete' => 'off'],
+            ]);
+        });
+
+        $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event) {
+            /** @var Subcontractor $subcontractor */
+            $subcontractor = $event->getData();
+            // A wrong code is reported by the constraint of the field
+            $connectionCode = self::connectionCode($event->getForm()->get('connectionCode')->getData());
+
+            if (!$connectionCode instanceof ConnectionCode) {
+                return;
+            }
+
+            $subcontractor
+                ->setBaseUrl($connectionCode->baseUrl)
+                ->setClientId($connectionCode->clientId)
+                ->setClientSecret($connectionCode->clientSecret)
+                ->setEventSecret($connectionCode->eventSecret);
+        });
+    }
+
+    /**
+     * @return ConnectionCode|false|null false when nothing was pasted, null when it is not a code
+     */
+    private static function connectionCode(?string $code): ConnectionCode|false|null
+    {
+        if ('' === trim((string) $code)) {
+            return false;
+        }
+
+        try {
+            return ConnectionCode::fromString((string) $code);
+        } catch (\InvalidArgumentException $e) {
+            return null;
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

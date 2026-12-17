@@ -14,6 +14,8 @@ use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ContractorType extends AbstractType
@@ -21,22 +23,10 @@ class ContractorType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('store', EntityType::class, [
-                'label' => 'form.subcontracting.contractor.store.label',
-                'help' => 'form.subcontracting.contractor.store.help',
-                'class' => Store::class,
-                'query_builder' => fn (EntityRepository $repository) => $repository->createQueryBuilder('s')->orderBy('s.name', 'ASC'),
-                'choice_label' => 'name',
-                'placeholder' => '',
-            ])
             ->add('baseUrl', UrlType::class, [
                 'label' => 'form.subcontracting.base_url.label',
                 'help' => 'form.subcontracting.contractor.base_url.help',
                 'default_protocol' => 'https',
-            ])
-            ->add('eventSecret', TextType::class, [
-                'label' => 'form.subcontracting.event_secret.label',
-                'help' => 'form.subcontracting.contractor.event_secret.help',
             ])
             ->add('enabled', CheckboxType::class, [
                 'label' => 'form.subcontracting.contractor.enabled.label',
@@ -65,6 +55,51 @@ class ContractorType extends AbstractType
                 'by_reference' => false,
                 'required' => false,
             ]);
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) {
+            /** @var Contractor $contractor */
+            $contractor = $event->getData();
+            $isNew = is_null($contractor->getId());
+
+            $event->getForm()->add('store', EntityType::class, [
+                'label' => 'form.subcontracting.contractor.store.label',
+                'help' => $isNew ? 'form.subcontracting.contractor.store.new.help' : 'form.subcontracting.contractor.store.help',
+                'class' => Store::class,
+                'query_builder' => fn (EntityRepository $repository) => $repository->createQueryBuilder('s')->orderBy('s.name', 'ASC'),
+                'choice_label' => 'name',
+                'placeholder' => $isNew ? 'form.subcontracting.contractor.store.new' : '',
+                'required' => !$isNew,
+            ]);
+
+            if ($isNew) {
+                $event->getForm()->add('storeName', TextType::class, [
+                    'label' => 'form.subcontracting.contractor.store_name.label',
+                    'mapped' => false,
+                    'required' => false,
+                ]);
+            }
+        });
+
+        // A coop is usually new to us: its store is made with it
+        $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event) {
+            /** @var Contractor $contractor */
+            $contractor = $event->getData();
+            $form = $event->getForm();
+
+            if (!$form->has('storeName') || !is_null($contractor->getStore())) {
+                return;
+            }
+
+            $storeName = trim((string) $form->get('storeName')->getData());
+
+            if ('' === $storeName) {
+                return;
+            }
+
+            $store = new Store();
+            $store->setName($storeName);
+            $contractor->setStore($store);
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

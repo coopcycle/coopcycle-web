@@ -4,6 +4,7 @@ namespace AppBundle\Form;
 
 use AppBundle\Entity\ApiApp;
 use AppBundle\Entity\Store;
+use AppBundle\Service\OAuth2ClientFactory;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -19,14 +20,11 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Constraints;
-use League\Bundle\OAuth2ServerBundle\Model\Client;
-use League\Bundle\OAuth2ServerBundle\ValueObject\Grant;
-use League\Bundle\OAuth2ServerBundle\ValueObject\Scope;
-use League\Bundle\OAuth2ServerBundle\OAuth2Grants;
 
 class ApiAppType extends AbstractType
 {
     public function __construct(
+        private OAuth2ClientFactory $clientFactory,
         private bool $subcontractingEnabled = false,
     ) {}
 
@@ -140,32 +138,17 @@ class ApiAppType extends AbstractType
             $form = $event->getForm();
             $apiApp = $event->getData();
 
-            $identifier = hash('md5', random_bytes(16));
-            $secret = hash('sha512', random_bytes(32));
-
-            $client = new Client($apiApp->getName(), $identifier, $secret);
-            $client->setActive(true);
-
             if (null !== $apiApp->getShop()) {
-                $scopes = [
-                    new Scope('orders'),
-                ];
+                $scopes = ['orders'];
             } else {
-                $scopes = array_map(fn ($scope) => new Scope($scope), $form->get('scopes')->getData());
+                $scopes = $form->get('scopes')->getData();
             }
-            $client->setScopes(...$scopes);
 
-            switch ($apiApp->getType()) {
-                case 'api_key':
-                    $key = sprintf('ak_%s', hash('sha1', random_bytes(32)));
-                    $apiApp->setApiKey($key);
-                    break;
-                case 'oauth':
-                default:
-                    $clientCredentials = new Grant(OAuth2Grants::CLIENT_CREDENTIALS);
-                    $client->setGrants($clientCredentials);
-                    break;
+            if ('api_key' === $apiApp->getType()) {
+                $apiApp->setApiKey(sprintf('ak_%s', hash('sha1', random_bytes(32))));
             }
+
+            $client = $this->clientFactory->create($apiApp->getName(), $scopes, 'api_key' !== $apiApp->getType());
 
             $apiApp->setOauth2Client($client);
         });

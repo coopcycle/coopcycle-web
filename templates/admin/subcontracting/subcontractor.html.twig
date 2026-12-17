@@ -14,21 +14,8 @@
 
 {% block content %}
 <div class="alert alert-info">
-  <p>{{ 'subcontracting.subcontractor.instructions'|trans }}</p>
-  <ul class="mt-2">
-    <li>{{ 'form.subcontracting.base_url.label'|trans }}: <code>{{ base_url }}</code></li>
-    <li>
-      {{ 'form.subcontracting.event_secret.label'|trans }}:
-      {% if subcontractor.id is not null %}
-        <code>{{ subcontractor.eventSecret }}</code>
-        <button type="button" class="btn btn-default btn-xs" data-toggle="copy" data-clipboard-text="{{ subcontractor.eventSecret }}">
-          <i class="fa fa-copy mr-1"></i>{{ 'basics.copy'|trans }}
-        </button>
-      {% else %}
-        <em>{{ 'subcontracting.subcontractor.event_secret_after_save'|trans }}</em>
-      {% endif %}
-    </li>
-  </ul>
+  {{ 'subcontracting.subcontractor.instructions'|trans }}
+  <code>{{ base_url }}</code>
 </div>
 
 {{ form_start(form) }}
@@ -37,9 +24,10 @@
 
   <fieldset class="mt-4">
     <legend>{{ 'subcontracting.section.connection'|trans }}</legend>
-    {{ form_row(form.baseUrl) }}
-    {{ form_row(form.clientId) }}
-    {{ form_row(form.clientSecret) }}
+    {% if subcontractor.id is not null %}
+      <p>{{ 'subcontracting.subcontractor.connected_to'|trans }} <code>{{ subcontractor.baseUrl }}</code></p>
+    {% endif %}
+    {{ form_row(form.connectionCode) }}
   </fieldset>
 
   <fieldset class="mt-4">
@@ -75,7 +63,6 @@
 {% block scripts %}
 {% include 'admin/subcontracting/_collection_script.html.twig' %}
 <script>
-new ClipboardJS('[data-toggle="copy"]');
 
 (function () {
   // The share only means something when the price is a share of ours

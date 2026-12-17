@@ -19,7 +19,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * It is attached to the store created for that coop: deliveries we accept
  * from it belong to that store, are priced with its pricing rules and appear
  * in its invoicing export. The coop calls us with an ApiApp of that store
- * (scope "subcontracting"), and gives us the secret we sign our events with.
+ * (scope "subcontracting"). We sign the events we send it with the event secret,
+ * made here and handed over with the API app's credentials in a ConnectionCode.
  *
  * @see docs/subcontracting.md
  */
@@ -32,7 +33,7 @@ class Contractor
 
     private ?int $id = null;
 
-    #[Assert\NotNull]
+    #[Assert\NotNull(message: 'subcontracting.contractor.store.required')]
     private ?Store $store = null;
 
     #[Assert\NotBlank]
@@ -40,7 +41,7 @@ class Contractor
     private string $baseUrl = '';
 
     #[Assert\NotBlank]
-    private string $eventSecret = '';
+    private string $eventSecret;
 
     /**
      * ISO-8601 days of the week (1 = Monday) we don't take requests on.
@@ -65,6 +66,7 @@ class Contractor
 
     public function __construct()
     {
+        $this->eventSecret = self::makeEventSecret();
         $this->closingRules = new ArrayCollection();
         $this->acceptanceRules = new ArrayCollection();
     }
@@ -113,6 +115,11 @@ class Contractor
     public function getEventSecret(): string
     {
         return $this->eventSecret;
+    }
+
+    public static function makeEventSecret(): string
+    {
+        return bin2hex(random_bytes(32));
     }
 
     public function setEventSecret(string $eventSecret): self

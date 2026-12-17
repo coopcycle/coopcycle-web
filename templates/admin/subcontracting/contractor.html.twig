@@ -13,26 +13,45 @@
 {% endblock %}
 
 {% block content %}
-<div class="alert alert-info">
-  <p>{{ 'subcontracting.contractor.instructions'|trans }}</p>
-  <ol class="mt-2">
-    <li>{{ 'subcontracting.contractor.instructions.store'|trans }}</li>
-    <li>
-      {{ 'subcontracting.contractor.instructions.api_app'|trans }}
-      <a href="{{ path('admin_new_api_app') }}" target="_blank">{{ 'adminDashboard.api.title'|trans }} <i class="fa fa-external-link"></i></a>
-    </li>
-    <li>{{ 'subcontracting.contractor.instructions.address'|trans }} <code>{{ base_url }}</code></li>
-  </ol>
+{% if connection_code is not null %}
+<div class="panel panel-default">
+  <div class="panel-heading"><strong>{{ 'subcontracting.contractor.code.title'|trans }}</strong></div>
+  <div class="panel-body">
+    <p>{{ 'subcontracting.contractor.code.instructions'|trans }}</p>
+    <textarea class="form-control text-monospace" rows="3" readonly data-connection-code>{{ connection_code }}</textarea>
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <button type="button" class="btn btn-default" data-toggle="copy" data-clipboard-text="{{ connection_code }}">
+        <i class="fa fa-copy mr-1"></i>{{ 'basics.copy'|trans }}
+      </button>
+      <form method="post" action="{{ path('admin_subcontracting_contractor_renew', { id: contractor.id }) }}"
+        onsubmit="return confirm({{ 'subcontracting.contractor.code.renew.confirm'|trans|json_encode }});">
+        <input type="hidden" name="_token" value="{{ csrf_token('renew_contractor_' ~ contractor.id) }}">
+        <button type="submit" class="btn btn-link"><i class="fa fa-refresh mr-1"></i>{{ 'subcontracting.contractor.code.renew'|trans }}</button>
+      </form>
+    </div>
+    <p class="text-muted mt-2 mb-0"><i class="fa fa-lock mr-1"></i>{{ 'subcontracting.contractor.code.private'|trans }}</p>
+  </div>
 </div>
+{% elseif contractor.id is null %}
+<div class="alert alert-info">{{ 'subcontracting.contractor.instructions'|trans }}</div>
+{% endif %}
 
 {{ form_start(form) }}
   {{ form_row(form.store) }}
+  {% if form.storeName is defined %}
+    <div data-store-name>
+      {{ form_row(form.storeName) }}
+    </div>
+  {% elseif contractor.store is not null and contractor.store.id is not null %}
+    <p class="help-block">
+      <a href="{{ path('admin_store', { id: contractor.store.id }) }}" target="_blank">{{ 'subcontracting.contractor.store.link'|trans }} <i class="fa fa-external-link"></i></a>
+    </p>
+  {% endif %}
   {{ form_row(form.enabled) }}
 
   <fieldset class="mt-4">
     <legend>{{ 'subcontracting.section.connection'|trans }}</legend>
     {{ form_row(form.baseUrl) }}
-    {{ form_row(form.eventSecret) }}
   </fieldset>
 
   <fieldset class="mt-4">
@@ -61,4 +80,17 @@
 
 {% block scripts %}
 {% include 'admin/subcontracting/_collection_script.html.twig' %}
+<script>
+new ClipboardJS('[data-toggle="copy"]');
+{% if form.storeName is defined %}
+(function () {
+  // The store to make is only named when no existing store is chosen
+  const store = document.getElementById('{{ form.store.vars.id }}');
+  const storeName = document.querySelector('[data-store-name]');
+  const toggle = function () { storeName.classList.toggle('hidden', store.value !== ''); };
+  store.addEventListener('change', toggle);
+  toggle();
+})();
+{% endif %}
+</script>
 {% endblock %}

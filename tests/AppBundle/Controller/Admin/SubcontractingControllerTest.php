@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\AppBundle\Controller\Admin;
+
+use AppBundle\Entity\ApiApp;
+use AppBundle\Entity\Store;
+use AppBundle\Entity\Subcontracting\Contractor;
+use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Fixtures\DatabasePurger;
+use AppBundle\Security\UserManager;
+use AppBundle\Service\Subcontracting\ConnectionCode;
+use Doctrine\ORM\EntityManagerInterface;
+use League\Bundle\OAuth2ServerBundle\Model\Client;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+/**
+ * Two coops connect through the admin pages: the subcontractor adds the
+ * contractor and gets a connection code, the contractor pastes it.
+ * Both sides run on the same instance here.
+ */
+class SubcontractingControllerTest extends WebTestCase
+{
+    private KernelBrowser $client;
+    private string $suffix;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->client = self::createClient();
+        $this->suffix = uniqid();
+
+        $container = self::getContainer();
+
+        $dbPurger = $container->get(DatabasePurger::class);
+        $dbPurger->purge();
+        $dbPurger->resetSequences();
+
+        $container->get('fidry_alice_data_fixtures.loader.doctrine')->load([
+            __DIR__.'/../../../../fixtures/ORM/sylius_channels.yml',
+        ]);
+    }
+
+    private function name(string $name): string
+    {
+        return sprintf('%s %s', $name, $this->suffix);
+    }
+
+    private function loginAsAdmin(): KernelBrowser
+    {
+        $userManager = self::getContainer()->get(UserManager::class);
+        $admin = $userManager->createUser();
+        $admin->setUsername('admin_' . $this->suffix);
+        $admin->setEmail('admin_' . $this->suffix . '@example.com');
+        $admin->setPlainPassword('irrelevant');
+        $admin->setRoles(['ROLE_ADMIN']);
+        $admin->setEnabled(true);
+        $userManager->updateUser($admin);
+
+        $this->client->loginUser($admin, 'web');
+
+        return $this->client;
+    }
+
+    /**
+     * On B: adds A, making its store, and gives back the code shown.
+     */
+    private function addContractor(KernelBrowser $client): string
+    {
+        $crawler = $client->request('GET', '/admin/subcontracting/contractors/new');
+        self::assertResponseIsSuccessful();
+
+        $form = $crawler->filter('form[name="contractor"]')->form();
+        $form['contractor[storeName]'] = $this->name('Coop A');
+        $form['contractor[baseUrl]'] = 'https://a.coopcycle.org';
+        $client->submit($form);
+
+        self::assertResponseRedirects();
+        $crawler = $client->followRedirect();
+
+        return trim($crawler->filter('[data-connection-code]')->text());
+    }
+
+    public function testTheCodeOfANewContractorConnectsTheSubcontractor(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $code = $this->addContractor($client);
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $store = $entityManager->getRepository(Store::class)->findOneBy(['name' => $this->name('Coop A')]);
+        $this->assertNotNull($store, 'The store is made with the contractor');
+
+        $contractor = $entityManager->getRepository(Contractor::class)->findOneBy(['store' => $store]);
+        $this->assertSame('https://a.coopcycle.org', $contractor->getBaseUrl());
+
+        $apiApp = $entityManager->getRepository(ApiApp::class)->findOneBy(['store' => $store]);
+        $oauthClient = $apiApp->getOauth2Client();
+        $this->assertTrue($oauthClient->isActive());
+        $this->assertSame(['subcontracting'], array_map(fn ($scope) => (string) $scope, $oauthClient->getScopes()));
+        $this->assertSame(['client_credentials'], array_map(fn ($grant) => (string) $grant, $oauthClient->getGrants()));
+
+        $decoded = ConnectionCode::fromString($code);
+        $this->assertSame($oauthClient->getIdentifier(), $decoded->clientId);
+        $this->assertSame($oauthClient->getSecret(), $decoded->clientSecret);
+        $this->assertSame($contractor->getEventSecret(), $decoded->eventSecret);
+
+        // On A: the code is all it takes
+        $crawler = $client->request('GET', '/admin/subcontracting/subcontractors/new');
+        $form = $crawler->filter('form[name="subcontractor"]')->form();
+        $form['subcontractor[name]'] = $this->name('Coop B');
+        $form['subcontractor[connectionCode]'] = $code;
+        $form['subcontractor[sharePercent]'] = '80';
+        $client->submit($form);
+
+        self::assertResponseRedirects();
+
+        $entityManager->clear();
+        $subcontractor = $entityManager->getRepository(Subcontractor::class)->findOneBy(['name' => $this->name('Coop B')]);
+        $this->assertSame($decoded->baseUrl, $subcontractor->getBaseUrl());
+        $this->assertSame($decoded->clientId, $subcontractor->getClientId());
+        $this->assertSame($decoded->clientSecret, $subcontractor->getClientSecret());
+        $this->assertSame($decoded->eventSecret, $subcontractor->getEventSecret());
+
+        // Saved again without a code, it stays connected
+        $crawler = $client->request('GET', sprintf('/admin/subcontracting/subcontractors/%d', $subcontractor->getId()));
+        $form = $crawler->filter('form[name="subcontractor"]')->form();
+        $form['subcontractor[sharePercent]'] = '70';
+        $client->submit($form);
+
+        self::assertResponseRedirects();
+        $entityManager->clear();
+        $subcontractor = $entityManager->getRepository(Subcontractor::class)->find($subcontractor->getId());
+        $this->assertSame(70, $subcontractor->getSharePercent());
+        $this->assertSame($decoded->clientSecret, $subcontractor->getClientSecret());
+    }
+
+    public function testAWrongCodeIsRefused(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $crawler = $client->request('GET', '/admin/subcontracting/subcontractors/new');
+        $form = $crawler->filter('form[name="subcontractor"]')->form();
+        $form['subcontractor[name]'] = $this->name('Coop B');
+        $form['subcontractor[connectionCode]'] = 'a client secret pasted alone';
+        $form['subcontractor[sharePercent]'] = '80';
+        $client->submit($form);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#subcontractor_connectionCode');
+        // The app under test runs with COOPCYCLE_LOCALE=fr
+        self::assertSelectorTextContains('form[name="subcontractor"]', 'code de connexion complet');
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->assertNull($entityManager->getRepository(Subcontractor::class)->findOneBy(['name' => $this->name('Coop B')]));
+    }
+
+    public function testAContractorNeedsAStore(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $crawler = $client->request('GET', '/admin/subcontracting/contractors/new');
+        $form = $crawler->filter('form[name="contractor"]')->form();
+        $form['contractor[baseUrl]'] = 'https://a.coopcycle.org';
+        $client->submit($form);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('form[name="contractor"]', 'nommez celle à créer');
+
+        // Named, the store is only made once the rest of the form is right
+        $crawler = $client->request('GET', '/admin/subcontracting/contractors/new');
+        $form = $crawler->filter('form[name="contractor"]')->form();
+        $form['contractor[storeName]'] = $this->name('Coop A');
+        $form['contractor[baseUrl]'] = 'not an address';
+        $client->submit($form);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#contractor_baseUrl');
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $this->assertNull($entityManager->getRepository(Store::class)->findOneBy(['name' => $this->name('Coop A')]));
+    }
+
+    public function testANewCodeStopsTheOldOne(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $oldCode = ConnectionCode::fromString($this->addContractor($client));
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $store = $entityManager->getRepository(Store::class)->findOneBy(['name' => $this->name('Coop A')]);
+        $contractor = $entityManager->getRepository(Contractor::class)->findOneBy(['store' => $store]);
+
+        $crawler = $client->request('GET', sprintf('/admin/subcontracting/contractors/%d', $contractor->getId()));
+        $client->submit($crawler->filter(sprintf('form[action$="/contractors/%d/renew"]', $contractor->getId()))->form());
+
+        self::assertResponseRedirects();
+        $crawler = $client->followRedirect();
+        $newCode = ConnectionCode::fromString(trim($crawler->filter('[data-connection-code]')->text()));
+
+        $this->assertNotSame($oldCode->clientId, $newCode->clientId);
+        $this->assertNotSame($oldCode->eventSecret, $newCode->eventSecret);
+
+        $entityManager->clear();
+        $this->assertFalse($entityManager->find(Client::class, $oldCode->clientId)->isActive());
+        $this->assertTrue($entityManager->find(Client::class, $newCode->clientId)->isActive());
+    }
+}
