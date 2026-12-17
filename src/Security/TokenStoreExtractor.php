@@ -38,7 +38,7 @@ class TokenStoreExtractor
             $apiApp = $this->doctrine->getRepository(ApiApp::class)
                 ->findOneBy(['apiKey' => $rawApiKey, 'type' => 'api_key']);
 
-            return $apiApp->getStore();
+            return $apiApp?->getStore();
         }
 
         if ($token instanceof OAuth2Token) {
@@ -49,7 +49,7 @@ class TokenStoreExtractor
             $apiApp = $this->doctrine->getRepository(ApiApp::class)
                 ->findOneByOauth2Client($client);
 
-            return $apiApp->getStore();
+            return $apiApp?->getStore();
         }
     }
 
@@ -68,7 +68,7 @@ class TokenStoreExtractor
             $apiApp = $this->doctrine->getRepository(ApiApp::class)
                 ->findOneByOauth2Client($client);
 
-            return $apiApp->getShop();
+            return $apiApp?->getShop();
         }
 
         return null;

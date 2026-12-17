@@ -3,6 +3,7 @@
 namespace AppBundle\Api\State;
 
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Symfony\Validator\Exception\ValidationException;
 use AppBundle\Api\Dto\DeliveryFromTasksInput;
@@ -53,6 +54,29 @@ class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
     }
 
     /**
+     * The store's delivery perimeter (Store::checkExpression) is enforced when a delivery is
+     * created through POST /api/deliveries, which is what both the store delivery form and the
+     * public API use. It is deliberately left out of:
+     *   - PUT /api/deliveries/{id}, so an existing delivery that falls outside the perimeter
+     *     (or predates it) can still be edited;
+     *   - POST /api/deliveries/from_tasks, where a dispatcher groups tasks that already exist.
+     *
+     * @param DeliveryInputDto|DeliveryFromTasksInput $data
+     *
+     * @return string[]
+     */
+    private function getValidationGroups($data, Operation $operation): array
+    {
+        $groups = ['Default'];
+
+        if ($operation instanceof Post && $data instanceof DeliveryInputDto) {
+            $groups[] = 'delivery_check';
+        }
+
+        return $groups;
+    }
+
+    /**
      * @param DeliveryInputDto|DeliveryFromTasksInput $data
      */
     public function process(
@@ -68,7 +92,7 @@ class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
         // The default API platform validator is called on the object returned by the Controller/Action
         // but we need to validate the delivery before we can create the order
         // @see ApiPlatform\Symfony\EventListener\ValidateListener
-        $errors = $this->validator->validate($delivery);
+        $errors = $this->validator->validate($delivery, null, $this->getValidationGroups($data, $operation));
         if (count($errors) > 0) {
             throw new ValidationException($errors);
         }
