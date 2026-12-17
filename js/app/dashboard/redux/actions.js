@@ -112,6 +112,8 @@ export const CLOSE_SEND_TO_WAREHOUSE_MODAL = 'CLOSE_SEND_TO_WAREHOUSE_MODAL'
 
 export const OPEN_SEND_TO_SUBCONTRACTOR_MODAL = 'OPEN_SEND_TO_SUBCONTRACTOR_MODAL'
 export const CLOSE_SEND_TO_SUBCONTRACTOR_MODAL = 'CLOSE_SEND_TO_SUBCONTRACTOR_MODAL'
+export const OPEN_GIVE_BACK_TO_CONTRACTOR_MODAL = 'OPEN_GIVE_BACK_TO_CONTRACTOR_MODAL'
+export const CLOSE_GIVE_BACK_TO_CONTRACTOR_MODAL = 'CLOSE_GIVE_BACK_TO_CONTRACTOR_MODAL'
 
 export const OPEN_TASK_RESCHEDULE_MODAL = 'OPEN_TASK_RESCHEDULE_MODAL'
 export const CLOSE_TASK_RESCHEDULE_MODAL = 'CLOSE_TASK_RESCHEDULE_MODAL'
@@ -2223,6 +2225,43 @@ export function sendToSubcontractor(tasks, subcontractor) {
       .then((response) => {
         response.data.tasks.forEach(task => dispatch(updateTask(task)))
         dispatch(closeSendToSubcontractorModal())
+      })
+      .catch((error) => {
+        throw new Error(error.response?.data?.['hydra:description'] ?? error.message)
+      })
+  }
+}
+
+export function openGiveBackToContractorModal() {
+  return { type: OPEN_GIVE_BACK_TO_CONTRACTOR_MODAL }
+}
+
+export function closeGiveBackToContractorModal() {
+  return { type: CLOSE_GIVE_BACK_TO_CONTRACTOR_MODAL }
+}
+
+// The backend cancels the whole delivery and tells the contractor why. The
+// tasks are updated by the live events of their cancellation. A refusal
+// (already picked up) is thrown for the modal to show.
+export function giveBackToContractor(task, reason) {
+  return function(dispatch, getState) {
+    const { jwt } = getState()
+
+    return createClient(dispatch).request({
+      method: 'post',
+      url: '/api/subcontracting/requests/release',
+      data: {
+        task: task['@id'],
+        reason,
+      },
+      headers: {
+        'Authorization': `Bearer ${jwt}`,
+        'Accept': 'application/ld+json',
+        'Content-Type': 'application/ld+json',
+      }
+    })
+      .then(() => {
+        dispatch(closeGiveBackToContractorModal())
       })
       .catch((error) => {
         throw new Error(error.response?.data?.['hydra:description'] ?? error.message)

@@ -41,6 +41,13 @@ class ContractorNotifier
         ]);
     }
 
+    public function requestReleased(SubcontractRequest $request): void
+    {
+        $this->dispatch(ContractorEvent::REQUEST_RELEASED, $request, [
+            'reason' => $request->getRejectionReason(),
+        ]);
+    }
+
     public function taskStarted(SubcontractRequest $request, Task $task): void
     {
         $this->dispatch(ContractorEvent::TASK_STARTED, $request, [

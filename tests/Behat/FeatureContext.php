@@ -1957,6 +1957,30 @@ class FeatureContext implements Context, SnippetAcceptingContext
         Assert::assertSame($total, $request->getDelivery()->getOrder()->getTotal());
     }
 
+    #[Given('the pickup of the subcontract request :remoteId is done')]
+    public function markSubcontractRequestPickupDone(string $remoteId): void
+    {
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['remoteId' => $remoteId]);
+
+        $request->getDelivery()->getPickup()->setStatus(Task::STATUS_DONE);
+
+        $this->entityManager->flush();
+    }
+
+    #[Then('the tasks of the subcontract request :remoteId should have status :status')]
+    public function assertSubcontractRequestTasksStatus(string $remoteId, string $status): void
+    {
+        $this->entityManager->clear();
+
+        /** @var ?SubcontractRequest $request */
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['remoteId' => $remoteId]);
+
+        Assert::assertNotNull($request?->getDelivery());
+        foreach ($request->getDelivery()->getTasks() as $task) {
+            Assert::assertSame($status, $task->getStatus());
+        }
+    }
+
     private function findContractor(string $storeName): Contractor
     {
         $store = $this->doctrine->getRepository(Store::class)->findOneByName($storeName);

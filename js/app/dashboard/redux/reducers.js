@@ -48,6 +48,8 @@ import {
   CLOSE_SEND_TO_WAREHOUSE_MODAL,
   OPEN_SEND_TO_SUBCONTRACTOR_MODAL,
   CLOSE_SEND_TO_SUBCONTRACTOR_MODAL,
+  OPEN_GIVE_BACK_TO_CONTRACTOR_MODAL,
+  CLOSE_GIVE_BACK_TO_CONTRACTOR_MODAL,
   OPEN_TASK_RESCHEDULE_MODAL,
   CLOSE_TASK_RESCHEDULE_MODAL,
   OPEN_MOVE_TO_DAY_MODAL,
@@ -96,6 +98,7 @@ const initialState = {
   isCreateDeliveryModalVisible: false,
   isSendToWarehouseModalVisible: false,
   isSendToSubcontractorModalVisible: false,
+  isGiveBackToContractorModalVisible: false,
   isCreateTourModalVisible: false,
   isCreateTourButtonLoading: false,
   isTaskRescheduleModalVisible: false,
@@ -529,6 +532,17 @@ export const isSendToSubcontractorModalVisible = (state = false, action) => {
     case OPEN_SEND_TO_SUBCONTRACTOR_MODAL:
       return true
     case CLOSE_SEND_TO_SUBCONTRACTOR_MODAL:
+      return false
+    default:
+      return state
+  }
+}
+
+export const isGiveBackToContractorModalVisible = (state = false, action) => {
+  switch (action.type) {
+    case OPEN_GIVE_BACK_TO_CONTRACTOR_MODAL:
+      return true
+    case CLOSE_GIVE_BACK_TO_CONTRACTOR_MODAL:
       return false
     default:
       return state

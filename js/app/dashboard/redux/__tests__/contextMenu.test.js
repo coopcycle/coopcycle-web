@@ -1,4 +1,4 @@
-import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, SEND_TO_SUBCONTRACTOR, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
+import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, SEND_TO_SUBCONTRACTOR, GIVE_BACK_TO_CONTRACTOR, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
 
 
 describe('updateTask', () => {
@@ -191,6 +191,42 @@ describe('updateTask', () => {
             const actions = getAvailableActionsForTasks([accepted], [accepted], linkedTasksIds, false, true)
 
             expect(actions).toStrictEqual([])
+        })
+
+        describe('for a contractor', () => {
+            const forContractor = {...pickup, metadata: {subcontract_ref: 'a.coopcycle.org/tasks/12'}}
+
+            it('should offer giving it back instead of cancelling it', () => {
+                const actions = getAvailableActionsForTasks([forContractor], [forContractor], linkedTasksIds, false, true)
+
+                expect(actions).toContain(GIVE_BACK_TO_CONTRACTOR)
+                expect(actions).not.toContain(CANCEL_MULTI)
+                expect(actions).toContain(ASSIGN_MULTI)
+            })
+
+            it('should not offer cancelling it when subcontracting is off', () => {
+                const actions = getAvailableActionsForTasks([forContractor], [forContractor], linkedTasksIds, false, false)
+
+                expect(actions).not.toContain(GIVE_BACK_TO_CONTRACTOR)
+                expect(actions).not.toContain(CANCEL_MULTI)
+            })
+
+            it('should not offer giving back a finished task', () => {
+                const done = {...forContractor, status: 'DONE'}
+
+                const actions = getAvailableActionsForTasks([done], [done], linkedTasksIds, false, true)
+
+                expect(actions).not.toContain(GIVE_BACK_TO_CONTRACTOR)
+            })
+
+            it('should not offer giving back several tasks at once', () => {
+                const dropoffForContractor = {...dropoff, metadata: {subcontract_ref: 'a.coopcycle.org/tasks/13'}}
+
+                const actions = getAvailableActionsForTasks([forContractor, dropoffForContractor], [forContractor, dropoffForContractor], linkedTasksIds, false, true)
+
+                expect(actions).not.toContain(GIVE_BACK_TO_CONTRACTOR)
+                expect(actions).not.toContain(CANCEL_MULTI)
+            })
         })
     })
 })

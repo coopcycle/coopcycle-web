@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Api\Dto\CancelTasksDto;
 use AppBundle\Entity\Task;
+use AppBundle\Service\Subcontracting\ContractorTaskGuard;
 use AppBundle\Service\TaskManager;
 use AppBundle\Sylius\Order\OrderInterface;
 use AppBundle\Sylius\Order\OrderTransitions;
@@ -29,6 +30,7 @@ class CancelTasksProcessor implements ProcessorInterface
         private readonly NormalizerInterface $normalizer,
         private readonly StateMachineFactoryInterface $stateMachineFactory,
         private readonly TranslatorInterface $translator,
+        private readonly ContractorTaskGuard $contractorTaskGuard,
     )
     {}
 
@@ -62,7 +64,8 @@ class CancelTasksProcessor implements ProcessorInterface
 
         foreach ($this->groupByDelivery($tasks) as $group) {
 
-            $error = $this->getCancellationError($group);
+            // Tasks we do for a contractor are given back instead, see ContractorTaskCancellationSubscriber
+            $error = $this->getCancellationError($group) ?? $this->contractorTaskGuard->refusalToCancel($this->entityManager, ...$group);
             if (!is_null($error)) {
                 foreach ($group as $task) {
                     $failed[$this->iriConverter->getIriFromResource($task)] = $error;

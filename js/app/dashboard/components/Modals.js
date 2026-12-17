@@ -21,6 +21,7 @@ import {
   closeReportIncidentModal,
   closeSendToWarehouseModal,
   closeSendToSubcontractorModal,
+  closeGiveBackToContractorModal,
   closeTaskRescheduleModal,
   closeMoveToDayModal,
 } from '../redux/actions';
@@ -38,6 +39,7 @@ import TaskRescheduleModalContent from './TaskRescheduleModalContent';
 import TaskReportIncidentModalContent from './TaskReportIncidentModalContent';
 import SendToWarehouseModalContent from './SendToWarehouseModalContent';
 import SendToSubcontractorModalContent from './SendToSubcontractorModalContent';
+import GiveBackToContractorModalContent from './GiveBackToContractorModalContent';
 import MoveToDayModalContent from './MoveToDayModalContent';
 import { usePreloadedState } from '../hooks/usePreloadedState';
 
@@ -192,6 +194,15 @@ function Modals(props) {
       <Modal
         appElement={document.getElementById('dashboard')}
         style={customStyle}
+        isOpen={props.isGiveBackToContractorModalVisible}
+        onRequestClose={props.closeGiveBackToContractorModal}
+        className="ReactModal__Content--send-to-subcontractor"
+        shouldCloseOnOverlayClick={true}>
+        <GiveBackToContractorModalContent />
+      </Modal>
+      <Modal
+        appElement={document.getElementById('dashboard')}
+        style={customStyle}
         isOpen={props.isMoveToDayModalVisible}
         onRequestClose={props.closeMoveToDayModal}
         className="ReactModal__Content--select-courier"
@@ -216,6 +227,7 @@ function mapStateToProps(state) {
     isCreateDeliveryModalVisible: state.isCreateDeliveryModalVisible,
     isSendToWarehouseModalVisible: state.isSendToWarehouseModalVisible,
     isSendToSubcontractorModalVisible: state.isSendToSubcontractorModalVisible,
+    isGiveBackToContractorModalVisible: state.isGiveBackToContractorModalVisible,
     isCreateTourModalVisible: state.isCreateTourModalVisible,
     isTaskRescheduleModalVisible: state.isTaskRescheduleModalVisible,
     isMoveToDayModalVisible: state.isMoveToDayModalVisible,
@@ -240,6 +252,7 @@ function mapDispatchToProps(dispatch) {
     closeCreateDeliveryModal: () => dispatch(closeCreateDeliveryModal()),
     closeSendToWarehouseModal: () => dispatch(closeSendToWarehouseModal()),
     closeSendToSubcontractorModal: () => dispatch(closeSendToSubcontractorModal()),
+    closeGiveBackToContractorModal: () => dispatch(closeGiveBackToContractorModal()),
     closeCreateTourModal: () => dispatch(closeCreateTourModal()),
     closeTaskRescheduleModal: () => dispatch(closeTaskRescheduleModal()),
     closeMoveToDayModal: () => dispatch(closeMoveToDayModal()),
