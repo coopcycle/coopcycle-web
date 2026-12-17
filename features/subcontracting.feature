@@ -497,3 +497,205 @@ Feature: Subcontracting
     When I add "Accept" header equal to "application/json"
     And the OAuth client "Coop A" sends a "GET" request to "/api/subcontracting/requests"
     Then the response status code should be 403
+
+  Scenario: The contractor cancels an accepted request before pickup
+    Given the contractor of the store "Acme" accepts the postal codes "75" automatically
+    When I add "Content-Type" header equal to "application/json"
+    And I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests" with body:
+      """
+      {
+        "remoteId": "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01",
+        "chain": ["a.coopcycle.org"],
+        "price": 1000,
+        "currency": "EUR",
+        "expiresAt": "2026-12-07T09:30:00+01:00",
+        "tasks": [
+          {
+            "ref": "a.coopcycle.org/tasks/1",
+            "type": "PICKUP",
+            "address": {
+              "streetAddress": "24, Rue de la Paix Paris",
+              "postalCode": "75002",
+              "geo": { "latitude": 48.870473, "longitude": 2.331933 }
+            },
+            "before": "2026-12-07T11:00:00+01:00"
+          },
+          {
+            "ref": "a.coopcycle.org/tasks/2",
+            "type": "DROPOFF",
+            "address": {
+              "streetAddress": "48, Rue de Rivoli Paris",
+              "postalCode": "75004",
+              "geo": { "latitude": 48.857127, "longitude": 2.354766 }
+            },
+            "before": "2026-12-07T12:00:00+01:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the JSON node "state" should be equal to "accepted"
+    When I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests/1/cancel"
+    Then the response status code should be 200
+    And the JSON node "state" should be equal to "cancelled"
+    And the tasks of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" should have status "CANCELLED"
+    When I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests/1/cancel"
+    Then the response status code should be 200
+    And the JSON node "state" should be equal to "cancelled"
+
+  Scenario: The contractor can't cancel once we picked up
+    Given the contractor of the store "Acme" accepts the postal codes "75" automatically
+    When I add "Content-Type" header equal to "application/json"
+    And I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests" with body:
+      """
+      {
+        "remoteId": "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01",
+        "chain": ["a.coopcycle.org"],
+        "price": 1000,
+        "currency": "EUR",
+        "expiresAt": "2026-12-07T09:30:00+01:00",
+        "tasks": [
+          {
+            "ref": "a.coopcycle.org/tasks/1",
+            "type": "PICKUP",
+            "address": {
+              "streetAddress": "24, Rue de la Paix Paris",
+              "postalCode": "75002",
+              "geo": { "latitude": 48.870473, "longitude": 2.331933 }
+            },
+            "before": "2026-12-07T11:00:00+01:00"
+          },
+          {
+            "ref": "a.coopcycle.org/tasks/2",
+            "type": "DROPOFF",
+            "address": {
+              "streetAddress": "48, Rue de Rivoli Paris",
+              "postalCode": "75004",
+              "geo": { "latitude": 48.857127, "longitude": 2.354766 }
+            },
+            "before": "2026-12-07T12:00:00+01:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the JSON node "state" should be equal to "accepted"
+    Given the pickup of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" is done
+    When I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests/1/cancel"
+    Then the response status code should be 409
+    When I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "GET" request to "/api/subcontracting/requests/1"
+    Then the JSON node "state" should be equal to "accepted"
+
+  Scenario: A dispatcher gives an accepted delivery back to the contractor
+    Given the contractor of the store "Acme" accepts the postal codes "75" automatically
+    When I add "Content-Type" header equal to "application/json"
+    And I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests" with body:
+      """
+      {
+        "remoteId": "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01",
+        "chain": ["a.coopcycle.org"],
+        "price": 1000,
+        "currency": "EUR",
+        "expiresAt": "2026-12-07T09:30:00+01:00",
+        "tasks": [
+          {
+            "ref": "a.coopcycle.org/tasks/1",
+            "type": "PICKUP",
+            "address": {
+              "streetAddress": "24, Rue de la Paix Paris",
+              "postalCode": "75002",
+              "geo": { "latitude": 48.870473, "longitude": 2.331933 }
+            },
+            "before": "2026-12-07T11:00:00+01:00"
+          },
+          {
+            "ref": "a.coopcycle.org/tasks/2",
+            "type": "DROPOFF",
+            "address": {
+              "streetAddress": "48, Rue de Rivoli Paris",
+              "postalCode": "75004",
+              "geo": { "latitude": 48.857127, "longitude": 2.354766 }
+            },
+            "before": "2026-12-07T12:00:00+01:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the JSON node "state" should be equal to "accepted"
+    Given the user "dispatcher" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "dispatcher" sends a "POST" request to "/api/subcontracting/requests/release" with body:
+      """
+      {
+        "task": "/api/tasks/2",
+        "reason": "No courier left"
+      }
+      """
+    Then the response status code should be 200
+    And the JSON node "state" should be equal to "released"
+    And the JSON node "rejectionReason" should be equal to "No courier left"
+    And the tasks of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" should have status "CANCELLED"
+    When I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests/1/cancel"
+    Then the response status code should be 409
+
+  Scenario: A dispatcher can't give a delivery back once picked up
+    Given the contractor of the store "Acme" accepts the postal codes "75" automatically
+    When I add "Content-Type" header equal to "application/json"
+    And I add "Accept" header equal to "application/json"
+    And the OAuth client "Coop A" sends a "POST" request to "/api/subcontracting/requests" with body:
+      """
+      {
+        "remoteId": "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01",
+        "chain": ["a.coopcycle.org"],
+        "price": 1000,
+        "currency": "EUR",
+        "expiresAt": "2026-12-07T09:30:00+01:00",
+        "tasks": [
+          {
+            "ref": "a.coopcycle.org/tasks/1",
+            "type": "PICKUP",
+            "address": {
+              "streetAddress": "24, Rue de la Paix Paris",
+              "postalCode": "75002",
+              "geo": { "latitude": 48.870473, "longitude": 2.331933 }
+            },
+            "before": "2026-12-07T11:00:00+01:00"
+          },
+          {
+            "ref": "a.coopcycle.org/tasks/2",
+            "type": "DROPOFF",
+            "address": {
+              "streetAddress": "48, Rue de Rivoli Paris",
+              "postalCode": "75004",
+              "geo": { "latitude": 48.857127, "longitude": 2.354766 }
+            },
+            "before": "2026-12-07T12:00:00+01:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the JSON node "state" should be equal to "accepted"
+    Given the pickup of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" is done
+    And the user "dispatcher" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "dispatcher" sends a "POST" request to "/api/subcontracting/requests/release" with body:
+      """
+      {
+        "task": "/api/tasks/2",
+        "reason": "No courier left"
+      }
+      """
+    Then the response status code should be 409
+    And the JSON node "hydra:description" should be equal to "Cette livraison est déjà récupérée : elle ne peut plus être rendue à Acme."

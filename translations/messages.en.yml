@@ -2664,6 +2664,8 @@ subcontracting.send.error.same_instance: "%subcontractor% is this platform: a de
 subcontracting.send.error.already_handed_over: "This delivery is already sent to a subcontractor."
 subcontracting.send.error.started: "Only a delivery whose tasks are all unassigned and to do can be sent."
 subcontracting.send.error.unpriced: "Not sent to %subcontractor%: the delivery has no price. An incident was opened on its pickup."
+subcontracting.release.error.picked_up: "This delivery is already picked up: it can't be given back to %contractor%."
+subcontracting.release.error.not_accepted: "This delivery is no longer done for %contractor%."
 form.subcontracting.subcontractor.enabled.label: Send deliveries to this coop
 form.subcontracting.subcontractor.enabled.help: Untick to pause sending without losing the configuration.
 form.subcontracting.contractor.enabled.label: Accept requests from this coop

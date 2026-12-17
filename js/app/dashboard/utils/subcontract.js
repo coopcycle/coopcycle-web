@@ -11,3 +11,9 @@ export function isAwaitingSubcontractor(task) {
 export function isDoneBySubcontractor(task) {
   return DONE_BY_SUBCONTRACTOR.includes(task?.subcontract?.state)
 }
+
+// A task we do for a contractor coop: it carries the contractor's reference.
+// It is given back to the contractor rather than cancelled, so they know.
+export function isForContractor(task) {
+  return Boolean(task?.metadata?.subcontract_ref)
+}

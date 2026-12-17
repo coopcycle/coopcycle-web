@@ -9,10 +9,13 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use AppBundle\Api\Dto\RejectSubcontractRequestInput;
+use AppBundle\Api\Dto\ReleaseSubcontractRequestInput;
 use AppBundle\Api\Dto\SubcontractRequestInput;
 use AppBundle\Api\State\AcceptSubcontractRequestProcessor;
+use AppBundle\Api\State\CancelSubcontractRequestProcessor;
 use AppBundle\Api\State\PendingSubcontractRequestsProvider;
 use AppBundle\Api\State\RejectSubcontractRequestProcessor;
+use AppBundle\Api\State\ReleaseSubcontractRequestProcessor;
 use AppBundle\Api\State\SubcontractRequestProcessor;
 use AppBundle\Api\State\WithdrawSubcontractRequestProcessor;
 use AppBundle\Entity\Delivery;
@@ -53,6 +56,15 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
             security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING')",
             openapiContext: ['summary' => 'Withdraws a request that is still pending. 409 once accepted.'],
         ),
+        new Post(
+            uriTemplate: '/subcontracting/requests/{id}/cancel',
+            input: false,
+            deserialize: false,
+            status: 200,
+            processor: CancelSubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_OAUTH2_SUBCONTRACTING')",
+            openapiContext: ['summary' => 'Cancels an accepted request before pickup. 409 once picked up.'],
+        ),
         new GetCollection(
             uriTemplate: '/subcontracting/requests',
             paginationEnabled: false,
@@ -77,6 +89,15 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
             processor: RejectSubcontractRequestProcessor::class,
             security: "is_granted('ROLE_DISPATCHER')",
             openapiContext: ['summary' => 'Rejects a pending request, with a reason sent to the contractor.'],
+        ),
+        new Post(
+            uriTemplate: '/subcontracting/requests/release',
+            input: ReleaseSubcontractRequestInput::class,
+            status: 200,
+            processor: ReleaseSubcontractRequestProcessor::class,
+            security: "is_granted('ROLE_DISPATCHER')",
+            denormalizationContext: ['groups' => ['subcontract_request_release']],
+            openapiContext: ['summary' => 'Gives the delivery of a task back to its contractor before pickup, with a reason.'],
         ),
     ],
     normalizationContext: ['groups' => ['subcontract_request']],
@@ -179,6 +200,26 @@ class SubcontractRequest
         return SubcontractRequestState::PENDING === $this->state;
     }
 
+    public function isAccepted(): bool
+    {
+        return SubcontractRequestState::ACCEPTED === $this->state;
+    }
+
+    /**
+     * Once one of our couriers has picked a delivery up, it can no longer be
+     * cancelled nor given back.
+     */
+    public function isPickedUp(): bool
+    {
+        if (is_null($this->delivery)) {
+            return false;
+        }
+
+        $pickedUp = array_filter($this->delivery->getTasks(), fn(Task $task) => $task->isPickup() && $task->isDone());
+
+        return !empty($pickedUp);
+    }
+
     public function getPayload(): array
     {
         return $this->payload;
@@ -257,6 +298,28 @@ class SubcontractRequest
     }
 
     /**
+     * The contractor cancelled the delivery before pickup.
+     */
+    public function cancel(): void
+    {
+        $this->assertAcceptedAndNotPickedUp();
+
+        $this->state = SubcontractRequestState::CANCELLED;
+    }
+
+    /**
+     * One of our dispatchers gave the delivery back to the contractor before
+     * pickup. The reason is sent to the contractor.
+     */
+    public function release(string $reason): void
+    {
+        $this->assertAcceptedAndNotPickedUp();
+
+        $this->rejectionReason = $reason;
+        $this->state = SubcontractRequestState::RELEASED;
+    }
+
+    /**
      * The name of the store we created for the contractor, as dispatchers know it.
      */
     #[Groups(['subcontract_request_inbox'])]
@@ -300,6 +363,17 @@ class SubcontractRequest
             'ref' => $task->getMetadata()[self::TASK_REF_METADATA] ?? '',
             'status' => $task->getStatus(),
         ], $this->delivery->getTasks()));
+    }
+
+    private function assertAcceptedAndNotPickedUp(): void
+    {
+        if (!$this->isAccepted()) {
+            throw new \LogicException(sprintf('Subcontract request #%d is %s, not accepted', $this->id, $this->state->value));
+        }
+
+        if ($this->isPickedUp()) {
+            throw new \LogicException(sprintf('Subcontract request #%d is already picked up', $this->id));
+        }
     }
 
     private function assertPending(): void

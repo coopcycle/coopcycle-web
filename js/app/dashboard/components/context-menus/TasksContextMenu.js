@@ -21,6 +21,7 @@ import {
   openReportIncidentModal,
   openSendToWarehouseModal,
   openSendToSubcontractorModal,
+  openGiveBackToContractorModal,
   openTaskRescheduleModal,
   openTaskTaskList,
   removeTasksFromGroup,
@@ -35,7 +36,7 @@ import {
   removeTagFromTasks,
 } from '../../redux/actions'
 import {selectCouriersWithExclude, selectExpandedTasksGroupsPanelsIds, selectExpandedTourPanelsIds, selectLinkedTasksIds, selectSelectedTasks, selectTaskListsLoading, selectTaskToShow, selectAllTags, selectIsSubcontractingEnabled} from '../../redux/selectors'
-import { isDoneBySubcontractor } from '../../utils/subcontract'
+import { isDoneBySubcontractor, isForContractor } from '../../utils/subcontract'
 import {selectUnassignedTasks} from '../../../coopcycle-frontend-js/logistics/redux'
 
 import 'react-contexify/dist/ReactContexify.css'
@@ -60,6 +61,7 @@ export const RESCHEDULE = 'RESCHEDULE'
 export const CREATE_DELIVERY = 'CREATE_DELIVERY'
 export const SEND_TO_WAREHOUSE = 'SEND_TO_WAREHOUSE'
 export const SEND_TO_SUBCONTRACTOR = 'SEND_TO_SUBCONTRACTOR'
+export const GIVE_BACK_TO_CONTRACTOR = 'GIVE_BACK_TO_CONTRACTOR'
 export const CREATE_TOUR = 'CREATE_TOUR'
 export const REPORT_INCIDENT = 'REPORT_INCIDENT'
 export const TAG_MULTI = 'TAG_MULTI'
@@ -287,6 +289,21 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
     }
   }
 
+  // Tasks we do for a contractor are given back, not cancelled: the contractor
+  // must know. The backend gives the whole delivery back, until pickup.
+  if (selectedTasks.some(isForContractor)) {
+    const cancelActions = [CANCEL_MULTI]
+    const filtered = actions.filter(action => !cancelActions.includes(action))
+
+    const canBeGivenBack = selectedTasks.length === 1
+      && !['DONE', 'FAILED', 'CANCELLED'].includes(selectedTasks[0].status)
+    if (isSubcontractingEnabled && canBeGivenBack) {
+      filtered.push(GIVE_BACK_TO_CONTRACTOR)
+    }
+
+    return filtered
+  }
+
   return actions
 }
 
@@ -498,6 +515,12 @@ const DynamicMenu = () => {
         onClick={ () => dispatch(openSendToSubcontractorModal()) }
       >
         { t('ADMIN_DASHBOARD_SEND_TO_SUBCONTRACTOR') }
+      </Item>
+      <Item
+        hidden={ !actions.includes(GIVE_BACK_TO_CONTRACTOR) }
+        onClick={ () => dispatch(openGiveBackToContractorModal()) }
+      >
+        { t('ADMIN_DASHBOARD_GIVE_BACK_TO_CONTRACTOR') }
       </Item>
       <Item
         hidden={ !actions.includes(CREATE_TOUR) }
