@@ -9,6 +9,7 @@ use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Entity\Task;
 use AppBundle\Enum\SubcontractingPriceMode;
 use AppBundle\Message\Subcontracting\ExpireSubcontract;
@@ -51,15 +52,16 @@ class SubcontractSender
     public function send(Delivery $delivery, Subcontractor $subcontractor, \DateTimeInterface $now): Subcontract
     {
         $tasks = array_values($delivery->getTasks());
+        $chain = $this->getChain($delivery);
 
-        $this->assertAllowed($delivery, $subcontractor, $tasks);
+        $this->assertAllowed($delivery, $subcontractor, $tasks, $chain);
 
         $subcontract = Subcontract::create(
             $subcontractor,
             $delivery,
             $tasks,
             $this->getPrice($delivery, $subcontractor),
-            [$this->instanceHost],
+            $chain,
             \DateTimeImmutable::createFromInterface($now)->modify(sprintf('+%d minutes', $subcontractor->getAcceptTimeout())),
         );
 
@@ -81,17 +83,40 @@ class SubcontractSender
     }
 
     /**
-     * @param Task[] $tasks
+     * The coops the delivery went through, us last. A delivery we do for a
+     * contractor is sent further with the contractor's chain: a coop never
+     * gets back a delivery it already passed on.
+     *
+     * @return string[]
      */
-    private function assertAllowed(Delivery $delivery, Subcontractor $subcontractor, array $tasks): void
+    private function getChain(Delivery $delivery): array
+    {
+        /** @var ?SubcontractRequest $request */
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['delivery' => $delivery]);
+
+        $chain = $request?->getChain() ?? [];
+        $chain[] = $this->instanceHost;
+
+        return array_values(array_unique($chain));
+    }
+
+    /**
+     * @param Task[] $tasks
+     * @param string[] $chain
+     */
+    private function assertAllowed(Delivery $delivery, Subcontractor $subcontractor, array $tasks, array $chain): void
     {
         if (!$subcontractor->isEnabled()) {
             throw new SubcontractNotAllowedException(SubcontractNotAllowedException::DISABLED, sprintf('Subcontractor "%s" is disabled', $subcontractor->getName()));
         }
 
-        // Only possible once we work for someone ourselves: the chain then carries their hosts
         if ($subcontractor->getHost() === $this->instanceHost) {
             throw new SubcontractNotAllowedException(SubcontractNotAllowedException::SAME_INSTANCE, sprintf('Subcontractor "%s" is this instance', $subcontractor->getName()));
+        }
+
+        // The delivery came to us through them: they would refuse it
+        if (in_array($subcontractor->getHost(), $chain, true)) {
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::LOOP, sprintf('Delivery #%d already went through subcontractor "%s"', $delivery->getId(), $subcontractor->getName()));
         }
 
         $handedOver = array_filter($tasks, fn(Task $task) => !is_null($task->getSubcontract()));

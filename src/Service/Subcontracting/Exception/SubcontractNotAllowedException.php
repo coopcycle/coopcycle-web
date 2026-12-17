@@ -13,6 +13,7 @@ class SubcontractNotAllowedException extends \RuntimeException
 {
     public const DISABLED = 'disabled';
     public const SAME_INSTANCE = 'same_instance';
+    public const LOOP = 'loop';
     public const ALREADY_HANDED_OVER = 'already_handed_over';
     public const STARTED = 'started';
 

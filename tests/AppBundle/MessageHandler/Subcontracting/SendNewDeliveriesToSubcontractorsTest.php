@@ -9,7 +9,6 @@ use AppBundle\Entity\Store;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractorRule;
-use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
 use AppBundle\MessageHandler\Subcontracting\SendNewDeliveriesToSubcontractors;
@@ -96,17 +95,6 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
         $this->createHandler([$subcontractor], [$delivery])->onDeliveryCreated(new DeliveryCreated($delivery));
     }
 
-    public function testDoesNotSendADeliveryWeDoForAContractor(): void
-    {
-        $subcontractor = $this->createSubcontractor('Coop B', $this->store);
-        $delivery = $this->createDelivery(1, $this->store);
-
-        $this->sender->send(Argument::cetera())->shouldNotBeCalled();
-
-        $this->createHandler([$subcontractor], [$delivery], requestBorn: [$delivery])
-            ->onDeliveryCreated(new DeliveryCreated($delivery));
-    }
-
     public function testSendsEachDeliveryOfABatch(): void
     {
         $subcontractor = $this->createSubcontractor('Coop B', $this->store);
@@ -144,9 +132,8 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
     /**
      * @param Subcontractor[] $subcontractors enabled ones, sorted by name
      * @param Delivery[] $deliveries
-     * @param Delivery[] $requestBorn deliveries created from a contractor's request
      */
-    private function createHandler(array $subcontractors, array $deliveries, bool $enabled = true, array $requestBorn = []): SendNewDeliveriesToSubcontractors
+    private function createHandler(array $subcontractors, array $deliveries, bool $enabled = true): SendNewDeliveriesToSubcontractors
     {
         $subcontractorRepository = $this->prophesize(EntityRepository::class);
         $subcontractorRepository->findBy(['enabled' => true], ['name' => 'ASC'])->willReturn($subcontractors);
@@ -157,16 +144,9 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
             fn(Delivery $delivery) => in_array($delivery->getId(), $args[0]['id'], true)
         )));
 
-        // Callbacks are bound to the prophecy, not to the test
-        $request = $this->prophesize(SubcontractRequest::class)->reveal();
-        $requestRepository = $this->prophesize(EntityRepository::class);
-        $requestRepository->findOneBy(Argument::type('array'))
-            ->will(fn(array $args) => in_array($args[0]['delivery'], $requestBorn, true) ? $request : null);
-
         $entityManager = $this->prophesize(EntityManagerInterface::class);
         $entityManager->getRepository(Subcontractor::class)->willReturn($subcontractorRepository->reveal());
         $entityManager->getRepository(Delivery::class)->willReturn($deliveryRepository->reveal());
-        $entityManager->getRepository(SubcontractRequest::class)->willReturn($requestRepository->reveal());
 
         return new SendNewDeliveriesToSubcontractors(
             $entityManager->reveal(),

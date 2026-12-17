@@ -227,6 +227,14 @@ describe('updateTask', () => {
                 expect(actions).not.toContain(GIVE_BACK_TO_CONTRACTOR)
             })
 
+            it('should only offer giving it back when we handed it to a subcontractor in turn', () => {
+                const handedOn = {...forContractor, subcontract: {state: 'accepted', subcontractor: 'Coop C'}}
+
+                const actions = getAvailableActionsForTasks([handedOn], [handedOn], linkedTasksIds, false, true)
+
+                expect(actions).toEqual([GIVE_BACK_TO_CONTRACTOR])
+            })
+
             it('should not offer giving back several tasks at once', () => {
                 const dropoffForContractor = {...dropoff, metadata: {subcontract_ref: 'a.coopcycle.org/tasks/13'}}
 

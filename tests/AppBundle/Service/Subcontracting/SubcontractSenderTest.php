@@ -8,7 +8,9 @@ use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Subcontracting\Subcontract;
+use AppBundle\Entity\Subcontracting\Contractor;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\User;
 use AppBundle\Enum\SubcontractingPriceMode;
@@ -18,9 +20,11 @@ use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
 use AppBundle\Service\Subcontracting\Exception\UnpricedDeliveryException;
 use AppBundle\Service\Subcontracting\SubcontractSender;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Log\NullLogger;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -50,7 +54,7 @@ class SubcontractSenderTest extends TestCase
         });
 
         // SEND
-        $subcontract = $this->createSender($entityManager->reveal(), $messageBus->reveal())
+        $subcontract = $this->createSender($entityManager, $messageBus->reveal())
             ->send($delivery, $subcontractor, new \DateTimeImmutable('2026-12-07 09:00:00'));
 
         $this->assertSame(800, $subcontract->getPrice());
@@ -93,7 +97,7 @@ class SubcontractSenderTest extends TestCase
         // In subcontractor pricing too: we must not owe for a delivery we may not bill
         $subcontractor = $this->createSubcontractor()->setPriceMode(SubcontractingPriceMode::SUBCONTRACTOR_PRICING);
 
-        $this->createSender($entityManager->reveal(), null, $createIncident->reveal())
+        $this->createSender($entityManager, null, $createIncident->reveal())
             ->send($delivery, $subcontractor, new \DateTimeImmutable());
     }
 
@@ -128,6 +132,29 @@ class SubcontractSenderTest extends TestCase
         $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
     }
 
+    public function testADeliveryWeDoForAContractorGoesFurtherWithItsChain(): void
+    {
+        $request = $this->createRequest(['z.coopcycle.org']);
+
+        $subcontract = $this->createSender(request: $request)
+            ->send($this->createDelivery(1000), $this->createSubcontractor(), new \DateTimeImmutable());
+
+        $this->assertSame(['z.coopcycle.org', 'a.coopcycle.org'], $subcontract->getChain());
+    }
+
+    public function testADeliveryIsNotSentBackToACoopItWentThrough(): void
+    {
+        $request = $this->createRequest(['b.coopcycle.org', 'z.coopcycle.org']);
+
+        try {
+            $this->createSender(request: $request)
+                ->send($this->createDelivery(1000), $this->createSubcontractor(), new \DateTimeImmutable());
+            $this->fail('The delivery went back to a coop it came through');
+        } catch (SubcontractNotAllowedException $e) {
+            $this->assertSame(SubcontractNotAllowedException::LOOP, $e->getReason());
+        }
+    }
+
     public function testADisabledSubcontractorGetsNothing(): void
     {
         $this->expectException(SubcontractNotAllowedException::class);
@@ -136,11 +163,26 @@ class SubcontractSenderTest extends TestCase
         $this->createSender()->send($this->createDelivery(1000), $this->createSubcontractor()->setEnabled(false), new \DateTimeImmutable());
     }
 
+    /**
+     * @param ObjectProphecy<EntityManagerInterface>|null $entityManager
+     * @param SubcontractRequest|null $request the contractor's request the delivery comes from
+     */
     private function createSender(
-        ?EntityManagerInterface $entityManager = null,
+        ?ObjectProphecy $entityManager = null,
         ?MessageBusInterface $messageBus = null,
         ?CreateIncident $createIncident = null,
+        ?SubcontractRequest $request = null,
     ): SubcontractSender {
+        if (is_null($entityManager)) {
+            $entityManager = $this->prophesize(EntityManagerInterface::class);
+            $entityManager->persist(Argument::any())->willReturn(null);
+            $entityManager->flush()->willReturn(null);
+        }
+
+        $requestRepository = $this->prophesize(EntityRepository::class);
+        $requestRepository->findOneBy(Argument::type('array'))->willReturn($request);
+        $entityManager->getRepository(SubcontractRequest::class)->willReturn($requestRepository->reveal());
+
         if (is_null($messageBus)) {
             $bus = $this->prophesize(MessageBusInterface::class);
             $bus->dispatch(Argument::cetera())->will(fn($args) => new Envelope($args[0]));
@@ -157,13 +199,23 @@ class SubcontractSenderTest extends TestCase
         $translator->trans(Argument::cetera())->willReturnArgument(0);
 
         return new SubcontractSender(
-            $entityManager ?? $this->prophesize(EntityManagerInterface::class)->reveal(),
+            $entityManager->reveal(),
             $messageBus,
             $createIncident,
             $translator->reveal(),
             new NullLogger(),
             'a.coopcycle.org',
         );
+    }
+
+    /**
+     * @param string[] $chain
+     */
+    private function createRequest(array $chain): SubcontractRequest
+    {
+        $contractor = new Contractor();
+
+        return SubcontractRequest::create($contractor, 'remote', [], 1250, $chain, new \DateTimeImmutable('+30 minutes'));
     }
 
     private function createSubcontractor(): Subcontractor

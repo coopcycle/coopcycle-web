@@ -7,7 +7,6 @@ namespace AppBundle\MessageHandler\Subcontracting;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractorRule;
-use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
@@ -21,7 +20,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 /**
  * Sends new deliveries to the first subcontractor, by name, with a rule that
  * matches them. Listening to the creation messages, like the Cyke handler,
- * covers every entry point: dispatch, store form and API, imports, recurrences.
+ * covers every entry point: dispatch, store form and API, imports, recurrences,
+ * and deliveries we accepted from a contractor, which then go further down the chain.
  *
  * A delivery that can't be sent stays with us: it is logged, and an unpriced
  * delivery gets an incident from the sender.
@@ -83,12 +83,6 @@ class SendNewDeliveriesToSubcontractors
      */
     private function findSubcontractor(Delivery $delivery, array $subcontractors): ?Subcontractor
     {
-        // A delivery we do for a contractor is subcontracted again in cascades only (P1-11)
-        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['delivery' => $delivery]);
-        if (null !== $request) {
-            return null;
-        }
-
         foreach ($subcontractors as $subcontractor) {
             $rules = array_filter($subcontractor->getRules()->toArray(), fn(SubcontractorRule $rule) => $rule->matches($delivery));
 

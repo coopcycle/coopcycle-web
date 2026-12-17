@@ -15,6 +15,10 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  * it up: the contractor cancels it, or one of our dispatchers gives it back.
  * Our tasks are cancelled either way.
  *
+ * When we handed the delivery to a subcontractor ourselves, cancelling our
+ * tasks stops it first, see SubcontractCancellationSubscriber: we answer once
+ * it has, and its refusal (picked up, unreachable) is ours.
+ *
  * Cancelling those tasks any other way is refused, see ContractorTaskGuard.
  *
  * @see docs/subcontracting.md
@@ -38,6 +42,9 @@ class RequestCanceller
             $request->cancel();
             $this->cancelTasks($request);
         });
+
+        // The contractor knows from our answer, unless its own change was rolled back after we cancelled
+        $this->notifier->requestCancelled($request);
 
         $this->subcontractingLogger->info('Subcontract request cancelled by the contractor', $this->getLogContext($request));
     }
