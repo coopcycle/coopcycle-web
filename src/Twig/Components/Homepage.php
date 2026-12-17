@@ -4,13 +4,11 @@ namespace AppBundle\Twig\Components;
 
 use ApiPlatform\Api\IriConverterInterface;
 use AppBundle\Annotation\HideSoftDeleted;
-use AppBundle\Entity\Delivery;
 use AppBundle\Entity\DeliveryForm;
 use AppBundle\Entity\Hub;
 use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\LocalBusinessRepository;
 use AppBundle\Entity\UI\HomepageBlock;
-use AppBundle\Form\DeliveryEmbedType;
 use AppBundle\Service\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;

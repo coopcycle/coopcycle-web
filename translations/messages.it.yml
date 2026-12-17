@@ -235,7 +235,6 @@ basics.copy: Copia
 orders.payment_link.send_by_email: Invia il link di pagamento per email
 task.form.modal.moreOptions: Più opzioni
 task.form.edit: Modifica incarico %id%
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Bicicletta cargo
 form.store_type.pricing_rule_set.placeholder: Scegli un prezzo
 form.store_type.time_slot.label: Fascia oraria
 task.receipt.greeting: Caro cliente,
@@ -286,7 +285,6 @@ order.export.heading.restaurant_name: Ristorante
 order.export.heading.order_number: Numero ordine
 order.export.heading.completed_at: Completato il
 order.export.heading.delivery_fee: Tariffa di consegna
-form.delivery.vehicle.placeholder: Scegli un tipo di veicolo
 form.delivery.to_be_confirmed.warning: Devi confermare l'ordine
 basics.delete: Cancella
 basics.address: Indirizzo
@@ -358,8 +356,6 @@ form.stripe_livemode.enable.alert: In modalità « live » le carte di credito s
   addebitate.
 form.stripe_livemode.disable_and_enable_maintenance.alert: Sei in modalità « live
   » .<br> Se passi alla modalità « test » la manutenzione verrà abilitata automaticamente.
-form.delivery_embed.vehicle.disclaimer: Consegniamo con biciclette cargo oggetti più
-  larghi di 50x40x20cm e/o più pesanti di 6 kg.
 form.registration.username.help: "L'username non può essere più lungo di 15 caratteri.\
   \ L'username può solo contenere caratteri alfanumerici (lettere A-Z, numeri 0-9)\
   \ con l'eccezione del trattino basso (underscore).\n"
@@ -524,7 +520,6 @@ form.store_type.pricing_rule_set.label: Prezzo
 form.store_type.prefill_pickup_address.label: Compilare automaticamente l'indirizzo
   di ritiro
 form.store_type.create_orders.label: Creare ordini
-form.delivery.vehicle.VEHICLE_BIKE: Bicicletta
 form.store_type.defaultAddress.label: Indirizzo predefinito
 form.store_type.package_set.label: Set di pacchi
 form.delivery.pickup.label: Indirizzo di ritiro
@@ -535,7 +530,6 @@ form.delivery.dropoff.address_placeholder: Nome della via e numero civico, area,
   città
 form.delivery.weight.label: Peso
 form.delivery.weight.help: Indicare il peso in grammi (1kg = 1000g)
-form.delivery.vehicle.label: Bicicletta o bicicletta cargo?
 form.delivery.dropoff.doneBefore.label: Data e ora di consegna
 form.delivery.distance.label: Distanza
 form.delivery.duration.label: Durata
@@ -666,7 +660,6 @@ form.credit_note.user_search.help: La promozione sarà utilizzabile solo da ques
 form.credit_note.amount.label: Importo
 form.credit_note.name.help: Il nome della promozione che verrà visualizzato nel carrello
 form.resend_confirmation_email.submit.label: Inviare nuovamente l'email
-form.embed_settings.with_vehicle.label: Aggiungi scelta del veicolo
 form.embed_settings.with_weight.label: Chiedi il peso dei prodotti
 form.time_slot.name.label: Nome
 form.time_slot.working_days_only.label: Consenti la selezione solo dei giorni lavorativi

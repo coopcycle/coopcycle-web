@@ -3,6 +3,7 @@
 namespace AppBundle\Service;
 
 use ApiPlatform\Api\IriConverterInterface;
+use ApiPlatform\Metadata\Exception\ItemNotFoundException;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskList;
 use AppBundle\Entity\TaskList\Item;
@@ -14,6 +15,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
+/**
+ * A method that moves items to new positions must end with
+ * `TaskList::sortItemsByPosition()`. Otherwise the `items` collection keeps
+ * the old order until the list is reloaded, and everything reading it in the
+ * same request gets the old order.
+ */
 class TaskListManager {
 
     private LoggerInterface $logger;
@@ -202,6 +209,8 @@ class TaskListManager {
             }
         }
 
+        $taskList->sortItemsByPosition();
+
         // Cascade the assignment the way `assign()` does. For a task that came
         // from another courier this is also what takes it off their list, via
         // `EntityChangeSetProcessor`.
@@ -254,6 +263,8 @@ class TaskListManager {
         foreach ($submitted as $position => $itemIri) {
             $current[$itemIri]->setPosition($position);
         }
+
+        $taskList->sortItemsByPosition();
     }
 
     /**
@@ -491,7 +502,23 @@ class TaskListManager {
 
         return array_values(array_filter($newItemsIris, function ($newItemIri) use ($taskList, $date) {
 
-            $taskOrTour = $this->iriConverter->getResourceFromIri($newItemIri);
+            try {
+                $taskOrTour = $this->iriConverter->getResourceFromIri($newItemIri);
+            } catch (ItemNotFoundException $e) {
+                // The item is gone. A board left open while someone else
+                // deleted a task still holds its IRI, and drags it. Dropping
+                // it is the same answer as for a task from another day: the
+                // rest of the gesture goes through, and the client finds out
+                // what happened the next time it loads.
+                $this->logger->warning(sprintf(
+                    'Skipping %s on %s\'s task list for %s: no such item',
+                    $newItemIri,
+                    $taskList->getCourier()->getUsername(),
+                    $date
+                ));
+
+                return false;
+            }
 
             // Tours carry their own date; only tasks are checked here.
             if (!$taskOrTour instanceof Task) {

@@ -1,7 +1,12 @@
 import React from 'react';
 import { App, Dropdown, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
-import { CopyOutlined, FieldTimeOutlined, WarningFilled } from '@ant-design/icons';
+import {
+  CopyOutlined,
+  CheckCircleOutlined,
+  FieldTimeOutlined,
+  WarningFilled,
+} from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { usePostShiftMutation } from '../../../api/slice';
@@ -39,8 +44,12 @@ export default function ShiftCard({
     try {
       await postShift({
         activity: shift.activity,
-        startsAt: dayjs(shift.startsAt).add(offsetDays, 'day').format(DATETIME_FORMAT),
-        endsAt: dayjs(shift.endsAt).add(offsetDays, 'day').format(DATETIME_FORMAT),
+        startsAt: dayjs(shift.startsAt)
+          .add(offsetDays, 'day')
+          .format(DATETIME_FORMAT),
+        endsAt: dayjs(shift.endsAt)
+          .add(offsetDays, 'day')
+          .format(DATETIME_FORMAT),
         slots: shift.slots,
         breakMinutes: shift.breakMinutes,
         comment: shift.comment,
@@ -79,8 +88,17 @@ export default function ShiftCard({
       <div className="shift-card__type">
         {activityLabel(shift.activity, activities, t)}
         {shift.assignments.some(a => a.adjustment) && (
-          <Tooltip title={t('SHIFT_TIME_REPORT_CARD_TOOLTIP')}>
-            <FieldTimeOutlined className="shift-card__adjusted" />
+          <Tooltip
+            title={
+              shift.assignments.every(a => a.adjustment?.validatedAt)
+                ? t('SHIFT_TIME_TRACKING_STATUS_VALIDATED')
+                : t('SHIFT_TIME_REPORT_CARD_TOOLTIP')
+            }>
+            {shift.assignments.every(a => a.adjustment?.validatedAt) ? (
+              <CheckCircleOutlined className="shift-card__adjusted" />
+            ) : (
+              <FieldTimeOutlined className="shift-card__adjusted" />
+            )}
           </Tooltip>
         )}
         {conflictWith && (

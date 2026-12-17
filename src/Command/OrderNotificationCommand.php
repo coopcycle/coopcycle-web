@@ -9,6 +9,7 @@ use AppBundle\Sylius\OrderProcessing\OrderTaxesProcessor;
 use AppBundle\Sylius\Order\AdjustmentInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:notifications:order', description: 'Send a notification about a created order')]
 class OrderNotificationCommand extends Command
 {
     public $orderRepository;
@@ -38,11 +40,9 @@ class OrderNotificationCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:notifications:order')
-            ->setDescription('Send a notification about a created order')
             ->addOption(
                 'order',
                 'o',
@@ -60,12 +60,12 @@ class OrderNotificationCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $order = $this->orderRepository->find($input->getOption('order'));
 
         if (null === $order) {
-            return 1;
+            return Command::FAILURE;
         }
 
         $event = new OrderCreated($order);
@@ -73,6 +73,6 @@ class OrderNotificationCommand extends Command
         call_user_func_array($this->websocket, [ $event ]);
         call_user_func_array($this->push, [ $event ]);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

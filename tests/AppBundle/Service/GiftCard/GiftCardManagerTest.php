@@ -18,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use Sylius\Component\Payment\Model\PaymentMethod;
 use Psr\Log\NullLogger;
 
 class GiftCardManagerTest extends TestCase
@@ -335,5 +336,62 @@ class GiftCardManagerTest extends TestCase
         } catch (GiftCardException $e) {
             $this->assertSame(GiftCardException::REASON_MEAL_VOUCHER, $e->getReason());
         }
+    }
+
+    public function testIsAppliedIsFalseWithoutACard()
+    {
+        $order = $this->createOrder(2450);
+        $order->getGiftCard()->willReturn(null);
+
+        $this->assertFalse($this->manager->isApplied($order->reveal()));
+    }
+
+    public function testIsAppliedIsFalseForACardThatCannotBeUsed()
+    {
+        $this->giftCard->expire();
+
+        $this->assertFalse($this->manager->isApplied($this->createOrder(2450)->reveal()));
+        $this->assertFalse($this->manager->isApplied($this->createOrder(2450, multiVendor: true)->reveal()));
+    }
+
+    public function testIsAppliedIsFalseWhenTheFeatureIsOff()
+    {
+        $this->giftCardStatus->isActive()->willReturn(false);
+
+        $this->assertFalse($this->manager->isApplied($this->createOrder(2450)->reveal()));
+    }
+
+    /**
+     * The circular case, and the whole reason isApplied() exists. A customer
+     * who has selected Edenred carries an Edenred leg while the order is
+     * being re-split. Asking the full assertApplicable() question here would
+     * answer "no gift card", which would put the meal voucher back on screen
+     * -- the exact choice that drops the card.
+     */
+    public function testIsAppliedIgnoresAMealVoucherLegAlreadyOnTheOrder()
+    {
+        $edenred = new PaymentMethod();
+        $edenred->setCode('EDENRED');
+
+        $order = $this->createOrder(2450);
+        $payment = $this->createPayment($order->reveal(), 2450);
+        $payment->setMethod($edenred);
+        $order->getPayments()->willReturn(new ArrayCollection([$payment]));
+
+        // assertApplicable() refuses it, as it must...
+        try {
+            $this->manager->assertApplicable($this->giftCard, $order->reveal());
+            $this->fail('Gift cards and meal vouchers must not be combined');
+        } catch (GiftCardException $e) {
+            $this->assertSame(GiftCardException::REASON_MEAL_VOUCHER, $e->getReason());
+        }
+
+        // ...but the card is still there, and still worth hiding Edenred for.
+        $this->assertTrue($this->manager->isApplied($order->reveal()));
+    }
+
+    public function testIsAppliedIsTrueForAUsableCard()
+    {
+        $this->assertTrue($this->manager->isApplied($this->createOrder(2450)->reveal()));
     }
 }

@@ -36,6 +36,11 @@
         {{ form_widget(delivery_form._token) }}
       {% endif %}
 
+      {# This posts into step 1 of the embedded form's flow. A bare POST would
+         already default to step 1, but say so explicitly.
+         @see AppBundle\Form\DeliveryEmbedFlow #}
+      <input type="hidden" name="flow_deliveryEmbed_step" value="1">
+
       <button type="submit" class="btn btn-block btn-lg btn-primary">{{ 'basics.next'|trans }} →</button>
     {{ form_end(delivery_form, { render_rest: false }) }}
   </div>

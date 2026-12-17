@@ -9,6 +9,7 @@ use AppBundle\Service\SettingsManager;
 use AppBundle\Service\Shift\Compliance\ConstraintTemplates;
 use AppBundle\Service\Shift\Compliance\LegalConfig;
 use AppBundle\Service\Shift\ScheduleGenerator;
+use AppBundle\Service\Shift\TimeTrackingConfig;
 
 final class ShiftSettingsProvider implements ProviderInterface
 {
@@ -28,7 +29,8 @@ final class ShiftSettingsProvider implements ProviderInterface
                 'template' => $this->legalConfig->getTemplate(),
                 'rules' => $this->legalConfig->getOverrides(),
             ],
-            ConstraintTemplates::TEMPLATES
+            ConstraintTemplates::TEMPLATES,
+            (bool) ($config[TimeTrackingConfig::KEY] ?? false)
         );
     }
 

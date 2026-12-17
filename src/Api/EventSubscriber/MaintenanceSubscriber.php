@@ -23,7 +23,7 @@ final class MaintenanceSubscriber implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             KernelEvents::REQUEST => ['checkMaintenance', EventPriorities::PRE_READ],
