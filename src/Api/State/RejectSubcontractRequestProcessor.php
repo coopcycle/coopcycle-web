@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Api\Dto\RejectSubcontractRequestInput;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
+use AppBundle\Service\Subcontracting\ContractorNotifier;
 use AppBundle\Service\Subcontracting\RequestLocker;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -18,6 +19,7 @@ class RejectSubcontractRequestProcessor implements ProcessorInterface
     public function __construct(
         private ItemProvider $provider,
         private RequestLocker $locker,
+        private ContractorNotifier $notifier,
         private LoggerInterface $subcontractingLogger,
     ) {
     }
@@ -35,6 +37,8 @@ class RejectSubcontractRequestProcessor implements ProcessorInterface
         }
 
         $this->locker->whilePending($request, fn(SubcontractRequest $request) => $request->reject($data->reason));
+
+        $this->notifier->requestRejected($request);
 
         $this->subcontractingLogger->info('Subcontract request rejected by a dispatcher', [
             'contractor' => $request->getContractor()->getHost(),

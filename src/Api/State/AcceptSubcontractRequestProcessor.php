@@ -8,6 +8,8 @@ use ApiPlatform\Doctrine\Orm\State\ItemProvider;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
+use AppBundle\Enum\SubcontractRequestState;
+use AppBundle\Service\Subcontracting\ContractorNotifier;
 use AppBundle\Service\Subcontracting\RequestAccepter;
 use AppBundle\Service\Subcontracting\RequestLocker;
 use Carbon\Carbon;
@@ -23,6 +25,7 @@ class AcceptSubcontractRequestProcessor implements ProcessorInterface
         private ItemProvider $provider,
         private RequestLocker $locker,
         private RequestAccepter $accepter,
+        private ContractorNotifier $notifier,
     ) {
     }
 
@@ -36,6 +39,11 @@ class AcceptSubcontractRequestProcessor implements ProcessorInterface
         }
 
         $this->locker->whilePending($request, fn(SubcontractRequest $request) => $this->accepter->accept($request, Carbon::now()));
+
+        // Expired in the meantime: the contractor already took the delivery back
+        if (SubcontractRequestState::ACCEPTED === $request->getState()) {
+            $this->notifier->requestAccepted($request);
+        }
 
         return $request;
     }

@@ -131,3 +131,6 @@ framework:
             # task update that sent them
             'AppBundle\Message\RdcPickupStatusUpdateMessage': async
             'AppBundle\Message\RdcDropoffStatusUpdateMessage': async
+            # Calls the contractor coop's instance, which must neither slow
+            # down nor fail the task update that sent it
+            'AppBundle\Message\Subcontracting\ContractorEvent': async
