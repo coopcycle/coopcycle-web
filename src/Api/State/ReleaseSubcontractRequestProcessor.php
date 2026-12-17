@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Api\Dto\ReleaseSubcontractRequestInput;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
+use AppBundle\Service\Subcontracting\Exception\SubcontractCancelRefusedException;
 use AppBundle\Service\Subcontracting\RequestCanceller;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -44,6 +45,11 @@ class ReleaseSubcontractRequestProcessor implements ProcessorInterface
         try {
             $this->canceller->release($request, $data->reason);
         } catch (ConflictHttpException $e) {
+            // Our own subcontractor could not stop: its refusal is already explained
+            if ($e->getPrevious() instanceof SubcontractCancelRefusedException) {
+                throw $e;
+            }
+
             $key = $request->isPickedUp() ? 'subcontracting.release.error.picked_up' : 'subcontracting.release.error.not_accepted';
 
             throw new ConflictHttpException($this->translator->trans($key, ['%contractor%' => $request->getContractorName()]), $e);

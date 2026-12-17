@@ -49,6 +49,7 @@ class SubcontractEventApplier
             SubcontractEvent::REQUEST_ACCEPTED => $this->accepted($event),
             SubcontractEvent::REQUEST_REJECTED => $this->rejected($event),
             SubcontractEvent::REQUEST_RELEASED => $this->released($event),
+            SubcontractEvent::REQUEST_CANCELLED => $this->cancelled($event),
             SubcontractEvent::TASK_STARTED,
             SubcontractEvent::TASK_DONE,
             SubcontractEvent::TASK_FAILED,
@@ -94,6 +95,25 @@ class SubcontractEventApplier
         }
 
         $subcontract->release($event->getData()['reason'] ?? '');
+        $this->liveUpdates->toDispatchers(new SubcontractReturned($subcontract));
+        $this->logApplied($event);
+    }
+
+    /**
+     * Usually confirms the cancel we asked for. When our side of it was rolled
+     * back (another task of the batch refused), the subcontractor no longer
+     * does the delivery all the same: its tasks come back to us.
+     */
+    private function cancelled(SubcontractEvent $event): void
+    {
+        $subcontract = $event->getSubcontract();
+        if (!$subcontract->isAccepted()) {
+            $this->ignore($event, 'Subcontract not accepted');
+
+            return;
+        }
+
+        $subcontract->cancel();
         $this->liveUpdates->toDispatchers(new SubcontractReturned($subcontract));
         $this->logApplied($event);
     }

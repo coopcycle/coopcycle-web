@@ -17,6 +17,7 @@ class SubcontractEvent
     public const REQUEST_ACCEPTED = 'request.accepted';
     public const REQUEST_REJECTED = 'request.rejected';
     public const REQUEST_RELEASED = 'request.released';
+    public const REQUEST_CANCELLED = 'request.cancelled';
     public const TASK_STARTED = 'task.started';
     public const TASK_DONE = 'task.done';
     public const TASK_FAILED = 'task.failed';

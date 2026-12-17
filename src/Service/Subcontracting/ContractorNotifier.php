@@ -48,6 +48,11 @@ class ContractorNotifier
         ]);
     }
 
+    public function requestCancelled(SubcontractRequest $request): void
+    {
+        $this->dispatch(ContractorEvent::REQUEST_CANCELLED, $request);
+    }
+
     public function taskStarted(SubcontractRequest $request, Task $task): void
     {
         $this->dispatch(ContractorEvent::TASK_STARTED, $request, [

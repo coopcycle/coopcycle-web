@@ -112,6 +112,28 @@ class SubcontractEventApplierTest extends TestCase
         $this->liveUpdates->toDispatchers(Argument::type(SubcontractReturned::class))->shouldHaveBeenCalledOnce();
     }
 
+    public function testACancelWeAlreadyAppliedChangesNothing(): void
+    {
+        $this->accept();
+        $this->subcontract->cancel($this->delivery->getPickup(), $this->delivery->getDropoff());
+
+        $this->apply('request.cancelled');
+
+        $this->assertSame(SubcontractState::CANCELLED, $this->subcontract->getState());
+        $this->liveUpdates->toDispatchers(Argument::any())->shouldNotHaveBeenCalled();
+    }
+
+    public function testACancelOurSideMissedGivesTheTasksBack(): void
+    {
+        $this->accept();
+
+        $this->apply('request.cancelled');
+
+        $this->assertSame(SubcontractState::CANCELLED, $this->subcontract->getState());
+        $this->assertNull($this->delivery->getPickup()->getSubcontract());
+        $this->liveUpdates->toDispatchers(Argument::type(SubcontractReturned::class))->shouldHaveBeenCalledOnce();
+    }
+
     // ----------------------------------------------------------------------
     // THE TASKS
     // ----------------------------------------------------------------------

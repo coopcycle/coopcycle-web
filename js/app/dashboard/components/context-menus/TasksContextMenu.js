@@ -187,10 +187,15 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
   // They can still be cancelled until it picks the delivery up: the backend
   // cancels at the subcontractor's first, and explains a refusal.
   if (selectedTasks.some(isDoneBySubcontractor)) {
-    const canBeCancelled = selectedTasks.every(t =>
+    const canBeStopped = selectedTasks.every(t =>
       t.subcontract?.state === 'accepted' && ['TODO', 'DOING'].includes(t.status))
 
-    return canBeCancelled ? [CANCEL_MULTI] : []
+    // In a chain, we do it for a contractor: it is given back, which stops the subcontractor too
+    if (selectedTasks.some(isForContractor)) {
+      return isSubcontractingEnabled && canBeStopped && selectedTasks.length === 1 ? [GIVE_BACK_TO_CONTRACTOR] : []
+    }
+
+    return canBeStopped ? [CANCEL_MULTI] : []
   }
 
   const actions = []
