@@ -238,6 +238,37 @@ class Subcontract
      * them are cancelled, the others come back to us: the subcontractor does
      * all of a delivery or nothing.
      */
+    /**
+     * The tasks to cancel along with the given ones: a subcontractor only stops
+     * a delivery as a whole, so the tasks we handed over together are cancelled
+     * together, like cancelling the delivery.
+     *
+     * @param Task[] $tasks
+     *
+     * @return Task[] the given tasks, then the other tasks of their live subcontracts still to do
+     */
+    public static function withTasksHandedOverTogether(array $tasks): array
+    {
+        $all = array_values($tasks);
+
+        foreach ($tasks as $task) {
+            $subcontract = $task->getSubcontract();
+            if (is_null($subcontract) || $subcontract->getState()->isFinal()) {
+                continue;
+            }
+
+            foreach ($subcontract->getTasks() as $other) {
+                // A task that already happened stays as it is: the subcontractor refuses once picked up
+                $pending = in_array($other->getStatus(), [Task::STATUS_TODO, Task::STATUS_DOING], true);
+                if ($pending && !in_array($other, $all, true)) {
+                    $all[] = $other;
+                }
+            }
+        }
+
+        return $all;
+    }
+
     public function cancel(Task ...$cancelled): void
     {
         $this->assertAccepted();

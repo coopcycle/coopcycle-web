@@ -119,7 +119,8 @@ class SubcontractSender
             throw new SubcontractNotAllowedException(SubcontractNotAllowedException::LOOP, sprintf('Delivery #%d already went through subcontractor "%s"', $delivery->getId(), $subcontractor->getName()));
         }
 
-        $handedOver = array_filter($tasks, fn(Task $task) => !is_null($task->getSubcontract()));
+        // A cancelled subcontract keeps its cancelled tasks: they are refused below, as not to do
+        $handedOver = array_filter($tasks, fn(Task $task) => !is_null($task->getSubcontract()) && !$task->getSubcontract()->getState()->isFinal());
         if (!empty($handedOver)) {
             throw new SubcontractNotAllowedException(SubcontractNotAllowedException::ALREADY_HANDED_OVER, sprintf('Delivery #%d is already handed to a subcontractor', $delivery->getId()));
         }
