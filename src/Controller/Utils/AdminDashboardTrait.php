@@ -16,7 +16,6 @@ use AppBundle\Entity\Task\RecurrenceRule as TaskRecurrenceRule;
 use AppBundle\Entity\Tour;
 use AppBundle\Form\TaskExportType;
 use AppBundle\Form\TaskGroupType;
-use AppBundle\Form\TaskUploadType;
 use AppBundle\Service\Precog\PrecogTracker;
 use AppBundle\Service\SettingsManager;
 use AppBundle\Service\TagManager;

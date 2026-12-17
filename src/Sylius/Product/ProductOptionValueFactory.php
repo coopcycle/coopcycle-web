@@ -14,7 +14,7 @@ use AppBundle\Pricing\PriceExpressions\PriceExpression;
 use Ramsey\Uuid\Uuid;
 use Sylius\Component\Resource\Factory\FactoryInterface;
 
-class ProductOptionValueFactory
+class ProductOptionValueFactory implements FactoryInterface
 {
     public function __construct(
         private readonly FactoryInterface $decorated,

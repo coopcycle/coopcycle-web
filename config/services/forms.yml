@@ -41,11 +41,6 @@ services:
     tags:
       - { name: form.type }
 
-  AppBundle\Form\DeliveryAddressType:
-    arguments: [ '@translator', '%country_iso%' ]
-    tags:
-      - { name: form.type }
-
   AppBundle\Form\DeliveryType:
     arguments:
       $routing: '@routing_service'
@@ -82,9 +77,6 @@ services:
 
   AppBundle\Form\OrderType:
     arguments: [ '@sm.factory', '@security.authorization_checker' ]
-    tags: [ form.type ]
-
-  AppBundle\Form\TaskUploadType:
     tags: [ form.type ]
 
   AppBundle\Form\AddUserType:
@@ -132,10 +124,6 @@ services:
       $rdcConnections: '%rdc_connections%'
       $rdcEnabled: '%env(bool:RDC_ENABLED)%'
       $cykeEnabled: '%cyke_enabled%'
-    tags: [ form.type ]
-
-  AppBundle\Form\MenuEditor\TaxonProductType:
-    arguments: [ '@sylius.repository.product' ]
     tags: [ form.type ]
 
   AppBundle\Form\ProductType:
@@ -264,9 +252,6 @@ services:
     tags: [ form.type ]
 
   AppBundle\Form\BusinessRestaurantGroupType:
-    tags: [ form.type ]
-
-  AppBundle\Form\Checkout\ChargeStripeSourceType:
     tags: [ form.type ]
 
   AppBundle\Form\Type\AutocompleteAdapterType:
