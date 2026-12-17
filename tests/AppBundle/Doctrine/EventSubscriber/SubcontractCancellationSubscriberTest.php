@@ -102,19 +102,40 @@ class SubcontractCancellationSubscriberTest extends KernelTestCase
         $this->assertSame($subcontract, $subcontract->getDelivery()->getDropoff()->getSubcontract());
     }
 
-    public function testTheTasksThatAreNotCancelledComeBack(): void
+    public function testCancellingOneTaskCancelsTheWholeDelivery(): void
     {
         $subcontract = $this->createSubcontract(received: true, accepted: true);
 
-        $this->client->cancel(Argument::type(Subcontract::class))->willReturn(['state' => 'cancelled']);
+        $this->client->cancel(Argument::type(Subcontract::class))->shouldBeCalledOnce()->willReturn(['state' => 'cancelled']);
 
-        $this->cancel($subcontract->getDelivery()->getDropoff());
+        // The subcontractor stops all of it: so do we, as when cancelling the delivery
+        $this->cancel($subcontract->getDelivery()->getPickup());
 
         $subcontract = $this->reload($subcontract);
         $this->assertSame(SubcontractState::CANCELLED, $subcontract->getState());
-        $this->assertSame($subcontract, $subcontract->getDelivery()->getDropoff()->getSubcontract());
-        $this->assertSame(Task::STATUS_TODO, $subcontract->getDelivery()->getPickup()->getStatus());
-        $this->assertNull($subcontract->getDelivery()->getPickup()->getSubcontract());
+        foreach ($subcontract->getTasks() as $task) {
+            $this->assertSame(Task::STATUS_CANCELLED, $task->getStatus());
+            $this->assertSame($subcontract, $task->getSubcontract());
+        }
+    }
+
+    public function testTheBulkCancelOfOneTaskCancelsTheWholeDelivery(): void
+    {
+        $subcontract = $this->createSubcontract(received: true, accepted: true);
+
+        $this->client->cancel(Argument::type(Subcontract::class))->shouldBeCalledOnce()->willReturn(['state' => 'cancelled']);
+
+        $dto = new CancelTasksDto();
+        $dto->tasks = [self::getContainer()->get(IriConverterInterface::class)->getIriFromResource($subcontract->getDelivery()->getPickup())];
+
+        $response = self::getContainer()->get(CancelTasksProcessor::class)->process($dto, new Put());
+        $body = json_decode($response->getContent(), true);
+
+        $this->assertCount(2, $body['success'], 'Both tasks come back to the board, cancelled');
+        $this->assertEmpty($body['failed']);
+        foreach ($this->reload($subcontract)->getTasks() as $task) {
+            $this->assertSame(Task::STATUS_CANCELLED, $task->getStatus());
+        }
     }
 
     public function testASubcontractAcceptedInTheMeantimeIsCancelled(): void
