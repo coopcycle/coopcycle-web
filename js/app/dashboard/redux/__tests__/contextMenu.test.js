@@ -185,12 +185,20 @@ describe('updateTask', () => {
             expect(actions).not.toContain(SEND_TO_SUBCONTRACTOR)
         })
 
-        it('should offer nothing for a delivery a partner coop accepted', () => {
+        it('should only offer cancelling a delivery a partner coop accepted', () => {
             const accepted = {...pickup, subcontract: {state: 'accepted', subcontractor: 'Coop B'}}
 
             const actions = getAvailableActionsForTasks([accepted], [accepted], linkedTasksIds, false, true)
 
-            expect(actions).toStrictEqual([])
+            expect(actions).toStrictEqual([CANCEL_MULTI])
+        })
+
+        it('should offer nothing once a partner coop is done with a task', () => {
+            const done = {...pickup, status: 'DONE', subcontract: {state: 'accepted', subcontractor: 'Coop B'}}
+            const completed = {...dropoff, status: 'DONE', subcontract: {state: 'completed', subcontractor: 'Coop B'}}
+
+            expect(getAvailableActionsForTasks([done], [done], linkedTasksIds, false, true)).toStrictEqual([])
+            expect(getAvailableActionsForTasks([completed], [completed], linkedTasksIds, false, true)).toStrictEqual([])
         })
 
         describe('for a contractor', () => {

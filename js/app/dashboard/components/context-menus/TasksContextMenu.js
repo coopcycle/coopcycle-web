@@ -183,9 +183,14 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
     return []
   }
 
-  // A subcontractor accepted them: they are done by its couriers, not ours
+  // A subcontractor accepted them: they are done by its couriers, not ours.
+  // They can still be cancelled until it picks the delivery up: the backend
+  // cancels at the subcontractor's first, and explains a refusal.
   if (selectedTasks.some(isDoneBySubcontractor)) {
-    return []
+    const canBeCancelled = selectedTasks.every(t =>
+      t.subcontract?.state === 'accepted' && ['TODO', 'DOING'].includes(t.status))
+
+    return canBeCancelled ? [CANCEL_MULTI] : []
   }
 
   const actions = []
@@ -555,7 +560,7 @@ const DynamicMenu = () => {
       >
         { t('ADMIN_DASHBOARD_RESTORE') }
       </Item>
-      { noActionAvailable && (
+      { (noActionAvailable || doneBySubcontractor) && (
         <Item disabled>
           { doneBySubcontractor
             ? t('ADMIN_DASHBOARD_DONE_BY_SUBCONTRACTOR', { name: doneBySubcontractor.subcontract.subcontractor })

@@ -7,6 +7,7 @@ namespace AppBundle\Service\Subcontracting;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Service\Subcontracting\Exception\RequestAlreadyAcceptedException;
+use AppBundle\Service\Subcontracting\Exception\SubcontractPickedUpException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -43,6 +44,7 @@ class SubcontractorClient
 
     /**
      * @throws RequestAlreadyAcceptedException
+     * @throws ExceptionInterface when the subcontractor can't be reached, or answers an error
      */
     public function withdraw(Subcontract $subcontract): array
     {
@@ -55,6 +57,30 @@ class SubcontractorClient
             if (409 === $e->getCode()) {
                 throw new RequestAlreadyAcceptedException(
                     sprintf('%s has already accepted subcontract %s', $subcontractor->getName(), $subcontract->getId()),
+                    409,
+                    $e
+                );
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @throws SubcontractPickedUpException
+     * @throws ExceptionInterface when the subcontractor can't be reached, or answers an error
+     */
+    public function cancel(Subcontract $subcontract): array
+    {
+        $subcontractor = $subcontract->getSubcontractor();
+        $path = sprintf('%s/%d/cancel', self::REQUESTS_PATH, $subcontract->getRemoteId());
+
+        try {
+            return $this->call($subcontractor, 'POST', $path);
+        } catch (ExceptionInterface $e) {
+            if (409 === $e->getCode()) {
+                throw new SubcontractPickedUpException(
+                    sprintf('%s can no longer cancel subcontract %s', $subcontractor->getName(), $subcontract->getId()),
                     409,
                     $e
                 );

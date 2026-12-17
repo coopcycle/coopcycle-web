@@ -9,8 +9,11 @@ use ApiPlatform\Exception\ExceptionInterface as ApiPlatformException;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Api\Dto\CancelTasksDto;
+use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Task;
 use AppBundle\Service\Subcontracting\ContractorTaskGuard;
+use AppBundle\Service\Subcontracting\Exception\SubcontractCancelRefusedException;
+use AppBundle\Service\Subcontracting\SubcontractCanceller;
 use AppBundle\Service\TaskManager;
 use AppBundle\Sylius\Order\OrderInterface;
 use AppBundle\Sylius\Order\OrderTransitions;
@@ -31,6 +34,7 @@ class CancelTasksProcessor implements ProcessorInterface
         private readonly StateMachineFactoryInterface $stateMachineFactory,
         private readonly TranslatorInterface $translator,
         private readonly ContractorTaskGuard $contractorTaskGuard,
+        private readonly SubcontractCanceller $subcontractCanceller,
     )
     {}
 
@@ -64,8 +68,14 @@ class CancelTasksProcessor implements ProcessorInterface
 
         foreach ($this->groupByDelivery($tasks) as $group) {
 
-            // Tasks we do for a contractor are given back instead, see ContractorTaskCancellationSubscriber
-            $error = $this->getCancellationError($group) ?? $this->contractorTaskGuard->refusalToCancel($this->entityManager, ...$group);
+            // A delivery handed to a subcontractor is cancelled as a whole: the subcontractor stops all of it
+            $group = Subcontract::withTasksHandedOverTogether($group);
+
+            // Tasks we do for a contractor are given back instead, see ContractorTaskCancellationSubscriber.
+            // A subcontractor doing the delivery stops last: it can't be undone.
+            $error = $this->getCancellationError($group)
+                ?? $this->contractorTaskGuard->refusalToCancel($this->entityManager, ...$group)
+                ?? $this->stopSubcontractor($group);
             if (!is_null($error)) {
                 foreach ($group as $task) {
                     $failed[$this->iriConverter->getIriFromResource($task)] = $error;
@@ -118,6 +128,28 @@ class CancelTasksProcessor implements ProcessorInterface
         }
 
         return $groups;
+    }
+
+    /**
+     * A subcontractor doing the delivery stops first, so the other deliveries
+     * are cancelled when it refuses (see SubcontractCancellationSubscriber).
+     *
+     * @param Task[] $tasks
+     */
+    private function stopSubcontractor(array $tasks): ?string
+    {
+        $subcontract = current($tasks)->getSubcontract();
+        if (is_null($subcontract)) {
+            return null;
+        }
+
+        try {
+            $this->subcontractCanceller->cancel($subcontract, ...$tasks);
+        } catch (SubcontractCancelRefusedException $e) {
+            return $e->getMessage();
+        }
+
+        return null;
     }
 
     /**

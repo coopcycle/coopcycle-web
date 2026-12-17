@@ -2646,6 +2646,9 @@ subcontracting.send.error.unpriced: "Non envoyée à %subcontractor% : la livrai
 subcontracting.release.error.picked_up: "Cette livraison est déjà récupérée : elle ne peut plus être rendue à %contractor%."
 subcontracting.release.error.not_accepted: "Cette livraison n'est plus faite pour %contractor%."
 subcontracting.cancel.error.done_for_contractor: "Cette livraison est faite pour %contractor% : rendez-la depuis le tableau de dispatch, pour que la coop soit prévenue."
+subcontracting.cancel.error.being_sent: "Cette livraison est en cours d'envoi à %subcontractor%, réessayez dans un instant."
+subcontracting.cancel.error.picked_up: "%subcontractor% a déjà récupéré cette livraison : elle ne peut plus être annulée."
+subcontracting.cancel.error.unreachable: "%subcontractor% n'a pas pu être joint pour annuler cette livraison, réessayez dans un instant."
 form.subcontracting.subcontractor.enabled.label: Confier des livraisons à cette coopérative
 form.subcontracting.subcontractor.enabled.help: Décochez pour suspendre l'envoi sans perdre la configuration.
 form.subcontracting.contractor.enabled.label: Accepter les demandes de cette coopérative
