@@ -13,7 +13,7 @@ use Doctrine\Migrations\AbstractMigration;
  *
  * @see docs/subcontracting.md
  */
-final class Version20261216120000 extends AbstractMigration
+final class Version20261216120500 extends AbstractMigration
 {
     public function getDescription(): string
     {
