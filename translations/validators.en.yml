@@ -24,6 +24,7 @@ order.fulfillment_methods.empty: This establishment is currently unavailable
 delivery.price.error.priceCalculation: The delivery price could not be calculated.
 
 delivery.tasks.unexpectedCount: Delivery must consist of two tasks.
+delivery.tasks.address.notBlank: Please select an address in the dropdown.
 delivery.tasks.pickupAfterDropoff: Dropoff date must be after pickup date.
 
 delivery.check.notValid: Your request is not feasible
@@ -101,3 +102,10 @@ marketing.campaign.field.scheduledAt.in_the_past: Pick a time in the future.
 gift_card.purchase.recipientEmail.mismatch: The two email addresses must match.
 subcontracting.share_percent.required: Enter the share paid to the coop.
 subcontracting.contractor.store.unique: This store is already used by another coop.
+
+user.edit.email.guest_customer_exists: >-
+  This email address already belongs to a customer who ordered as a guest,
+  without an account. See below to merge them into this account.
+
+form.store.cyke_task_types.empty: Select at least one point to send to Cyke
+form.store.cyke_time_slot.invalid: 'This value should match the schema.org opening hours format, e.g. "Mo-Fr 09:00-18:00, Sa 09:00-16:00"'

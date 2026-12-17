@@ -8,12 +8,14 @@ use AppBundle\Entity\Store;
 use AppBundle\Message\DeliveryCreated;
 use AppBundle\MessageHandler\CreateCykeDelivery;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:cyke:resend-deliveries', description: 'Re-send to Cyke the deliveries of Cyke-enabled stores that were never accepted (no Cyke mapping yet).')]
 class CykeResendDeliveriesCommand extends Command
 {
     private SymfonyStyle $io;
@@ -26,11 +28,9 @@ class CykeResendDeliveriesCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:cyke:resend-deliveries')
-            ->setDescription('Re-send to Cyke the deliveries of Cyke-enabled stores that were never accepted (no Cyke mapping yet).')
             ->addOption(
                 'since',
                 null,

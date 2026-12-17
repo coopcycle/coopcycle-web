@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 use Carbon\Carbon;
 
 class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
@@ -30,7 +30,7 @@ class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
         private ItemNormalizer $normalizer,
         private UrlGeneratorInterface $urlGenerator,
         private RequestStack $requestStack,
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private CurrencyContextInterface $currencyContext,
         private PriceFormatter $priceFormatter,
         private SlugifyInterface $slugify,
@@ -42,7 +42,7 @@ class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
         private string $locale)
     {}
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         // Since API Platform 2.7, IRIs for custom operations have changed
         // It means that when doing PUT /api/restaurants/{id}/close, the @id will be /api/orders/{id}/close, not /api/restaurants/{id} like before
@@ -195,7 +195,7 @@ class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
         ];
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof LocalBusiness;
     }
@@ -205,7 +205,7 @@ class RestaurantNormalizer implements NormalizerInterface, DenormalizerInterface
         return $this->normalizer->denormalize($data, $class, $format, $context);
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $this->normalizer->supportsDenormalization($data, $type, $format) && $type === LocalBusiness::class;
     }

@@ -14,21 +14,23 @@ import {
   loadVehicles,
   loadTrailers,
   loadWarehouses,
-  selectTasksByIds
+  selectTasksByIds,
+  setPlannedShiftsSyncing,
 } from '../redux/actions'
 import { UnassignedTasks } from './UnassignedTasks'
 import { UnassignedTours } from './UnassignedTours'
 import TaskLists from './TaskLists'
 import TasksContextMenu from './context-menus/TasksContextMenu'
 import { handleDragEnd, handleDragStart } from '../redux/handleDrag'
-import { selectCouriers, selectSplitDirection, selectAreToursEnabled, selectVisibleTaskIds } from '../redux/selectors'
+import { selectCouriers, selectSplitDirection, selectAreToursEnabled, selectVisibleTaskIds, selectIsShiftPlanningEnabled } from '../redux/selectors'
 import { useDispatch, useSelector } from 'react-redux'
 import VehicleSelectMenu from './context-menus/VehicleSelectMenu'
 import {
   useGetRecurrenceRuleGenerationQuery,
   useRecurrenceRulesGenerateOrdersMutation,
+  useSyncDispatchMutation,
 } from '../../api/slice'
-import { selectSelectedDate } from '../../../shared/src/logistics/redux'
+import { selectSelectedDate, createTaskListSuccess } from '../../../shared/src/logistics/redux'
 
 const GENERATION_POLLING_INTERVAL = 3000
 
@@ -46,6 +48,7 @@ const DashboardApp = ({ loadingAnim }) => {
   const splitDirection = useSelector(selectSplitDirection)
   const date = useSelector(selectSelectedDate)
   const visibleTasksIds = useSelector(selectVisibleTaskIds)
+  const isShiftPlanningEnabled = useSelector(selectIsShiftPlanningEnabled)
 
   useHotkey('Mod+A', () => {
     dispatch(selectTasksByIds(visibleTasksIds));
@@ -57,6 +60,9 @@ const DashboardApp = ({ loadingAnim }) => {
   const [generation, setGeneration] = useState(null)
 
   const generationRequested = useRef(false)
+  const plannedShiftsRequested = useRef(false)
+
+  const [ syncDispatch ] = useSyncDispatchMutation()
 
   const [
     generateOrders,
@@ -139,6 +145,33 @@ const DashboardApp = ({ loadingAnim }) => {
     generationRequested.current = true
     generateOrders(date)
   }, [date, generateOrders]);
+
+  useEffect(() => {
+    // Same as the recurrence rules: the couriers planned in the shift planning
+    // get their (empty) task list for the day when the dispatch is opened.
+    if (plannedShiftsRequested.current || !isShiftPlanningEnabled) {
+      return
+    }
+
+    if (date.isBefore(new Date(), 'day')) {
+      return
+    }
+
+    plannedShiftsRequested.current = true
+    dispatch(setPlannedShiftsSyncing(true))
+
+    syncDispatch({ date: date.format('YYYY-MM-DD') })
+      .unwrap()
+      .then(({ taskLists }) => {
+        taskLists.forEach(taskList => dispatch(createTaskListSuccess(taskList)))
+      })
+      .catch(error => {
+        // Not blocking: the dispatcher can still add the couriers by hand
+        // eslint-disable-next-line no-console
+        console.error('Could not create the task lists of the planned shifts', error)
+      })
+      .finally(() => dispatch(setPlannedShiftsSyncing(false)))
+  }, [date, isShiftPlanningEnabled, syncDispatch, dispatch]);
 
   return (
     <div className="dashboard__aside-container">

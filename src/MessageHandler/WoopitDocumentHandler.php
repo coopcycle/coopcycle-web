@@ -17,7 +17,7 @@ use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 #[AsMessageHandler]
 class WoopitDocumentHandler
@@ -28,7 +28,7 @@ class WoopitDocumentHandler
         private OAuthHttpClient $woopitClient,
         private IriConverterInterface $iriConverter,
         private Hashids $hashids12,
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private FilterService $imagineFilter,
         ?LoggerInterface $logger = null)
     {

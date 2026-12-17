@@ -49,9 +49,19 @@ class CampaignTemplateProvider
         return in_array($segment, self::SEGMENTS_WITH_STRATEGY, true);
     }
 
+    /**
+     * Unlike the subject and the body, a campaign always needs a name -- it is
+     * what the admin picks it out by in the list. So a segment with no agreed
+     * strategy falls back to a generic one naming the segment, rather than
+     * asking for a key that doesn't exist and getting the key itself back.
+     */
     public function getName(string $segment): string
     {
-        return $this->translator->trans('marketing.campaign.template.' . $segment . '.name', [
+        $key = $this->hasStrategy($segment)
+            ? 'marketing.campaign.template.' . $segment . '.name'
+            : 'marketing.campaign.template.default.name';
+
+        return $this->translator->trans($key, [
             '%segment%' => $this->translator->trans('rfm.segment.' . $segment, [], null, $this->locale),
         ], null, $this->locale);
     }

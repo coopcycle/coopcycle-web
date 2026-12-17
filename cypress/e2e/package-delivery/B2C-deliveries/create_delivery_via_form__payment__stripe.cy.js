@@ -6,6 +6,8 @@ context('Delivery via form (payment options: Stripe only)', () => {
   it('should create a delivery', () => {
     cy.visit('/fr/embed/delivery/start')
 
+    // Addresses step
+
     // Pickup
 
     cy.searchAddress(
@@ -32,6 +34,22 @@ context('Delivery via form (payment options: Stripe only)', () => {
         .invoke('val')
         .should('match', /[0-9.]+/)
     })
+
+    // The form is a multi-step flow; the addresses are a step of their own.
+    cy.get('form[name="delivery"]').submit()
+
+    cy.urlmatch(/\/fr\/forms\/[a-zA-Z0-9]+$/)
+    // The flow carries its state in the URL, not in a session, so that the
+    // form keeps working inside a third-party iframe.
+    cy.urlmatch(/^\?data=[a-zA-Z0-9]+&step=[0-9]+$/, 'match', 'search')
+
+    // Packages step: this form asks for a weight on the dropoff
+
+    cy.get('#delivery_tasks_1_weight').type('2', { timeout: 5000, delay: 30 })
+
+    cy.get('form[name="delivery"]').submit()
+
+    // Contact step
 
     cy.get('#delivery_name').type('John Doe', { timeout: 5000, delay: 30 })
     cy.get('#delivery_email').type('dev@coopcycle.org', {

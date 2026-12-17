@@ -25,6 +25,7 @@ use Geocoder\StatefulGeocoder;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\HandlerStack;
 use Http\Adapter\Guzzle7\Client;
+use Symfony\Component\Console\Attribute\AsCommand;
 use libphonenumber\PhoneNumberUtil;
 use League\Geotools\Coordinate\Coordinate;
 use Redis;
@@ -40,6 +41,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Sylius\Component\Taxation\Model\TaxCategoryInterface;
 
+#[AsCommand(name: 'coopcycle:demo:init', description: 'Initialize CoopCycle demo.')]
 class InitDemoCommand extends Command
 {
     private $ormPurger;
@@ -83,11 +85,9 @@ class InitDemoCommand extends Command
     //TODO: implement
     private static $packageDeliveryOrdersToCreate = 0;
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:demo:init')
-            ->setDescription('Initialize CoopCycle demo.')
             ->addOption(
                 'no-create-admin',
                 mode: InputOption::VALUE_NONE
@@ -140,7 +140,7 @@ class InitDemoCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $createSuperUsers = !$input->getOption('no-create-admin');
         $lock = $this->lockFactory->createLock('orm-purger');
@@ -201,7 +201,7 @@ class InitDemoCommand extends Command
             $lock->release();
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function resetSequences()

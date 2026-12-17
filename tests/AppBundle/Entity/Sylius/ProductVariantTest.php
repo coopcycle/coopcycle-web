@@ -6,6 +6,7 @@ use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\Sylius\ProductOptionValue;
 use AppBundle\Entity\Sylius\ProductVariant;
 use AppBundle\Sylius\Product\ProductOptionValueInterface;
+use Doctrine\ORM\EntityNotFoundException;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 
@@ -112,5 +113,70 @@ class ProductVariantTest extends TestCase
         $variant->addOptionValueWithQuantity($large, 1);
 
         $this->assertEquals(9000, $variant->getWeight());
+    }
+
+    /**
+     * The "disabled_filter" hides a disabled option value that is still
+     * attached to a variant, so its proxy throws on any access. It must not
+     * break the whole variant.
+     */
+    public function testGetWeightIgnoresUnloadableOptionValues()
+    {
+        $product = new Product();
+        $product->setWeight(1000);
+
+        $large = new ProductOptionValue();
+        $large->setWeight(5000);
+
+        $deleted = $this->prophesize(ProductOptionValueInterface::class);
+        $deleted->isEnabled()->willThrow(
+            EntityNotFoundException::fromClassNameAndIdentifier(ProductOptionValue::class, ['id' => 264])
+        );
+
+        $variant = new ProductVariant();
+        $variant->setProduct($product);
+        $variant->addOptionValueWithQuantity($large, 1);
+        $variant->addOptionValueWithQuantity($deleted->reveal(), 1);
+
+        $this->assertEquals(6000, $variant->getWeight());
+    }
+
+    public function testGetWeightSkipsDisabledOptionValues()
+    {
+        $product = new Product();
+        $product->setWeight(1000);
+
+        $large = new ProductOptionValue();
+        $large->setWeight(5000);
+
+        // Disabled, e.g. out of stock or its linked product was disabled.
+        // It is loadable here, but it is not something anyone can order.
+        $disabled = new ProductOptionValue();
+        $disabled->setWeight(2000);
+        $disabled->setEnabled(false);
+
+        $variant = new ProductVariant();
+        $variant->setProduct($product);
+        $variant->addOptionValueWithQuantity($large, 1);
+        $variant->addOptionValueWithQuantity($disabled, 1);
+
+        $this->assertEquals(6000, $variant->getWeight());
+    }
+
+    public function testGetOptionValuesPriceIgnoresUnloadableOptionValues()
+    {
+        $extra = new ProductOptionValue();
+        $extra->setPrice(150);
+
+        $deleted = $this->prophesize(ProductOptionValueInterface::class);
+        $deleted->getPrice()->willThrow(
+            EntityNotFoundException::fromClassNameAndIdentifier(ProductOptionValue::class, ['id' => 264])
+        );
+
+        $variant = new ProductVariant();
+        $variant->addOptionValueWithQuantity($extra, 2);
+        $variant->addOptionValueWithQuantity($deleted->reveal(), 1);
+
+        $this->assertEquals(300, $variant->getOptionValuesPrice());
     }
 }

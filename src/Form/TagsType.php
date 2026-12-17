@@ -25,7 +25,7 @@ class TagsType extends AbstractType
         $this->objectManager = $objectManager;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addModelTransformer(new CallbackTransformer(
             function ($tagsAsArray): string {
@@ -64,7 +64,7 @@ class TagsType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $tags = $this->objectManager->getRepository(Tag::class)->findAll();
 
@@ -83,7 +83,7 @@ class TagsType extends AbstractType
         ));
     }
 
-    public function getParent()
+    public function getParent(): ?string
     {
         return TextType::class;
     }

@@ -3,11 +3,11 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Api\Dto\DeliveryOrderDto;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class DeliveryOrderDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class DeliveryOrderDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 
@@ -16,7 +16,7 @@ class DeliveryOrderDtoNormalizer implements ContextAwareNormalizerInterface, Nor
     /**
      * @param DeliveryOrderDto $object
      */
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 

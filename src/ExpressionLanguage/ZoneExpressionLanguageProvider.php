@@ -18,7 +18,7 @@ class ZoneExpressionLanguageProvider implements ExpressionFunctionProviderInterf
         $this->zoneRepository = $zoneRepository;
     }
 
-    public function getFunctions()
+    public function getFunctions(): array
     {
         $inZoneCompiler = function (Address $address, $zoneName) {
             // FIXME Need to test compilation

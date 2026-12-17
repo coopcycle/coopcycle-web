@@ -151,7 +151,27 @@ monolog:
               # firing the same scheduled task - so the loser reports this
               # continuously, by design. ~426k lines/day fleet-wide shipped to
               # Datadog. Warnings and errors still go up via upload_warning.
-              "!lock"
+              "!lock",
+              # Per-request tracing from the checkout path:
+              # "OrderFeeProcessor | started" / "| finished", "Calculated
+              # price: N" (src/Sylius/OrderProcessing/OrderFeeProcessor.php)
+              # and "Order (cart) object created" / "created in the database"
+              # (src/Controller/OrderController.php,
+              # src/Api/State/CartSessionProcessor.php). Worth having when
+              # reproducing a pricing bug, but emitted on every cart write, so
+              # the volume tracks traffic rather than anything interesting:
+              # 4.21M + 1.83M lines in the 24h to 17 Dec, 65% of everything
+              # symfony shipped that day, and ~23 lines per request during the
+              # scan in coopcycle-ops#183.
+              #
+              # Both channels keep their own rotating file on the host
+              # (fee_calculation.prod.log, checkout.prod.log), and the Datadog
+              # agent only tails logs_to_upload.prod-*.log
+              # (coopcycle-ops/deployer/platform.php:758), so this stops the
+              # upload without losing anything locally. Warnings and errors
+              # still go up via upload_warning below.
+              "!checkout",
+              "!fee_calculation"
             ]
             min_level: info
             handler: logs_to_upload
@@ -164,7 +184,9 @@ monolog:
               security,
               messenger,
               request,
-              lock
+              lock,
+              checkout,
+              fee_calculation
             ]
             min_level: warning
             handler: logs_to_upload

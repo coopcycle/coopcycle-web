@@ -142,7 +142,7 @@
     <field name="zeltyTransactionMethod" type="string" column="zelty_transaction_method" nullable="true"/>
     <field name="zeltyOrdersEnabled" type="boolean" column="zelty_orders_enabled">
       <options>
-        <option name="default">1</option>
+        <option name="default">0</option>
       </options>
     </field>
     <many-to-one field="contract" target-entity="AppBundle\Entity\Contract" inversed-by="restaurants">
