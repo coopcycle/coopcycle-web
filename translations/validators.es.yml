@@ -83,3 +83,7 @@ loopeat.insufficient_stock: Cantidad insuficiente de envases reutilizables parar
   %name% »
 siret.invalid: Numero SIRET invalido
 form.package_set.duplicatePackageNames: Los nombres de los paquetes deben ser únicos en un conjunto de paquetes
+subcontracting.share_percent.required: "Indique la parte que se paga a la cooperativa."
+subcontracting.contractor.store.unique: "Esta tienda ya la usa otra cooperativa."
+subcontracting.contractor.store.required: "Elija una tienda, o indique el nombre de la que se creará."
+subcontracting.connection_code.invalid: "No es un código de conexión completo: cópielo de nuevo desde la página de la otra cooperativa."
