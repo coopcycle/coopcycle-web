@@ -74,6 +74,15 @@ final class ShiftTimeReportProcessor implements ProcessorInterface
         $adjustment->setBreakMinutes($data->breakMinutes);
         $adjustment->setComment($data->comment);
         $adjustment->setReportedBy($currentUser);
+        $adjustment->setSource(ShiftTimeAdjustment::SOURCE_REPORT);
+
+        // A dispatcher's report is authoritative (it counts as validated),
+        // an employee changing their own hours needs a new validation
+        if ($this->security->isGranted('ROLE_DISPATCHER')) {
+            $adjustment->validate($currentUser, new \DateTime());
+        } else {
+            $adjustment->invalidate();
+        }
 
         $assignment->setAdjustment($adjustment);
         $this->entityManager->persist($adjustment);

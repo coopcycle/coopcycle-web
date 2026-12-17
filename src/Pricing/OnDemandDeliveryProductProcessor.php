@@ -140,7 +140,7 @@ class OnDemandDeliveryProductProcessor
                     // product option values for quantity-based price expressions were introduced
                     // in https://github.com/coopcycle/coopcycle-web/pull/5084
                     // Recreating the product option values should fix the issue
-                    
+
                     $productOptionValues = $this->recreateProductOptionValues($rule);
                     if (count($productOptionValues) < count($result)) {
                         $this->feeCalculationLogger->warning('processProductOptionValue; evaluation result (array) does not match the number of product option values; could not fix', [

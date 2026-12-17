@@ -4,6 +4,7 @@ namespace AppBundle\Command;
 
 use AppBundle\Service\PaygreenManager;
 use Paygreen\Sdk\Payment\V3\Client as PaygreenClient;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
@@ -12,6 +13,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:paygreen:reconciliate', description: 'Reconciliates Paygreen orders')]
 class SyncPaygreenOrders extends Command
 {
     /**
@@ -24,11 +26,9 @@ class SyncPaygreenOrders extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:paygreen:reconciliate')
-            ->setDescription('Reconciliates Paygreen orders')
             ->addOption(
                 'start',
                 null,
@@ -52,7 +52,7 @@ class SyncPaygreenOrders extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $start = $input->getOption('start');
         $end = $input->getOption('end');
@@ -96,7 +96,7 @@ class SyncPaygreenOrders extends Command
 
         $table->render();
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function loadPaymentOrders($start, $end, int $page = 1, array $paymentOrders = [])

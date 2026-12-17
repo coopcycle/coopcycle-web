@@ -23,7 +23,7 @@ class DashboardViewVoter implements VoterInterface
     /**
      * {@inheritdoc}
      */
-    public function vote(TokenInterface $token, $subject, array $attributes)
+    public function vote(TokenInterface $token, $subject, array $attributes): int
     {
         $result = self::ACCESS_ABSTAIN;
 

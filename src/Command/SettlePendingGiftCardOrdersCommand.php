@@ -6,6 +6,7 @@ use AppBundle\Entity\OrderTransferRepository;
 use AppBundle\Entity\Sylius\OrderRepository;
 use AppBundle\Message\GiftCard\SettleGiftCardOrder;
 use AppBundle\Sylius\Order\OrderInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -27,10 +28,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * dispatches, and settlement itself refuses to run on an order that already
  * has a successful transfer.
  */
+#[AsCommand(name: 'coopcycle:gift-cards:settle-pending', description: 'Settles gift-card orders whose transfer never went out')]
 final class SettlePendingGiftCardOrdersCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:gift-cards:settle-pending';
-
     /**
      * How long to let the normal path finish before stepping in. Long enough
      * that a slow webhook is not mistaken for a lost one.
@@ -48,7 +48,6 @@ final class SettlePendingGiftCardOrdersCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Settles gift-card orders whose transfer never went out')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report what would be settled, without dispatching anything');
     }
 

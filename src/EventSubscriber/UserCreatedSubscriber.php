@@ -25,7 +25,7 @@ class UserCreatedSubscriber implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return array(
             NucleosUserEvents::USER_CREATED => 'setChannel',

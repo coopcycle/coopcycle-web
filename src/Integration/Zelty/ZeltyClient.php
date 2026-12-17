@@ -124,7 +124,7 @@ class ZeltyClient
             return $data['order']['id'];
         } catch (ClientExceptionInterface $e) {
             $body = $e->getResponse()->getContent(false);
-            throw new \RuntimeException(sprintf('Zelty order push failed: %s', $body), 0, $e);
+            throw new ZeltyOrderRejectedException($body, $e);
         }
     }
 

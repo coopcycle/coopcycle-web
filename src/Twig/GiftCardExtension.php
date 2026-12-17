@@ -23,7 +23,7 @@ class GiftCardExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('gift_cards_active', [$this->giftCardStatus, 'isActive']),
+            new TwigFunction('gift_cards_active', $this->giftCardStatus->isActive(...)),
         ];
     }
 }

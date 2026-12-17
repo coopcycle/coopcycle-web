@@ -6,6 +6,7 @@ use AppBundle\Entity\Marketing\EmailSuppression;
 use AppBundle\Service\Marketing\EmailSuppressionManager;
 use AppBundle\Service\Marketing\MarketingAutomationStatus;
 use AppBundle\Service\Marketing\PostmarkClient;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -20,10 +21,9 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
  * out believing nobody ever unsubscribed. Safe to run repeatedly -- worth
  * doing on a schedule as a backstop for webhooks Postmark couldn't deliver.
  */
+#[AsCommand(name: 'coopcycle:marketing:sync-suppressions', description: "Pulls Postmark's suppression list into the platform")]
 final class SyncPostmarkSuppressionsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:marketing:sync-suppressions';
-
     public function __construct(
         private readonly MarketingAutomationStatus $marketingAutomationStatus,
         private readonly PostmarkClient $postmarkClient,
@@ -35,7 +35,6 @@ final class SyncPostmarkSuppressionsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription("Pulls Postmark's suppression list into the platform")
             ->addOption('stream', null, InputOption::VALUE_REQUIRED, 'Message stream to sync (defaults to the configured broadcast stream)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report what would be recorded, without writing anything');
     }

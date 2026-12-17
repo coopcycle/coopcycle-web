@@ -63,10 +63,10 @@ class OrderOptionsFeeProcessorTest extends KernelTestCase
             ->willReturn('Foo');
 
         $this->adjustmentFactory =
-            static::$kernel->getContainer()->get('sylius.factory.adjustment');
+            static::getContainer()->get('sylius.factory.adjustment');
 
         $this->orderItemQuantityModifier =
-            static::$kernel->getContainer()->get('sylius.order_item_quantity_modifier');
+            static::getContainer()->get('sylius.modifier.order_item_quantity');
 
         $this->deliveryManager = $this->prophesize(DeliveryManager::class);
         $this->pricingManager = $this->prophesize(PricingManager::class);
@@ -155,6 +155,9 @@ class OrderOptionsFeeProcessorTest extends KernelTestCase
     private function createProductVariant(array $optionValues = [])
     {
         $productVariant = $this->prophesize(ProductVariantInterface::class);
+        $productVariant
+            ->getWeight()
+            ->willReturn(null);
         $productVariant
             ->getOptionValues()
             ->willReturn(new ArrayCollection($optionValues));

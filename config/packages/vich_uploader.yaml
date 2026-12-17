@@ -1,4 +1,7 @@
 vich_uploader:
+    # Namers are referenced by class, not by the legacy vich_uploader.* ids:
+    # bundle 2 resolves them from tagged iterators keyed by service id, and
+    # those ids are aliases, which never appear in a tagged iterator.
     db_driver: orm
     storage: flysystem
     metadata:
@@ -7,54 +10,54 @@ vich_uploader:
         restaurant_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.restaurant_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2
         restaurant_banner_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.restaurant_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2
         store_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.store_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2
         task_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.task_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2
         product_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.product_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2
         incident_image:
             uri_prefix: ''
             upload_destination: oneup_flysystem.incident_images_filesystem
-            namer: vich_uploader.namer_uniqid
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             directory_namer:
-                service: vich_uploader.directory_namer_subdir
+                service: Vich\UploaderBundle\Naming\SubdirDirectoryNamer
                 options:
                     chars_per_dir: 2
                     dirs: 2

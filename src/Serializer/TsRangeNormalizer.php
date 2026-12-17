@@ -17,7 +17,7 @@ class TsRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         $this->normalizer = $normalizer;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         return [
             $object->getLower()->format(\DateTime::ATOM),
@@ -25,7 +25,7 @@ class TsRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         ];
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof TsRange;
     }
@@ -76,7 +76,7 @@ class TsRangeNormalizer implements NormalizerInterface, DenormalizerInterface
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $this->normalizer->supportsDenormalization($data, $type, $format) && $type === TsRange::class;
     }

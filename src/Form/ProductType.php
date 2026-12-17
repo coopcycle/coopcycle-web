@@ -60,7 +60,7 @@ class ProductType extends AbstractType
         private bool $businessAccountEnabled = false)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('name', TextType::class, [
@@ -316,11 +316,15 @@ class ProductType extends AbstractType
                     }
                 }
 
-                foreach ($businessRestaurantGroups as $businessRestaurantGroup) {
-                    if (!in_array($businessRestaurantGroup->getId(), $submitedBusinessRestaurantGroups->toArray())) {
-                        $variantToRemove = $this->variantResolver->getVariantForBusinessRestaurantGroup($product, $businessRestaurantGroup);
-                        if (null !== $variantToRemove) {
-                            $product->removeVariant($variantToRemove);
+                // A product that is not persisted yet can't have variants to remove,
+                // and binding it to a query parameter would throw.
+                if (null !== $product->getId()) {
+                    foreach ($businessRestaurantGroups as $businessRestaurantGroup) {
+                        if (!in_array($businessRestaurantGroup->getId(), $submitedBusinessRestaurantGroups->toArray())) {
+                            $variantToRemove = $this->variantResolver->getVariantForBusinessRestaurantGroup($product, $businessRestaurantGroup);
+                            if (null !== $variantToRemove) {
+                                $product->removeVariant($variantToRemove);
+                            }
                         }
                     }
                 }
@@ -425,7 +429,7 @@ class ProductType extends AbstractType
         }
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => Product::class,

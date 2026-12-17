@@ -4,6 +4,7 @@ namespace AppBundle\Command;
 
 use AppBundle\Entity\Store;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputArgument;
@@ -11,6 +12,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:stores:copy_addresses', description: 'Copy store addresses to another store.')]
 Class CopyStoreAddressesCommand extends Command
 {
     /**
@@ -27,11 +29,9 @@ Class CopyStoreAddressesCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:stores:copy_addresses')
-            ->setDescription('Copy store addresses to another store.')
             ->addArgument(
                 'from',
                 InputArgument::REQUIRED
@@ -50,7 +50,7 @@ Class CopyStoreAddressesCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $from = $this->entityManager->getRepository(Store::class)->find($input->getArgument('from'));
         $to   = $this->entityManager->getRepository(Store::class)->find($input->getArgument('to'));
@@ -67,7 +67,7 @@ Class CopyStoreAddressesCommand extends Command
 
         $this->entityManager->flush();
 
-        return 0;
+        return Command::SUCCESS;
     }
 }
 
