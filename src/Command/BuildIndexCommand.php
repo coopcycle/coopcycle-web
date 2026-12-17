@@ -7,6 +7,7 @@ use AppBundle\Entity\Store;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psonic\Client;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Twig\Environment as TwigEnvironment;
 
+#[AsCommand(name: 'coopcycle:index:build', description: 'Build Sonic index.')]
 Class BuildIndexCommand extends Command
 {
     public $twig;
@@ -43,13 +45,6 @@ Class BuildIndexCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:index:build')
-            ->setDescription('Build Sonic index.');
-    }
-
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
         $this->io = new SymfonyStyle($input, $output);
@@ -58,7 +53,7 @@ Class BuildIndexCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $ingest  = new \Psonic\Ingest($this->ingestClient);
         $control = new \Psonic\Control($this->controlClient);
@@ -100,6 +95,6 @@ Class BuildIndexCommand extends Command
         $ingest->disconnect();
         $control->disconnect();
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

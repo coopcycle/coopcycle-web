@@ -10,12 +10,12 @@ use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 
 class UrbantzOrderNormalizer implements NormalizerInterface, DenormalizerInterface
 {
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         return [];
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return false;
     }
@@ -29,7 +29,7 @@ class UrbantzOrderNormalizer implements NormalizerInterface, DenormalizerInterfa
         return $object;
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return $type === UrbantzWebhook::class;
     }

@@ -151,5 +151,6 @@ AppBundle\Entity\User:
 AppBundle\Entity\DeliveryForm:
   delivery_form:
     pricingRuleSet: '@pricing_rule_set_1'
-    withVehicle: false
-    withWeight: false
+    # Asking for a weight gives the form's flow its middle step, so the e2e
+    # specs walk all three.
+    withWeight: true

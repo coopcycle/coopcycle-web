@@ -15,7 +15,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class PayrollExportController extends AbstractController
 {
     /**
-     * Payroll variables (planned/worked/overtime hours, holiday days) as a
+     * Payroll variables (planned/worked/overtime hours, holiday & sick days) as a
      * spreadsheet, for a whole month (?month=YYYY-MM, the default) or a
      * custom range (?after=YYYY-MM-DD&before=YYYY-MM-DD, both inclusive).
      * Lives under /api so the planning SPA can fetch it with its JWT and
@@ -69,6 +69,7 @@ class PayrollExportController extends AbstractController
             $translator->trans('payroll.export.worked_hours'),
             $translator->trans('payroll.export.overtime_hours'),
             $translator->trans('payroll.export.holiday_days'),
+            $translator->trans('payroll.export.sick_days'),
         ];
 
         if ('xlsx' === $format) {
@@ -109,7 +110,7 @@ class PayrollExportController extends AbstractController
             $sheet->fromArray(array_values($row), null, sprintf('A%d', $line++));
         }
 
-        foreach (range('A', 'F') as $column) {
+        foreach (range('A', 'G') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 

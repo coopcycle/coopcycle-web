@@ -47,12 +47,12 @@ class EmbedAwareRouter implements WarmableInterface, RouterInterface, RequestMat
         $this->requestStack = $requestStack;
     }
 
-    public function getRouteCollection()
+    public function getRouteCollection(): \Symfony\Component\Routing\RouteCollection
     {
         return $this->router->getRouteCollection();
     }
 
-    public function warmUp(string $cacheDir)
+    public function warmUp(string $cacheDir): array
     {
         return $this->router->warmUp($cacheDir);
     }

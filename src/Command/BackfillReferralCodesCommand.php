@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Sylius\Customer;
 use AppBundle\Service\Referral\ReferralCodeGenerator;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -19,10 +20,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * page but might still want to be referenceable by e.g. a future
  * marketing-automation "invite your Champions" flow.
  */
+#[AsCommand(name: 'coopcycle:referral:backfill-codes', description: 'Generates a referral code for every customer who does not have one yet')]
 final class BackfillReferralCodesCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:referral:backfill-codes';
-
     private const BATCH_SIZE = 100;
 
     public function __construct(
@@ -35,7 +35,6 @@ final class BackfillReferralCodesCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Generates a referral code for every customer who does not have one yet')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Count customers that would be updated, without writing anything');
     }
 

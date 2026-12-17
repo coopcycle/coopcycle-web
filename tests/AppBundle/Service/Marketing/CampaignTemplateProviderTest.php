@@ -25,14 +25,18 @@ class CampaignTemplateProviderTest extends TestCase
             'marketing.campaign.template.at_risk.name' => 'We miss you - %segment%',
             'marketing.campaign.template.at_risk.subject' => 'It has been a while',
             'marketing.campaign.template.at_risk.body' => 'Come back to %brand_name%.',
+            'marketing.campaign.template.default.name' => 'Campaign - %segment%',
             'rfm.segment.at_risk' => 'At Risk',
+            'rfm.segment.promising' => 'Promising',
         ], 'en', 'messages');
 
         $translator->addResource('array', [
             'marketing.campaign.template.at_risk.name' => 'Vous nous manquez - %segment%',
             'marketing.campaign.template.at_risk.subject' => 'Cela fait un moment',
             'marketing.campaign.template.at_risk.body' => 'Revenez chez %brand_name%.',
+            'marketing.campaign.template.default.name' => 'Campagne - %segment%',
             'rfm.segment.at_risk' => 'Clients à risque',
+            'rfm.segment.promising' => 'Prometteurs',
         ], 'fr', 'messages');
 
         return $translator;
@@ -78,6 +82,18 @@ class CampaignTemplateProviderTest extends TestCase
         self::assertSame('', $provider->getSubject('promising'));
         // Still a usable MJML document, just with nothing written in it.
         self::assertStringContainsString('<mjml>', $provider->getBodyMjml('promising'));
+    }
+
+    /**
+     * The subject and body may be empty, but the name is what the admin picks
+     * the campaign out by in the list, so it always has to be readable. It
+     * used to be the untranslated key, because only the six segments with a
+     * strategy have a name of their own.
+     */
+    public function testSegmentsWithoutAStrategyStillGetAReadableName(): void
+    {
+        self::assertSame('Campagne - Prometteurs', $this->provider('fr')->getName('promising'));
+        self::assertSame('Campaign - Promising', $this->provider('en')->getName('promising'));
     }
 
     public function testTheBodyIsAValidMjmlDocument(): void

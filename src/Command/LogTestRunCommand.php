@@ -3,11 +3,13 @@
 namespace AppBundle\Command;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'coopcycle:tests:log', description: 'Log a test run')]
 class LogTestRunCommand extends Command
 {
     public function __construct(
@@ -18,11 +20,9 @@ class LogTestRunCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:tests:log')
-            ->setDescription('Log a test run')
             ->addOption(
                 'message',
                 'm',
@@ -34,22 +34,22 @@ class LogTestRunCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if ('test' !== $this->environment) {
             $this->logger->error('This command can only be executed in test environment');
-            return 1;
+            return Command::FAILURE;
         }
 
         $message = $input->getOption('message');
 
         if (null === $message) {
             $this->logger->error('No message provided');
-            return 1;
+            return Command::FAILURE;
         }
 
         $this->logger->info('TestRun: ' . $message);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

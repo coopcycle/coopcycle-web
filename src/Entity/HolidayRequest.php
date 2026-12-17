@@ -53,18 +53,36 @@ use Symfony\Component\Validator\Constraints as Assert;
     denormalizationContext: ['groups' => ['holiday_request_create']]
 )]
 #[ApiFilter(filterClass: HolidayRequestDateFilter::class, properties: ['date'])]
-#[ApiFilter(filterClass: SearchFilter::class, properties: ['status' => 'exact'])]
+#[ApiFilter(filterClass: SearchFilter::class, properties: ['status' => 'exact', 'type' => 'exact'])]
 class HolidayRequest
 {
     const STATUS_PENDING = 'pending';
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
 
+    /**
+     * Requested by the employee, goes through the approval workflow.
+     */
+    const TYPE_HOLIDAY = 'holiday';
+
+    /**
+     * Recorded by a dispatcher on behalf of the employee, approved right away.
+     */
+    const TYPE_SICK_LEAVE = 'sick_leave';
+
     #[Groups(['holiday_request'])]
     protected $id;
 
-    #[Groups(['holiday_request'])]
+    /**
+     * Only taken into account for sick leaves (see HolidayRequestProcessor),
+     * a holiday is always requested by the authenticated user.
+     */
+    #[Groups(['holiday_request', 'holiday_request_create'])]
     protected ?UserInterface $user = null;
+
+    #[Groups(['holiday_request', 'holiday_request_create'])]
+    #[Assert\Choice(choices: [self::TYPE_HOLIDAY, self::TYPE_SICK_LEAVE])]
+    protected string $type = self::TYPE_HOLIDAY;
 
     #[Groups(['holiday_request', 'holiday_request_create'])]
     #[Assert\NotBlank]
@@ -108,6 +126,23 @@ class HolidayRequest
         $this->user = $user;
 
         return $this;
+    }
+
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function setType(string $type): self
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function isSickLeave(): bool
+    {
+        return self::TYPE_SICK_LEAVE === $this->type;
     }
 
     public function getStartDate(): ?\DateTime

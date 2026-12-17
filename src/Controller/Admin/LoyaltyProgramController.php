@@ -55,7 +55,7 @@ class LoyaltyProgramController extends AbstractController
             ->getForm();
         $activeForm->handleRequest($request);
 
-        if ($activeForm->isSubmitted()) {
+        if ($activeForm->isSubmitted() && $activeForm->isValid()) {
             $active = (bool) $activeForm->get('active')->getData();
             $this->settingsManager->set('loyalty_program_active', $active ? '1' : '0');
             $this->settingsManager->flush();

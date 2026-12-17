@@ -62,18 +62,15 @@ class ShiftManager
      * Makes sure a courier assigned to a shift shows up in the dispatch,
      * by creating an empty TaskList for the day of the shift.
      *
-     * Users without the ROLE_COURIER role are skipped. This is a manual,
-     * dispatcher-triggered action (see addWeekToDispatch()) — shifts do NOT
-     * do this automatically on create/update/copy, since a shift assignment
-     * doesn't always mean the dispatcher wants that day's dispatch touched yet.
+     * Users without the ROLE_COURIER role are skipped.
      *
-     * @return bool true if a TaskList was created, false if one already
-     *              existed or the user isn't a courier
+     * @return TaskList|null the TaskList if one was created, null if one
+     *                       already existed or the user isn't a courier
      */
-    public function addToDispatch(UserInterface $user, \DateTimeInterface $date): bool
+    public function addToDispatch(UserInterface $user, \DateTimeInterface $date): ?TaskList
     {
         if (!in_array('ROLE_COURIER', $user->getRoles(), true)) {
-            return false;
+            return null;
         }
 
         $day = new \DateTime($date->format('Y-m-d'));
@@ -82,7 +79,7 @@ class ShiftManager
         // TaskLists persisted in this request are not visible
         // to findOneBy() until the next flush
         if (isset($this->ensuredTaskLists[$key])) {
-            return false;
+            return null;
         }
         $this->ensuredTaskLists[$key] = true;
 
@@ -91,7 +88,7 @@ class ShiftManager
             ->findOneBy(['courier' => $user, 'date' => $day]);
 
         if (null !== $taskList) {
-            return false;
+            return null;
         }
 
         $taskList = new TaskList();
@@ -99,46 +96,64 @@ class ShiftManager
         $taskList->setDate($day);
         $this->entityManager->persist($taskList);
 
-        return true;
+        return $taskList;
     }
 
     /**
-     * Adds every courier assigned to a shift in the given week to the
-     * dispatch, by creating an empty TaskList for the day of each of their
-     * shifts. Triggered manually by a dispatcher from the planning UI.
+     * Adds every courier assigned to a shift starting on the given day to the
+     * dispatch, by creating an empty TaskList for them. Called when the
+     * dispatch dashboard is opened for that day, so the planned couriers are
+     * already there, the same way orders are generated from recurrence rules.
      *
      * Only shifts whose activity is configured to be added to the dispatch
      * (see ShiftActivity::$addToDispatch) are considered — by default, only
-     * the shipped "delivery" activity.
+     * the shipped "delivery" activity. Couriers with an approved absence
+     * (holiday or sick leave) on that day are skipped.
      *
-     * @return UserInterface[] couriers newly added to the dispatch
+     * @return TaskList[] the TaskLists newly created
      */
-    public function addWeekToDispatch(\DateTimeImmutable $weekStart): array
+    public function addDayToDispatch(\DateTimeImmutable $date): array
     {
-        $start = $weekStart->setTime(0, 0);
-        $end = $start->modify('+7 days');
+        $start = $date->setTime(0, 0);
+        $end = $start->modify('+1 day');
 
         /** @var ShiftActivityRepository $activityRepository */
         $activityRepository = $this->entityManager->getRepository(ShiftActivity::class);
         $dispatchActivitySlugs = $activityRepository->findSlugsAddedToDispatch();
 
+        if (empty($dispatchActivitySlugs)) {
+            return [];
+        }
+
+        /** @var HolidayRequestRepository $holidayRequestRepository */
+        $holidayRequestRepository = $this->entityManager->getRepository(\AppBundle\Entity\HolidayRequest::class);
+
         $shifts = $this->entityManager->getRepository(Shift::class)->findOverlappingRange($start, $end);
 
-        $added = [];
+        $created = [];
         foreach ($shifts as $shift) {
             if (!in_array($shift->getActivity(), $dispatchActivitySlugs, true)) {
                 continue;
             }
+            // A shift that started the day before belongs to that day's dispatch
+            if ($shift->getStartsAt()->format('Y-m-d') !== $start->format('Y-m-d')) {
+                continue;
+            }
             foreach ($shift->getAssignedUsers() as $user) {
-                if ($this->addToDispatch($user, $shift->getStartsAt())) {
-                    $added[$user->getUsername()] = $user;
+                if ($holidayRequestRepository->hasApprovedHolidayOnDate($user, $start)) {
+                    continue;
+                }
+                if ($taskList = $this->addToDispatch($user, $shift->getStartsAt())) {
+                    $created[] = $taskList;
                 }
             }
         }
 
-        $this->entityManager->flush();
+        if (count($created) > 0) {
+            $this->entityManager->flush();
+        }
 
-        return array_values($added);
+        return $created;
     }
 
     /**

@@ -29,6 +29,7 @@ class ZeltyTaxonMapperTest extends TestCase
     {
         $root = new Taxon();
         $root->setCurrentLocale('fr');
+        $root->setFallbackLocale('fr');
         $root->setSlug('root');
 
         $staleTag = $this->childTaxon($root, 'ZT_GONE');
@@ -59,6 +60,7 @@ class ZeltyTaxonMapperTest extends TestCase
     {
         $root = new Taxon();
         $root->setCurrentLocale('fr');
+        $root->setFallbackLocale('fr');
         $root->setSlug('root');
 
         $keptTag = $this->childTaxon($root, 'ZT_KEPT');
@@ -88,6 +90,7 @@ class ZeltyTaxonMapperTest extends TestCase
     {
         $root = new Taxon();
         $root->setCurrentLocale('fr');
+        $root->setFallbackLocale('fr');
         $root->setSlug('root');
 
         // A menu taxon, sibling of tag taxons under the same root — not a
@@ -117,6 +120,7 @@ class ZeltyTaxonMapperTest extends TestCase
     {
         $child = new Taxon();
         $child->setCurrentLocale('fr');
+        $child->setFallbackLocale('fr');
         $child->setSlug($zeltyId);
         $child->setZeltyId($zeltyId);
         $child->setParent($parent);

@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Sylius\Customer;
 use Doctrine\ORM\EntityManagerInterface;
 use RZ\CanonicalEmail\EmailCanonizer;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -17,10 +18,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * won't be recognised as the one a new alias is impersonating -- so the
  * referral program would still reward farming it.
  */
+#[AsCommand(name: 'coopcycle:referral:backfill-canonical-emails', description: 'Computes the canonical email of every customer that does not have one yet')]
 final class BackfillReferralCanonicalEmailsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:referral:backfill-canonical-emails';
-
     private const BATCH_SIZE = 100;
 
     public function __construct(
@@ -33,7 +33,6 @@ final class BackfillReferralCanonicalEmailsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Computes the canonical email of every customer that does not have one yet')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Count customers that would be updated, without writing anything');
     }
 

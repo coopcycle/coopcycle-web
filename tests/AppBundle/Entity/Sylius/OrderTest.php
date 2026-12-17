@@ -261,6 +261,8 @@ class OrderTest extends TestCase
 
         $item = $this->prophesize(OrderItemInterface::class);
 
+        // Not snapshotted: these items fall back to the variant.
+        $item->getWeight()->willReturn(null);
         $item->getVariant()->willReturn($variant->reveal());
         $item->getTotal()->willReturn(1000);
         $item->getQuantity()->willReturn($quantity);
@@ -279,6 +281,27 @@ class OrderTest extends TestCase
         $order->addItem($this->createOrderItemWithWeight(null, 3));
 
         $this->assertEquals(7000, $order->getItemsWeight());
+    }
+
+    public function testGetItemsWeightPrefersTheItemSnapshot()
+    {
+        $order = new Order();
+
+        // The variant now weighs 9000, but the item was composed when it
+        // weighed 4000. What was ordered is what counts.
+        $variant = $this->prophesize(ProductVariantInterface::class);
+        $variant->getWeight()->willReturn(9000);
+
+        $item = $this->prophesize(OrderItemInterface::class);
+        $item->getWeight()->willReturn(4000);
+        $item->getVariant()->willReturn($variant->reveal());
+        $item->getTotal()->willReturn(1000);
+        $item->getQuantity()->willReturn(2);
+        $item->setOrder(Argument::type(OrderInterface::class))->shouldBeCalled();
+
+        $order->addItem($item->reveal());
+
+        $this->assertEquals(8000, $order->getItemsWeight());
     }
 
     public function testGetItemsWeightIsNullWithoutWeights()
