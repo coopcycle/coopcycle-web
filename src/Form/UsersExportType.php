@@ -10,7 +10,7 @@ use AppBundle\Enum\Optin;
 class UsersExportType extends AbstractType
 {
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('optins', ChoiceType::class, [
             'label'    => 'adminDashboard.users.export.optins.title',

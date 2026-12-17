@@ -288,6 +288,7 @@ Feature: Shifts
         "startDate":"@string@.isDateTime()",
         "endDate":"@string@.isDateTime()",
         "status":"pending",
+        "type":"holiday",
         "comment":"Summer break",
         "actionedBy":null,
         "actionedAt":null,
@@ -318,6 +319,7 @@ Feature: Shifts
         "startDate":"@string@.isDateTime()",
         "endDate":"@string@.isDateTime()",
         "status":"approved",
+        "type":"holiday",
         "comment":"Summer break",
         "actionedBy":{
           "@id":"/api/users/2",
@@ -378,6 +380,7 @@ Feature: Shifts
             "startDate":"@string@.isDateTime()",
             "endDate":"@string@.isDateTime()",
             "status":"pending",
+            "type":"holiday",
             "comment":null,
             "actionedBy":null,
             "actionedAt":null,
@@ -388,6 +391,108 @@ Feature: Shifts
         "hydra:search":"@*@"
       }
       """
+
+  Scenario: Dispatcher records a sick leave for a courier
+    Given the courier "sarah" is loaded:
+      | email    | sarah@coopcycle.org |
+      | password | 123456              |
+    And the user "bob" is loaded:
+      | email    | bob@coopcycle.org |
+      | password | 123456            |
+    And the user "bob" has role "ROLE_DISPATCHER"
+    And the user "bob" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/holiday_requests" with body:
+      """
+      {
+        "type": "sick_leave",
+        "user": "/api/users/1",
+        "startDate": "2026-07-13",
+        "endDate": "2026-07-14",
+        "comment": "Flu"
+      }
+      """
+    Then the response status code should be 201
+    And the response should be in JSON
+    And the JSON should match:
+      """
+      {
+        "@context":"/api/contexts/HolidayRequest",
+        "@id":"/api/holiday_requests/1",
+        "@type":"HolidayRequest",
+        "id":1,
+        "user":{
+          "@id":"/api/users/1",
+          "@type":"User",
+          "username":"sarah"
+        },
+        "startDate":"@string@.isDateTime()",
+        "endDate":"@string@.isDateTime()",
+        "status":"approved",
+        "type":"sick_leave",
+        "comment":"Flu",
+        "actionedBy":{
+          "@id":"/api/users/2",
+          "@type":"User",
+          "username":"bob"
+        },
+        "actionedAt":"@string@.isDateTime()",
+        "createdAt":"@string@.isDateTime()"
+      }
+      """
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "PUT" request to "/api/holiday_requests/1/reject" with body:
+      """
+      {}
+      """
+    Then the response status code should be 400
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/holiday_requests" with body:
+      """
+      {
+        "type": "sick_leave",
+        "startDate": "2026-07-20",
+        "endDate": "2026-07-20"
+      }
+      """
+    Then the response status code should be 400
+    When the user "bob" sends a "GET" request to "/api/payroll_export?month=2026-07&format=csv"
+    Then the response status code should be 200
+    And the response should contain "sarah,,0,0,0,0,2"
+    Given the user "sarah" is authenticated
+    When I add "Accept" header equal to "application/ld+json"
+    And the user "sarah" sends a "GET" request to "/api/me/holiday_requests"
+    Then the response status code should be 200
+    And the JSON node "hydra:member[0].type" should be equal to "sick_leave"
+    And the JSON node "hydra:member[0].status" should be equal to "approved"
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "sarah" sends a "DELETE" request to "/api/holiday_requests/1"
+    Then the response status code should be 403
+
+  Scenario: Courier can not record a sick leave
+    Given the courier "sarah" is loaded:
+      | email    | sarah@coopcycle.org |
+      | password | 123456              |
+    And the courier "alice" is loaded:
+      | email    | alice@coopcycle.org |
+      | password | 123456              |
+    And the user "sarah" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "sarah" sends a "POST" request to "/api/holiday_requests" with body:
+      """
+      {
+        "type": "sick_leave",
+        "user": "/api/users/2",
+        "startDate": "2026-07-13",
+        "endDate": "2026-07-14"
+      }
+      """
+    Then the response status code should be 403
 
   Scenario: Copying a week skips users on approved holiday
     Given the courier "sarah" is loaded:
@@ -657,7 +762,7 @@ Feature: Shifts
       }
       """
 
-  Scenario: Dispatcher manually adds shift-assigned couriers to the dispatch
+  Scenario: Opening the dispatch adds the couriers planned that day
     Given the courier "sarah" is loaded:
       | email    | sarah@coopcycle.org |
       | password | 123456              |
@@ -682,7 +787,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -692,7 +797,17 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":1
+        "added":1,
+        "taskLists":[
+          {
+            "@id":"@string@.startsWith('/api/task_lists/')",
+            "@type":"TaskList",
+            "username":"sarah",
+            "date":"2026-06-29",
+            "items":[],
+            "@*@":"@*@"
+          }
+        ]
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -723,7 +838,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -733,7 +848,8 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":0
+        "added":0,
+        "taskLists":[]
       }
       """
 
@@ -762,7 +878,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "bob" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 200
     And the response should be in JSON
@@ -772,7 +888,8 @@ Feature: Shifts
         "@context":"@string@",
         "@id":"@string@",
         "@type":"ShiftDispatchSync",
-        "added":0
+        "added":0,
+        "taskLists":[]
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -793,7 +910,7 @@ Feature: Shifts
       }
       """
 
-  Scenario: Courier can not manually sync the dispatch
+  Scenario: Courier can not sync the dispatch
     Given the courier "sarah" is loaded:
       | email    | sarah@coopcycle.org |
       | password | 123456              |
@@ -802,7 +919,7 @@ Feature: Shifts
     And I add "Accept" header equal to "application/ld+json"
     And the user "sarah" sends a "POST" request to "/api/shifts/dispatch_sync" with body:
       """
-      { "week": "2026-06-29" }
+      { "date": "2026-06-29" }
       """
     Then the response status code should be 403
 
@@ -826,7 +943,8 @@ Feature: Shifts
         "throughput":@double@,
         "serviceLevel":@double@,
         "legal":{"template":null,"rules":"@*@"},
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -848,7 +966,8 @@ Feature: Shifts
         "throughput":3.5,
         "serviceLevel":@double@,
         "legal":{"template":null,"rules":"@*@"},
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
 
@@ -1179,7 +1298,8 @@ Feature: Shifts
           "template":"ccn_transport_fr",
           "rules":{"maxDailyHours":11}
         },
-        "legalTemplates":"@*@"
+        "legalTemplates":"@*@",
+        "timeTracking":@boolean@
       }
       """
     When I add "Content-Type" header equal to "application/ld+json"
@@ -1325,6 +1445,9 @@ Feature: Shifts
                 "@type":"User",
                 "username":"sarah"
               },
+              "source":"report",
+              "validatedAt":null,
+              "validatedBy":null,
               "updatedAt":"@string@.isDateTime()"
             }
           }
@@ -1479,7 +1602,7 @@ Feature: Shifts
     Then the response status code should be 200
     When the user "bob" sends a "GET" request to "/api/payroll_export?month=2026-07&format=csv"
     Then the response status code should be 200
-    And the response should contain "sarah,,7.5,9.5,2,2"
+    And the response should contain "sarah,,7.5,9.5,2,2,0"
     When the user "bob" sends a "GET" request to "/api/payroll_export?month=2026-07&format=xlsx"
     Then the response status code should be 200
     When the user "bob" sends a "GET" request to "/api/payroll_export?month=2026-07&format=doc"

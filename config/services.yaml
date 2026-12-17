@@ -65,7 +65,6 @@ parameters:
   centrifugo_tracking_channel: '$%centrifugo_namespace%_tracking'
   edenred_enabled: '%env(bool:EDENRED_ENABLED)%'
   nucleos_profile.registration.confirmation.enabled: false
-  craue_config.cache_adapter.class: Craue\ConfigBundle\CacheAdapter\SymfonyCacheComponentAdapter
   vytal_enabled: '%env(bool:VYTAL_ENABLED)%'
   en_boite_le_plat_enabled: '%env(bool:EN_BOITE_LE_PLAT_ENABLED)%'
   dv4cul_enabled: '%env(bool:DV4CUL_ENABLED)%'
@@ -123,11 +122,6 @@ services:
       - { name: cache.pool, provider: snc_redis.default, namespace: messenger }
 
   cache.messenger.restart_workers_signal: '@restart_workers_signal.cache'
-
-  craue_config_cache_provider:
-    parent: 'craue_config.cache'
-    tags:
-      - { name: cache.pool, namespace: craue_config }
 
   AppBundle\Action\:
     resource: '../src/Action/*'
@@ -258,7 +252,6 @@ services:
   Redis:
     alias: 'snc_redis.default'
     public: true
-  Sylius\Bundle\CurrencyBundle\Templating\Helper\CurrencyHelperInterface: '@sylius.templating.helper.currency'
   Nucleos\UserBundle\Util\UserManipulator:
     alias: 'nucleos_user.util.user_manipulator'
     public: true
@@ -355,8 +348,8 @@ services:
       $orderItemRepository: '@sylius.repository.order_item'
       $orderItemFactory: '@sylius.factory.order_item'
       $productVariantResolver: '@coopcycle.sylius.product_variant_resolver.lazy'
-      $orderItemQuantityModifier: '@sylius.order_item_quantity_modifier'
-      $orderModifier: '@sylius.order_modifier'
+      $orderItemQuantityModifier: '@sylius.modifier.order_item_quantity'
+      $orderModifier: '@sylius.modifier.order'
       $serializer: '@serializer'
       $environment: '%kernel.environment%'
 
@@ -490,11 +483,11 @@ services:
 
   AppBundle\EventListener\DeauthenticatedListener:
     tags:
-      - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\DeauthenticatedEvent, method: logoutOnChange }
+      - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent, method: logoutOnChange }
 
   sylius.context.locale.request_based:
     class: Sylius\Bundle\LocaleBundle\Context\RequestBasedLocaleContext
-    arguments: ['@request_stack', '@sylius.locale_provider']
+    arguments: ['@request_stack', '@sylius.provider.locale']
     tags:
       - { name: sylius.context.locale, priority: 128 }
 
@@ -510,12 +503,22 @@ services:
     tags:
       - { name: sylius.context.currency }
 
-  sylius.tax_rate_resolver:
+  # Sylius 2 renamed sylius.tax_rate_resolver to sylius.resolver.tax_rate; the
+  # override has to follow the new id or Sylius keeps its own resolver.
+  sylius.resolver.tax_rate:
     class: AppBundle\Sylius\Taxation\Resolver\TaxRateResolver
     arguments:
       $region: '%region_iso%'
 
-  AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface: '@sylius.tax_rate_resolver'
+  AppBundle\Sylius\Taxation\Resolver\TaxRateResolverInterface: '@sylius.resolver.tax_rate'
+
+  # Decorates the concrete hydrator rather than the
+  # nelmio_alice.generator.hydrator alias that points at it.
+  AppBundle\Alice\TranslatableLocaleHydrator:
+    decorates: nelmio_alice.generator.hydrator.simple
+    arguments:
+      $decorated: '@.inner'
+      $defaultLocale: '%locale%'
 
   # IMPORTANT
   # OrderOptionsProcessor MUST be invoked BEFORE OrderFeeProcessor
@@ -537,7 +540,7 @@ services:
     autoconfigure: false # see comment above
     arguments:
       $adjustmentFactory: "@sylius.factory.adjustment"
-      $promotionProcessor: "@sylius.promotion_processor"
+      $promotionProcessor: "@sylius.processor.promotion"
     tags:
       - { name: monolog.logger, channel: fee_calculation }
 
@@ -713,7 +716,7 @@ services:
   coopcycle.sylius.product_variant_resolver.lazy:
     class: AppBundle\Sylius\Product\LazyProductVariantResolver
     arguments:
-      - "@sylius.product_variant_resolver.default"
+      - "@sylius.resolver.product_variant.default"
       - "@sylius.factory.product_variant"
     public: true
 
@@ -1021,7 +1024,7 @@ services:
       - method: setProductOptionFactory
         arguments: ['@sylius.factory.product_option']
       - method: setLocaleProvider
-        arguments: ['@sylius.locale_provider']
+        arguments: ['@sylius.provider.locale']
 
   sylius.repository.product_option:
     alias: AppBundle\Entity\Sylius\ProductOptionRepository
@@ -1099,10 +1102,15 @@ services:
   coopcycle.user_manager:
     alias: AppBundle\Security\UserManager
 
+  # VichUploaderBundle 2 made UploaderHelper final and did not register an
+  # alias for its interface. Type-hint the interface so the helper can be
+  # doubled in tests.
+  Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface:
+    alias: Vich\UploaderBundle\Templating\Helper\UploaderHelper
+
   AppBundle\Service\SettingsManager:
     arguments:
       $craueConfig: "@craue_config"
-      $craueCache: "@craue_config_cache_adapter"
       $configEntityName: "%craue_config.entity_name%"
       $country: "%country_iso%"
       $foodtechEnabled: "%foodtech_enabled%"
@@ -1110,7 +1118,7 @@ services:
       $forceStripe: "%env(bool:FORCE_STRIPE)%"
       $projectDir: "%kernel.project_dir%"
       $versionCache: "@version.cache"
-      $craueConfigCache: "@craue_config_cache_provider"
+      $craueConfigCache: "@craue_config_cache"
 
   AppBundle\Service\EmailManager:
     arguments:
@@ -1268,6 +1276,10 @@ services:
       $edenredAuthorizationEndpoint: '%env(EDENRED_AUTHENTICATION_BASE_URL)%'
       $shiftPlanningEnabled: '%shift_planning_enabled%'
 
+  AppBundle\Service\Shift\TimeTrackingConfig:
+    arguments:
+      $shiftPlanningEnabled: '%shift_planning_enabled%'
+
   AppBundle\Transporter\ImportFromPoint: ~
   AppBundle\Transporter\ReportFromCC: ~
   AppBundle\Transporter\ImportFailureNotifier: ~
@@ -1401,7 +1413,8 @@ services:
       - '@coopcycle.expression_language'
 
   AppBundle\Sylius\Order\OrderNumberAssigner:
-    decorates: 'sylius.order_number_assigner'
+    # Sylius 2 renamed this from sylius.order_number_assigner.
+    decorates: 'sylius.number_assigner.order_number'
 
   AppBundle\Utils\OrderTextEncoder:
     arguments:
@@ -1957,11 +1970,11 @@ services:
 
   coopcycle.sylius.order_modifier:
     class: AppBundle\Sylius\Order\OrderModifier
-    decorates: sylius.order_modifier
+    decorates: sylius.modifier.order
 
   coopcycle.sylius.order_item_quantity_modifier:
     class: AppBundle\Sylius\Order\OrderItemQuantityModifier
-    decorates: sylius.order_item_quantity_modifier
+    decorates: sylius.modifier.order_item_quantity
 
   AppBundle\CubeJs\HttpClient:
     decorates: cubejs.client
@@ -1972,6 +1985,23 @@ services:
 
   AppBundle\Form\BusinessAccountRegistrationFlow:
     autoconfigure: true
+
+  # The embedded delivery form keeps its flow state in a DeliveryFormSubmission
+  # row keyed by a hashid in the URL, not in the session, so that it keeps
+  # working inside a third-party iframe with cookies blocked.
+  # @see AppBundle\Form\FlowStorage\DeliveryFormFlowStorage
+  AppBundle\Form\FlowStorage\DeliveryFormFlowStorage:
+    arguments:
+      $secret: '%secret%'
+
+  app.form.flow.data_manager.delivery_embed:
+    class: Craue\FormFlowBundle\Storage\DataManager
+    arguments: [ '@AppBundle\Form\FlowStorage\DeliveryFormFlowStorage' ]
+
+  AppBundle\Form\DeliveryEmbedFlow:
+    autoconfigure: true
+    arguments:
+      $embedDataManager: '@app.form.flow.data_manager.delivery_embed'
 
   proj4php\Proj4php:
     calls:
@@ -1999,6 +2029,10 @@ services:
       $lang: "%env(COOPCYCLE_LOCALE)%"
 
   AppBundle\Cyke\Client: ~
+
+  AppBundle\Address\StreetAddressParser:
+    arguments:
+      $logger: '@logger'
 
   AppBundle\Assets\PlaceholderImageResolver:
     arguments:
@@ -2201,15 +2235,14 @@ services:
   promotion_coupon.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionCouponEligibilityChecker
     arguments:
-      - [ "@sylius.promotion_coupon_duration_eligibility_checker",
-          "@sylius.checker.promotion_coupon.duration_eligibility" ]
+      - [ "@sylius.checker.promotion_coupon.duration_eligibility" ]
 
   promotion.expiration_checker:
     class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionEligibilityChecker
     arguments:
-      - [ "@sylius.promotion_archival_eligibility_checker",
+      - [ "@sylius.checker.promotion.archival_eligibility",
           "@sylius.promotion_end_eligibility_checker",
-          "@sylius.promotion_usage_limit_eligibility_checker" ]
+          "@sylius.checker.promotion.usage_limit_eligibility" ]
 
   AppBundle\Payment\PawapayClientFactory: ~
 

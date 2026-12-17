@@ -13,12 +13,15 @@ use League\Geotools\Geotools;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use M6Web\Bundle\DaemonBundle\Command\DaemonCommand;
 use Polyline;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Stopwatch\Stopwatch;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+#[AsCommand(name: 'coopcycle:bot', description: 'Run bots.')]
 class BotCommand extends DaemonCommand
 {
     public $apiClient;
@@ -47,13 +50,6 @@ class BotCommand extends DaemonCommand
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:bot')
-            ->setDescription('Run bots.');
-    }
-
     protected function setup(InputInterface $input, OutputInterface $output): void
     {
         // Set up your daemon here
@@ -63,7 +59,7 @@ class BotCommand extends DaemonCommand
     /**
      * Execute is called at every loop
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $bots = $this->doctrine->getRepository(Bot::class)->findAll();
 
@@ -160,7 +156,7 @@ class BotCommand extends DaemonCommand
 
         $this->setNextIterationSleepingTime(500000); // Every second
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     private function getDefaultPosition()

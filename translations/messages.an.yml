@@ -395,8 +395,6 @@ form.store_type.pricing_rule_set.label: 'Tarifa'
 form.store_type.prefill_pickup_address.label: 'Replenar automaticament l''adreza de
   recullida'
 form.store_type.create_orders.label: 'Creyar pedius'
-form.delivery.vehicle.VEHICLE_BIKE: 'Bicicleta'
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: 'Bicicleta cargo'
 form.store_type.pricing_rule_set.placeholder: 'Tría una tarifa'
 form.store_type.setAsDefault.label: 'Establir como adreza predeterminada'
 form.store_type.defaultAddress.label: 'Adreza predeterminada'
@@ -406,7 +404,6 @@ form.store_type.package_set.label: 'Paquet conchunto'
 form.store_type.package_set.placeholder: 'Tría un paquet conchunto'
 form.store_type.weight_required.label: 'Pedir lo peso'
 form.store_type.packages_required.label: 'Pedir entrada de paquetz'
-form.delivery.vehicle.placeholder: 'Tría un vehíclo'
 form.delivery.pickup.label: 'Adreza de recullida'
 form.delivery.pickup.address_placeholder: 'Numero de casa y nombre d''a carrera, aria,
   codigo postal, ciudat'
@@ -415,7 +412,6 @@ form.delivery.dropoff.address_placeholder: 'Numero de casa y nombre d''a carrera
   aria, codigo postal, ciudat'
 form.delivery.weight.label: 'Peso'
 form.delivery.weight.help: 'Per favor, indique lo peso en gramos (1kg = 1000g)'
-form.delivery.vehicle.label: 'Bicicleta normal u bicicleta cargo?'
 form.delivery.pickup.doneBefore.label: 'Día y hora de recullida'
 form.delivery.dropoff.doneBefore.label: 'Día y hora d''entrega'
 form.delivery.distance.label: 'Distancia'
@@ -561,8 +557,6 @@ form.settings.currency_code.label: 'Moneda'
 form.delivery_embed.name.label: 'Nombre'
 form.delivery_embed.name.help: 'Lo vuestro nombre u lo nombre d''a empresa'
 form.delivery_embed.telephone.label: 'Numero de telefono'
-form.delivery_embed.vehicle.disclaimer: 'Entregamos en bicicleta cargo articlos de
-  mas de 50x40x20 (cm) y/u que lo suyo peso exceda los 6 kg.'
 form.registration.username.help: "Lo suyo nombre d'usuario no puede tener mas de 15\
   \ caracters. Un nombre de usuario solo puede contener caracters alfanumericos (letras\
   \ A-Z, numeros 0-9) con a excepción de guions baixos.\n"
@@ -698,8 +692,6 @@ form.credit_note.name.help: 'Lo nombre de la promoción que s''amostrará en a c
 form.credit_note.restaurant.help: 'La promoción nomás se podrá utilizar pa pedir en
   este restaurant. Deixe vuedo pa aplicar a totz los restaurants.'
 form.resend_confirmation_email.submit.label: 'Reninviar correu electronico'
-form.embed_settings.with_vehicle.label: 'Anyadir la posibilidat de triar lo tipo de
-  vehíclo'
 form.embed_settings.with_weight.label: 'Consultar peso de biens'
 form.time_slot.name.label: 'Nombre'
 form.time_slot.interval.label: 'Intervalo'

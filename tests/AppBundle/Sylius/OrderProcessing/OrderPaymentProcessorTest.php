@@ -58,6 +58,8 @@ class OrderPaymentProcessorTest extends TestCase
             }
 
             public function findByName(string $name, string $locale): array { return []; }
+            // Added by Sylius 2; nothing under test counts gateways.
+            public function countByGatewayFactoryName(string $factoryName): int { return 0; }
             public function add(object $resource): void {}
             public function remove(object $resource): void {}
             public function find($id) { return null; }
@@ -228,6 +230,14 @@ class OrderPaymentProcessorTest extends TestCase
         $this->assertSame(['GIFT_CARD' => 1000, 'CARD' => 1450], $this->amountsByMethod($order));
     }
 
+    /**
+     * The arithmetic only. The combination itself is forbidden in production
+     * -- GiftCardManager::assertApplicable() refuses it, and the checkout
+     * form no longer offers a meal voucher once a card is applied -- which
+     * is why getMaxAmount() is stubbed to a non-zero value here. The split
+     * is still worth pinning: the processor is what would have to be right
+     * if the invoicing code ever learns to express both at once.
+     */
     public function testGiftCardCombinesWithEdenred()
     {
         $giftCard = $this->createGiftCard(1000);

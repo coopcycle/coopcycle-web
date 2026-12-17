@@ -64,6 +64,15 @@ class OrderItem extends BaseOrderItem implements OrderItemInterface
     protected $customer;
 
     /**
+     * Weight in grams, snapshotted from the variant while the order is still
+     * being composed. Option values can be re-weighed at any time, so reading
+     * the variant again later would silently restate what was ordered.
+     *
+     * @var int|null
+     */
+    protected $weight = null;
+
+    /**
      * {@inheritdoc}
      */
     public function getTaxTotal(): int
@@ -91,6 +100,16 @@ class OrderItem extends BaseOrderItem implements OrderItemInterface
     public function setVariant(?ProductVariantInterface $variant): void
     {
         $this->variant = $variant;
+    }
+
+    public function getWeight(): ?int
+    {
+        return $this->weight;
+    }
+
+    public function setWeight(?int $weight): void
+    {
+        $this->weight = $weight;
     }
 
     public function getAdjustmentsSorted(?string $type = null): Collection

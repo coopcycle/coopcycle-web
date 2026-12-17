@@ -49,6 +49,12 @@ embed.delivery.iframe_code: Use the HTML code below to embed the form on your we
 embed.breadcrumb.start: Information
 embed.breadcrumb.summary: Summary
 embed.breadcrumb.confirm: Confirmation
+embed.step.itinerary: Addresses
+embed.step.packages: Packages
+embed.step.contact: Contact
+embed.flow.back: Back
+embed.flow.next: Next
+embed.flow.finish: Next
 embed.delivery.summary.title: Order summary
 embed.delivery.use_form_below: Use the form below to pay for your order by credit
   card
@@ -358,6 +364,13 @@ order.payment.year.label: Year
 order.payment.card_number.label: Card number
 order.payment.total: Pay %total%
 order.payment.cvc: CVC
+order.payment.gift_card.remaining: Left to pay
+order.payment.gift_card.not_applicable: >-
+  Your gift card can no longer be used on this order, so the full amount is due.
+  Go back to your basket to check it.
+order.payment.gift_card.meal_voucher_excluded: >-
+  Meal vouchers can't be combined with a gift card. Remove the gift card from your
+  basket if you'd rather pay with one.
 order.delivery_time: Delivery %time%
 order.payment.card_number.help: A stripe <a href="https://stripe.com/docs/testing#cards"
   target="_blank" tabindex="-1">test card number</a> is pre-filled. No account will
@@ -458,8 +471,6 @@ form.store_type.pricing_rule_set.warning: Without pricing,
 form.store_type.pricing_rule_set.warning.list: Pricing is not configured
 form.store_type.prefill_pickup_address.label: Pre-fill automatically pickup address
 form.store_type.create_orders.label: Create orders
-form.delivery.vehicle.VEHICLE_BIKE: Bike
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Cargo bike
 form.store_type.pricing_rule_set.placeholder: Choose a pricing
 form.store_type.setAsDefault.label: Set as default address
 form.store_type.defaultAddress.label: Default Address
@@ -470,7 +481,6 @@ form.store_type.package_set.placeholder: Choose a package set
 form.store_type.weight_required.label: Require input of weight
 form.store_type.packages_required.label: Require input of packages
 form.store_type.packages_required.disabled_help: Please configure a package set first
-form.delivery.vehicle.placeholder: Choose a vehicle type
 form.delivery.pickup.label: Collection address
 form.delivery.pickup.address_placeholder: House number and street name, area, postcode,
   city
@@ -479,7 +489,6 @@ form.delivery.dropoff.address_placeholder: House number and street name, area, p
   city
 form.delivery.weight.label: Weight
 form.delivery.weight.help: Please indicate the weight in grams (1kg = 1000g)
-form.delivery.vehicle.label: Bike or cargo bike?
 form.delivery.pickup.doneBefore.label: Collection date and time
 form.delivery.dropoff.doneBefore.label: Delivery date and time
 form.delivery.distance.label: Distance
@@ -637,8 +646,6 @@ form.settings.currency_code.label: Currency
 form.delivery_embed.name.label: Name
 form.delivery_embed.name.help: Your name or company name
 form.delivery_embed.telephone.label: Phone number
-form.delivery_embed.vehicle.disclaimer: We deliver by cargo bike items larger than
-  50x40x20cm and/or over 6kg.
 form.registration.username.help: "Your username cannot be longer than 15 characters.\
   \ A username can only contain alphanumeric characters (letters A-Z, numbers 0-9)\
   \ with the exception of underscores.\n"
@@ -821,7 +828,14 @@ form.embed_settings.name.help: Only visible to administrators, to tell the forms
 form.embed_settings.store.label: Store
 form.embed_settings.store.placeholder: No store
 form.embed_settings.store.help: Deliveries ordered through this form will be attached to this store
-form.embed_settings.with_vehicle.label: Add vehicle choice
+form.embed_settings.store.error.no_pricing_rule_set: The store "%store%" has no pricing configured; configure one on the store, or override it on this form
+form.embed_settings.pricing_rule_set.error.required: Choose a pricing
+form.embed_settings.override_pricing_rule_set.label: Override the store's pricing
+form.embed_settings.override_time_slot.label: Override the store's time slot
+form.embed_settings.override_package_set.label: Override the store's package set
+form.embed_settings.override_with_weight.label: Override the store's weight setting
+form.embed_settings.inherited: "Inherited from the store:"
+form.embed_settings.inherited.title: inherited from the store
 form.embed_settings.with_weight.label: Ask for weight of goods
 form.embed_settings.show_home_page.label: Show on Home Page
 form.embed_settings.banner_content.label: Custom message
@@ -890,6 +904,17 @@ user.edit.enabled.label: Enabled
 user.edit.enabled.help: A deactivated user will be logged out and can't login back
   on the platform.
 user.edit.disabled.label: Disabled
+user.edit.email.already_used_by_account: >-
+  This email address already belongs to another user account. Two accounts
+  cannot be merged from here.
+user.edit.email.merge.title: This email address belongs to a guest customer
+user.edit.email.merge.body: >-
+  "%email%" was used to place %count% order(s) without an account. Merging
+  will attach those orders, and any saved addresses, to this user account,
+  and then change the email address. The guest customer record is deleted.
+  This cannot be undone.
+user.edit.email.merge.confirm: Merge the guest customer and change the email
+user.edit.email.merge_done: The guest customer was merged into this account.
 user.profile.familyName: Family name
 user.profile.givenName: Given name
 roles.ROLE_ADMIN.help: "Administrator: Full access to all features\n"
@@ -1406,6 +1431,7 @@ payroll.export.planned_hours: Planned hours
 payroll.export.worked_hours: Worked hours
 payroll.export.overtime_hours: Overtime hours
 payroll.export.holiday_days: Holiday days
+payroll.export.sick_days: "Sick leave days"
 notifications.holiday_request.approved: Your holiday request from %start% to %end% has been approved
 notifications.holiday_request.rejected: Your holiday request from %start% to %end% has been rejected
 notifications.restaurant.new_order: New order to accept
@@ -1541,6 +1567,8 @@ restaurant.form.zelty.catalog_not_active: 'The catalog imported from Zelty (« %
   orders are not sent to Zelty.'
 restaurant.form.zelty.go_to_catalogs: Go to catalogs
 restaurant.form.zelty_delivery_fee_dish.placeholder: 'None (delivery fee not sent to Zelty)'
+restaurant.form.zelty_delivery_fee_dish.required_while_orders_enabled: 'Zelty order push is on for this restaurant, so it needs a delivery fee dish. Turn the push off first if you want to clear it.'
+restaurant.form.zelty_delivery_fee_dish.unknown: 'Zelty does not know any dish with the ID %id%. Pick one from the list, or create a delivery fee dish.'
 form.checkout_address.reusable_packaging_en_boite_le_plat_enabled.label: 'I want <a href="%url%" target="_blank">En Boîte Le Plat</a> reusable containers.'
 order.cart.donation: Donation
 order.cart.donation.disclaimer: We offer you to donate %percentage% of the revenue from your order to one of our partner associations. You will not pay more.
@@ -1892,10 +1920,13 @@ form.store.cyke_webhook_secret.help: Automatically generated. Copy it and paste 
 form.store.cyke_package_type_id.label: Package type
 form.store.cyke_package_type_id.help: The package type sent to Cyke for every delivery created from this store
 form.store.cyke_package_type_id.placeholder: Select a package type
+form.store.cyke_task_types.label: Points sent to Cyke
+form.store.cyke_task_types.help: Which points of the delivery are sent to Cyke. The point you don't send defaults to your company's hub on Cyke's side.
+form.store.cyke_task_types.pickup: Pickup
+form.store.cyke_task_types.dropoff: Dropoff
 form.store.cyke_time_slot.label: Delivery opening hours
 form.store.cyke_time_slot.help: 'The opening hours used to schedule deliveries sent to Cyke, in schema.org format (e.g. "Mo-Fr 09:00-18:00, Sa 09:00-16:00"). They must match the opening hours configured in your Cyke account, so deliveries are never scheduled outside them.'
 form.store.cyke_time_slot.placeholder: 'Mo-Fr 09:00-18:00, Sa 09:00-16:00'
-form.store.cyke_time_slot.invalid: 'This value should match the schema.org opening hours format, e.g. "Mo-Fr 09:00-18:00, Sa 09:00-16:00"'
 store.form.section.cyke: Cyke
 form.payment.edenred.refund_amount.help: Edenred does not support partial refunds.
 restaurant.form.use_paygreen.label: Use Paygreen for this shop (meal vouchers; credit cards are processed by Stripe when available)
@@ -2217,6 +2248,7 @@ hr.holidaysHistory.from: From
 hr.holidaysHistory.to: To
 hr.holidaysHistory.status: Status
 hr.holidaysHistory.comment: Comment
+hr.holidaysHistory.sick_leave: "Sick leave"
 delivery.time_slot.invalid: 'The selected time slot is not valid. Please choose another one.'
 form.product_option_value.delete.confirm: 'This value will no longer be available, but it will remain visible on previous orders. Do you want to continue?'
 loyalty.title: Loyalty program
@@ -2355,6 +2387,7 @@ marketing.mailer.not_configured.server_token: "Marketing email is not configured
 marketing.mailer.not_configured.any: "Marketing email is not configured: the Postmark server token or sender address is missing. Set it under Settings > Marketing emails."
 marketing.campaign.delete.confirm: Delete this campaign?
 marketing.campaign.delete.already_sent: A campaign that has been sent cannot be deleted, because it records who was emailed.
+marketing.campaign.template.default.name: "Campaign - %segment%"
 marketing.campaign.template.champions.name: "Thank you - %segment%"
 marketing.campaign.template.champions.subject: Thank you for being one of our best customers
 marketing.campaign.template.champions.body: |-

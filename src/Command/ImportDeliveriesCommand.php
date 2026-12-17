@@ -17,6 +17,7 @@ use Hashids\Hashids;
 use League\Csv\Reader;
 use League\Flysystem\Filesystem;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputArgument;
@@ -30,6 +31,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Imports the files here, rather than through the worker: the importer is told
  * which ones could not be imported, so it can keep them, and the output is what was saved.
  */
+#[AsCommand(name: 'coopcycle:deliveries:import', description: 'Imports deliveries')]
 class ImportDeliveriesCommand extends Command {
 
     use LockableTrait;
@@ -64,9 +66,6 @@ class ImportDeliveriesCommand extends Command {
     }
 
     protected function configure(): void {
-        $this->setName('coopcycle:deliveries:import')
-            ->setDescription('Imports deliveries');
-
         $this->addArgument('store', InputArgument::REQUIRED, 'Store name');
         $this->addArgument('csv', InputArgument::OPTIONAL, 'CSV content');
 

@@ -1,17 +1,7 @@
 import React from 'react'
 import moment from 'moment'
 import { nowToPercentage, timeframeToPercentage } from '../redux/utils'
-
-let listeners = []
-
-const addListener = (cb) => listeners.push(cb)
-const removeListener = (cb) => {
-  listeners = listeners.filter(listener => listener !== cb)
-}
-
-setInterval(() => {
-  listeners.forEach(listener => listener())
-}, 1000 * 60)
+import { subscribeToNowTick } from './useNowTick'
 
 const TODAY = moment().format('YYYY-MM-DD')
 
@@ -28,11 +18,11 @@ class NowCursor extends React.Component {
   }
 
   componentDidMount () {
-    addListener(this.tick)
+    this.unsubscribe = subscribeToNowTick(this.tick)
   }
 
   componentWillUnmount() {
-    removeListener(this.tick)
+    this.unsubscribe()
   }
 
   tick() {

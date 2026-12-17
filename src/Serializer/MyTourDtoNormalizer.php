@@ -3,17 +3,17 @@
 namespace AppBundle\Serializer;
 
 use AppBundle\Api\Dto\MyTourDto;
-use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 
-class MyTourDtoNormalizer implements ContextAwareNormalizerInterface, NormalizerAwareInterface
+class MyTourDtoNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 
     private const ALREADY_CALLED = 'MyTourDtoNormalizer_ALREADY_CALLED';
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 

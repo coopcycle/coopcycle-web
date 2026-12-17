@@ -34,7 +34,7 @@ final class CalendarFeed
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UrlGeneratorInterface $urlGenerator,
-        #[Autowire('%kernel.secret%')] private readonly string $secret)
+        #[Autowire(param: 'kernel.secret')] private readonly string $secret)
     {
     }
 

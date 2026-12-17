@@ -32,7 +32,7 @@ class RestaurantPromotionType extends AbstractType
         private AuthorizationCheckerInterface $authorizationChecker)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         // We remove some unused fields, or fields that we manage behind the scenes
         $builder->remove('description');
@@ -181,7 +181,7 @@ class RestaurantPromotionType extends AbstractType
         return PromotionType::class;
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => Promotion::class,

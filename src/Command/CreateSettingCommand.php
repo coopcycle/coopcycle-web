@@ -4,12 +4,14 @@ namespace AppBundle\Command;
 
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 
+#[AsCommand(name: 'craue:setting:create', description: 'Creates a new craue setting.')]
 Class CreateSettingCommand extends Command
 {
     /**
@@ -32,11 +34,9 @@ Class CreateSettingCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('craue:setting:create')
-            ->setDescription('Creates a new craue setting.')
             ->addOption(
                 'section',
                 null,
@@ -88,7 +88,7 @@ Class CreateSettingCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $section = $input->getOption('section');
         $name = $input->getOption('name');
@@ -106,7 +106,7 @@ Class CreateSettingCommand extends Command
                 $output->writeln(sprintf('<comment>Setting "%s" already exists, ignoring.</comment>', $name));
             }
 
-            return 0;
+            return Command::SUCCESS;
 
         } catch (\RuntimeException $e) {}
 
@@ -122,6 +122,6 @@ Class CreateSettingCommand extends Command
 
         $output->writeln('<info>Setting created.</info>');
 
-        return 0;
+        return Command::SUCCESS;
     }
 }
