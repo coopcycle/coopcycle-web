@@ -8,6 +8,7 @@ use AppBundle\Entity\Subcontracting\Contractor;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Form\Subcontracting\ContractorType;
 use AppBundle\Form\Subcontracting\SubcontractorType;
+use AppBundle\Service\Subcontracting\ContractorConnection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,7 @@ class SubcontractingController extends AbstractController
         private EntityManagerInterface $entityManager,
         private TranslatorInterface $translator,
         private RequestStack $requestStack,
+        private ContractorConnection $contractorConnection,
     ) {}
 
     #[Route(path: '/admin/subcontracting', name: 'admin_subcontracting', methods: ['GET'])]
@@ -114,6 +116,33 @@ class SubcontractingController extends AbstractController
         return $this->renderContractorForm($contractor, $request);
     }
 
+    /**
+     * New secrets, when the code went somewhere it shouldn't, or to reconnect.
+     */
+    #[Route(path: '/admin/subcontracting/contractors/{id}/renew', name: 'admin_subcontracting_contractor_renew', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function renewContractorAction(int $id, Request $request): Response
+    {
+        $this->denyUnlessAvailable();
+
+        /** @var ?Contractor $contractor */
+        $contractor = $this->entityManager->getRepository(Contractor::class)->find($id);
+
+        if (is_null($contractor)) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$this->isCsrfTokenValid(sprintf('renew_contractor_%d', $id), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $this->contractorConnection->renew($contractor);
+        $this->entityManager->flush();
+
+        $this->addFlash('notice', $this->translator->trans('subcontracting.contractor.code.renewed'));
+
+        return $this->redirectToRoute('admin_subcontracting_contractor', ['id' => $id]);
+    }
+
     #[Route(path: '/admin/subcontracting/contractors/{id}/delete', name: 'admin_subcontracting_contractor_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function deleteContractorAction(int $id, Request $request): Response
     {
@@ -166,7 +195,10 @@ class SubcontractingController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // A store made by the form
+            $this->entityManager->persist($contractor->getStore());
             $this->entityManager->persist($contractor);
+            $this->contractorConnection->connect($contractor);
             $this->entityManager->flush();
 
             $this->addFlash('notice', $this->translator->trans('global.changesSaved'));
@@ -174,10 +206,13 @@ class SubcontractingController extends AbstractController
             return $this->redirectToRoute('admin_subcontracting_contractor', ['id' => $contractor->getId()]);
         }
 
+        $isSaved = !is_null($contractor->getId());
+
         return $this->render('admin/subcontracting/contractor.html.twig', [
             'form' => $form->createView(),
             'contractor' => $contractor,
             'base_url' => $this->getBaseUrl(),
+            'connection_code' => $isSaved ? $this->contractorConnection->code($contractor, $this->getBaseUrl()) : null,
         ]);
     }
 

@@ -102,6 +102,8 @@ marketing.campaign.field.scheduledAt.in_the_past: Pick a time in the future.
 gift_card.purchase.recipientEmail.mismatch: The two email addresses must match.
 subcontracting.share_percent.required: Enter the share paid to the coop.
 subcontracting.contractor.store.unique: This store is already used by another coop.
+subcontracting.contractor.store.required: Choose a store, or name the one to create.
+subcontracting.connection_code.invalid: "This is not a whole connection code: copy it again from the other coop's page."
 
 user.edit.email.guest_customer_exists: >-
   This email address already belongs to a customer who ordered as a guest,

@@ -22,9 +22,9 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * A coop this instance sends deliveries to.
  *
- * The coop on the other side configures us as a Contractor, and gives us the
- * OAuth credentials of an ApiApp with the "subcontracting" scope. We give it
- * the event secret, which it uses to sign the events it sends back to us.
+ * The coop on the other side configures us as a Contractor, and gives us a
+ * ConnectionCode: the OAuth credentials of an ApiApp with the "subcontracting"
+ * scope, and the event secret it signs the events it sends back to us with.
  *
  * Dispatchers only see its name, to choose who to send a delivery to.
  *
@@ -67,14 +67,11 @@ class Subcontractor
     #[Groups(['subcontractor'])]
     private string $name = '';
 
-    #[Assert\NotBlank]
-    #[Assert\Url]
+    // Connection: set from a ConnectionCode, checked by the form that takes it
     private string $baseUrl = '';
 
-    #[Assert\NotBlank]
     private string $clientId = '';
 
-    #[Assert\NotBlank]
     private string $clientSecret = '';
 
     private string $eventSecret;
@@ -181,6 +178,13 @@ class Subcontractor
     public function getEventSecret(): string
     {
         return $this->eventSecret;
+    }
+
+    public function setEventSecret(string $eventSecret): self
+    {
+        $this->eventSecret = $eventSecret;
+
+        return $this;
     }
 
     public function getPriceMode(): SubcontractingPriceMode

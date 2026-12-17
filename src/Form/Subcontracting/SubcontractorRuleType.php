@@ -20,7 +20,7 @@ class SubcontractorRuleType extends AbstractType
         $builder
             ->add('stores', EntityType::class, [
                 'label' => 'form.subcontracting.rule.stores.label',
-                'help' => 'form.subcontracting.rule.empty_matches_all',
+                'help' => 'form.subcontracting.rule.stores.help',
                 'class' => Store::class,
                 'query_builder' => fn (EntityRepository $repository) => $repository->createQueryBuilder('s')->orderBy('s.name', 'ASC'),
                 'choice_label' => 'name',
@@ -29,7 +29,7 @@ class SubcontractorRuleType extends AbstractType
             ])
             ->add('zones', EntityType::class, [
                 'label' => 'form.subcontracting.rule.zones.label',
-                'help' => 'form.subcontracting.rule.empty_matches_all',
+                'help' => 'form.subcontracting.rule.zones.help',
                 'class' => Zone::class,
                 'choice_label' => 'name',
                 'multiple' => true,
@@ -40,7 +40,7 @@ class SubcontractorRuleType extends AbstractType
             ])
             ->add('weekdays', WeekdaysType::class, [
                 'label' => 'form.subcontracting.rule.weekdays.label',
-                'help' => 'form.subcontracting.rule.empty_matches_all',
+                'help' => 'form.subcontracting.rule.weekdays.help',
             ]);
     }
 

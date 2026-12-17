@@ -2590,21 +2590,26 @@ subcontracting.contractors.empty: Aucune coopérative configurée.
 subcontracting.deleted: La coopérative a été supprimée.
 subcontracting.rules.add: Ajouter une règle
 subcontracting.closed_periods.add: Ajouter une période de fermeture
-subcontracting.subcontractor.instructions: "L'autre coopérative a besoin de ces informations pour nous configurer comme une coopérative qui lui confie des livraisons :"
-subcontracting.subcontractor.event_secret_after_save: Affiché après l'enregistrement.
-subcontracting.contractor.instructions: "Pour recevoir des livraisons d'une autre coopérative :"
-subcontracting.contractor.instructions.store: Créez une boutique pour cette coopérative. Ses livraisons lui seront rattachées, tarifées avec ses règles de prix et incluses dans son export de facturation.
-subcontracting.contractor.instructions.api_app: "Créez une application d'API pour cette boutique avec le périmètre « Sous-traitance », et donnez son identifiant client et son secret à la coopérative :"
-subcontracting.contractor.instructions.address: "Donnez à la coopérative l'adresse de cette instance :"
+subcontracting.subcontractor.instructions: "Demandez un code de connexion à l'autre coopérative. Elle le crée dans ses réglages de sous-traitance, sous « Coopératives qui nous confient des livraisons », avec l'adresse de cette instance :"
+subcontracting.contractor.instructions: "Choisissez la boutique de cette coopérative, ou nommez celle à créer, et indiquez l'adresse de son instance. Une fois enregistrée, vous obtenez le code de connexion à lui donner."
+subcontracting.subcontractor.connected_to: "Connectée à :"
+form.subcontracting.subcontractor.connection_code.label: Code de connexion
+form.subcontracting.subcontractor.connection_code.help: "Fourni par l'autre coopérative, une fois qu'elle nous a ajoutés comme coopérative qui lui confie des livraisons."
+form.subcontracting.subcontractor.connection_code.reconnect_help: "Pour reconnecter, collez un nouveau code de l'autre coopérative. Laissez vide pour garder la connexion."
+form.subcontracting.contractor.store.new: Créer une boutique
+form.subcontracting.contractor.store.new.help: "Les livraisons de cette coopérative sont rattachées à cette boutique, tarifées avec ses règles de prix et incluses dans son export de facturation."
+form.subcontracting.contractor.store_name.label: Nom de la boutique à créer
+subcontracting.contractor.store.link: "Réglages de la boutique : règles de prix, facturation"
+subcontracting.contractor.code.title: Code de connexion
+subcontracting.contractor.code.instructions: "Donnez ce code à la coopérative : elle le colle quand elle nous ajoute comme coopérative à qui elle confie des livraisons."
+subcontracting.contractor.code.private: "Il contient les secrets de la connexion : envoyez-le en privé, comme un mot de passe."
+subcontracting.contractor.code.renew: Créer un nouveau code
+subcontracting.contractor.code.renew.confirm: "Le code actuel cesse de fonctionner tout de suite : la coopérative doit coller le nouveau pour nous confier à nouveau des livraisons. Continuer ?"
+subcontracting.contractor.code.renewed: "Un nouveau code est prêt. Donnez-le à la coopérative."
 form.subcontracting.base_url.label: Adresse de l'instance
-form.subcontracting.event_secret.label: Secret des événements
 form.subcontracting.enabled.label: Activée
-form.subcontracting.postal_codes.help: Séparés par des virgules. Laissez vide pour accepter tous les codes postaux.
+form.subcontracting.postal_codes.help: "Le code postal de chaque livraison doit commencer par l'un de ceux-ci, séparés par des virgules. Un code court couvre tout un secteur : « 75 » correspond à tout Paris, « 7501 » de 75010 à 75019. Un code complet ne correspond qu'à lui-même : « 93100 ». Codes courts et complets peuvent être mélangés : « 75, 93100 ». Laissez vide pour tous les codes postaux."
 form.subcontracting.subcontractor.name.label: Nom
-form.subcontracting.subcontractor.base_url.help: "L'adresse de l'instance de l'autre coopérative, par exemple https://coop.coopcycle.org"
-form.subcontracting.subcontractor.client_id.label: Identifiant client
-form.subcontracting.subcontractor.client_id.help: Celui de l'application d'API que l'autre coopérative a créée pour nous.
-form.subcontracting.subcontractor.client_secret.label: Secret client
 form.subcontracting.subcontractor.price_mode.label: Prix
 form.subcontracting.subcontractor.price_mode.share: Une part de notre prix, hors taxes
 form.subcontracting.subcontractor.price_mode.subcontractor_pricing: Ses propres règles de prix
@@ -2613,20 +2618,21 @@ form.subcontracting.subcontractor.share_percent.help: Pourcentage de notre prix 
 form.subcontracting.subcontractor.accept_timeout.label: Délai de réponse (minutes)
 form.subcontracting.subcontractor.accept_timeout.help: Passé ce délai, une demande restée sans réponse nous revient.
 form.subcontracting.subcontractor.rules.label: Envoi automatique
-form.subcontracting.subcontractor.rules.help: Une livraison est confiée automatiquement à cette coopérative quand elle correspond à l'une de ces règles. Sans règle, les livraisons ne sont confiées qu'à la main depuis le tableau de dispatch.
+form.subcontracting.subcontractor.rules.help: "Une livraison est confiée automatiquement à cette coopérative quand elle correspond à l'une de ces règles. Dans une règle, chaque critère rempli doit correspondre. Sans règle, les livraisons ne sont confiées qu'à la main, depuis le tableau de dispatch."
 form.subcontracting.rule.stores.label: Boutiques
 form.subcontracting.rule.zones.label: Zones
 form.subcontracting.rule.postal_codes.label: Codes postaux
 form.subcontracting.rule.weekdays.label: Jours
-form.subcontracting.rule.empty_matches_all: Laissez vide pour tout accepter.
+form.subcontracting.rule.stores.help: "Les livraisons commandées par l'une de ces boutiques. Maintenez Ctrl (Cmd sur Mac) pour en choisir plusieurs, ou pour en retirer une. Laissez vide pour toutes les boutiques."
+form.subcontracting.rule.zones.help: "Chaque livraison doit être dans l'une de ces zones. Maintenez Ctrl (Cmd sur Mac) pour en choisir plusieurs, ou pour en retirer une. Laissez vide pour partout."
+form.subcontracting.rule.weekdays.help: "Chaque tâche doit commencer et finir l'un de ces jours. Laissez vide pour tous les jours."
 form.subcontracting.contractor.store.label: Boutique
 form.subcontracting.contractor.store.help: La boutique créée pour cette coopérative.
 form.subcontracting.contractor.base_url.help: "L'adresse de l'instance de l'autre coopérative, par exemple https://coop.coopcycle.org"
-form.subcontracting.contractor.event_secret.help: Fourni par l'autre coopérative. Sert à signer les mises à jour que nous lui envoyons.
 form.subcontracting.contractor.closed_weekdays.label: Fermée le
 form.subcontracting.contractor.closing_rules.label: Périodes de fermeture
 form.subcontracting.contractor.acceptance_rules.label: Acceptation automatique
-form.subcontracting.contractor.acceptance_rules.help: Une demande est acceptée automatiquement quand elle correspond à l'une de ces règles. Les autres attendent un dispatcheur.
+form.subcontracting.contractor.acceptance_rules.help: "Une demande est acceptée automatiquement quand elle correspond à l'une de ces règles. Dans une règle, chaque critère rempli doit correspondre. Les autres demandes attendent un dispatcheur."
 form.subcontracting.closed_period.start.label: Du
 form.subcontracting.closed_period.end.label: Au
 subcontracting.section.connection: Connexion

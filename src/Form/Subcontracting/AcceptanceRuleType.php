@@ -18,7 +18,7 @@ class AcceptanceRuleType extends AbstractType
         $builder
             ->add('zones', EntityType::class, [
                 'label' => 'form.subcontracting.rule.zones.label',
-                'help' => 'form.subcontracting.rule.empty_matches_all',
+                'help' => 'form.subcontracting.rule.zones.help',
                 'class' => Zone::class,
                 'choice_label' => 'name',
                 'multiple' => true,
