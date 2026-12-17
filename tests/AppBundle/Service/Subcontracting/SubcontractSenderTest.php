@@ -12,6 +12,7 @@ use AppBundle\Entity\Subcontracting\Contractor;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Entity\Sylius\Order;
+use AppBundle\Entity\Task;
 use AppBundle\Entity\User;
 use AppBundle\Enum\SubcontractingPriceMode;
 use AppBundle\Message\Subcontracting\ExpireSubcontract;
@@ -119,6 +120,22 @@ class SubcontractSenderTest extends TestCase
         $this->expectExceptionMessage('is already handed to a subcontractor');
 
         $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
+    }
+
+    public function testADeliveryCancelledAtTheSubcontractorIsRefusedAsNotToDo(): void
+    {
+        $delivery = $this->createDelivery(1000);
+        $subcontract = $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
+        $subcontract->accept(new \DateTimeImmutable());
+        $delivery->getPickup()->setStatus(Task::STATUS_CANCELLED);
+        $subcontract->cancel($delivery->getPickup());
+
+        try {
+            $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
+            $this->fail('The delivery was sent again');
+        } catch (SubcontractNotAllowedException $e) {
+            $this->assertSame(SubcontractNotAllowedException::STARTED, $e->getReason());
+        }
     }
 
     public function testAnAssignedDeliveryIsNotHandedOver(): void

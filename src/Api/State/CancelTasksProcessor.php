@@ -9,6 +9,7 @@ use ApiPlatform\Exception\ExceptionInterface as ApiPlatformException;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use AppBundle\Api\Dto\CancelTasksDto;
+use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Task;
 use AppBundle\Service\Subcontracting\ContractorTaskGuard;
 use AppBundle\Service\Subcontracting\Exception\SubcontractCancelRefusedException;
@@ -66,6 +67,9 @@ class CancelTasksProcessor implements ProcessorInterface
         }
 
         foreach ($this->groupByDelivery($tasks) as $group) {
+
+            // A delivery handed to a subcontractor is cancelled as a whole: the subcontractor stops all of it
+            $group = Subcontract::withTasksHandedOverTogether($group);
 
             // Tasks we do for a contractor are given back instead, see ContractorTaskCancellationSubscriber.
             // A subcontractor doing the delivery stops last: it can't be undone.

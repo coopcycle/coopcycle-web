@@ -4,6 +4,7 @@ namespace AppBundle\MessageHandler\Task\Command;
 
 use AppBundle\Domain\Task\Event;
 use AppBundle\Domain\Task\Event\TaskUpdated;
+use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Task;
 use AppBundle\Message\Order\ProcessOrderAfterTaskCancellation;
 use AppBundle\Message\Task\Command\Cancel as CommandCancel;
@@ -29,7 +30,9 @@ class CancelHandler
     {
         // TODO Reorder linked tasks?
 
-        foreach ($command->getTasks() as $task) {
+        $tasks = Subcontract::withTasksHandedOverTogether($command->getTasks());
+
+        foreach ($tasks as $task) {
             $event = new Event\TaskCancelled($task);
             $this->eventBus->dispatch(
                 (new Envelope($event))->with(new DispatchAfterCurrentBusStamp())
@@ -38,7 +41,7 @@ class CancelHandler
             $task->setStatus(Task::STATUS_CANCELLED);
         }
 
-        $this->handleStateChangesForTasks($command->getTasks(), $command->shouldRecalculatePrice());
+        $this->handleStateChangesForTasks($tasks, $command->shouldRecalculatePrice());
     }
 
     /**
