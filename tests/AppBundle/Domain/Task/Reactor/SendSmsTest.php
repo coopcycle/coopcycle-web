@@ -5,6 +5,8 @@ namespace Tests\AppBundle\Domain\Task\Reactor;
 use AppBundle\Domain\Task\Event\TaskStarted;
 use AppBundle\Entity\Address;
 use AppBundle\Entity\Delivery;
+use AppBundle\Entity\Store;
+use AppBundle\Entity\Subcontracting\ContractorRepository;
 use AppBundle\Entity\Sylius\OrderRepository;
 use AppBundle\Entity\Task;
 use AppBundle\Service\SettingsManager;
@@ -36,6 +38,9 @@ class SendSmsTest extends TestCase
         $this->urlGenerator = $this->prophesize(UrlGeneratorInterface::class);
         $this->translator = $this->prophesize(TranslatorInterface::class);
         $this->orderRepository = $this->prophesize(OrderRepository::class);
+        $this->contractorRepository = $this->prophesize(ContractorRepository::class);
+
+        $this->contractorRepository->isContractorStore(Argument::any())->willReturn(false);
 
         $this->sendSms = new SendSms(
             $this->settingsManager->reveal(),
@@ -44,7 +49,8 @@ class SendSmsTest extends TestCase
             $this->phoneNumberUtil->reveal(),
             $this->urlGenerator->reveal(),
             $this->translator->reveal(),
-            'foobar'
+            'foobar',
+            $this->contractorRepository->reveal()
         );
     }
 
@@ -165,6 +171,7 @@ class SendSmsTest extends TestCase
 
         $delivery = $this->prophesize(Delivery::class);
         $delivery->getId()->willReturn(1);
+        $delivery->getStore()->willReturn(null);
 
         $dropoff->setDelivery($delivery->reveal());
 
@@ -198,6 +205,37 @@ class SendSmsTest extends TestCase
             ->dispatch($msg)
             ->shouldBeCalled()
             ->willReturn(new Envelope($msg));
+
+        call_user_func_array($this->sendSms, [ new TaskStarted($dropoff) ]);
+    }
+
+    public function testDoesNotSendSmsForContractorStore()
+    {
+        $this->settingsManager->canSendSms()->willReturn(true);
+
+        $phoneNumber = new PhoneNumber();
+
+        $address = new Address();
+        $address->setTelephone($phoneNumber);
+        $address->setStreetAddress('15, rue de Rivoli Paris');
+
+        $dropoff = new Task();
+        $dropoff->setType(Task::TYPE_DROPOFF);
+        $dropoff->setAddress($address);
+
+        $store = new Store();
+
+        $delivery = $this->prophesize(Delivery::class);
+        $delivery->getId()->willReturn(1);
+        $delivery->getStore()->willReturn($store);
+
+        $dropoff->setDelivery($delivery->reveal());
+
+        $this->contractorRepository->isContractorStore($store)->willReturn(true);
+
+        $this->messageBus
+            ->dispatch(Argument::any())
+            ->shouldNotBeCalled();
 
         call_user_func_array($this->sendSms, [ new TaskStarted($dropoff) ]);
     }

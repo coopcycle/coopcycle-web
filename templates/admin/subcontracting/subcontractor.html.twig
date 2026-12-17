@@ -1,0 +1,92 @@
+{% extends "deliveries.html.twig" %}
+
+{% form_theme form 'bootstrap_3_layout.html.twig' %}
+{% import 'admin/subcontracting/_collection.html.twig' as collection %}
+
+{% block prepare_title %}
+  {{ add_title_prefix('subcontracting.title'|trans) }}
+{% endblock %}
+
+{% block breadcrumb %}
+<li><a href="{{ path('admin_subcontracting') }}">{{ 'subcontracting.title'|trans }}</a></li>
+<li>{{ subcontractor.id is not null ? subcontractor.name : 'basics.add'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="alert alert-info">
+  <p>{{ 'subcontracting.subcontractor.instructions'|trans }}</p>
+  <ul class="mt-2">
+    <li>{{ 'form.subcontracting.base_url.label'|trans }}: <code>{{ base_url }}</code></li>
+    <li>
+      {{ 'form.subcontracting.event_secret.label'|trans }}:
+      {% if subcontractor.id is not null %}
+        <code>{{ subcontractor.eventSecret }}</code>
+        <button type="button" class="btn btn-default btn-xs" data-toggle="copy" data-clipboard-text="{{ subcontractor.eventSecret }}">
+          <i class="fa fa-copy mr-1"></i>{{ 'basics.copy'|trans }}
+        </button>
+      {% else %}
+        <em>{{ 'subcontracting.subcontractor.event_secret_after_save'|trans }}</em>
+      {% endif %}
+    </li>
+  </ul>
+</div>
+
+{{ form_start(form) }}
+  {{ form_row(form.name) }}
+  {{ form_row(form.enabled) }}
+
+  <fieldset class="mt-4">
+    <legend>{{ 'subcontracting.section.connection'|trans }}</legend>
+    {{ form_row(form.baseUrl) }}
+    {{ form_row(form.clientId) }}
+    {{ form_row(form.clientSecret) }}
+  </fieldset>
+
+  <fieldset class="mt-4">
+    <legend>{{ 'subcontracting.section.price'|trans }}</legend>
+    {{ form_row(form.priceMode) }}
+    <div data-share-percent>
+      {{ form_row(form.sharePercent) }}
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-4">
+    <legend>{{ 'subcontracting.section.requests'|trans }}</legend>
+    {{ form_row(form.acceptTimeout) }}
+  </fieldset>
+
+  <fieldset class="mt-4">
+    <legend>{{ 'form.subcontracting.subcontractor.rules.label'|trans }}</legend>
+    {{ collection.collection(form.rules, 'subcontracting.rules.add'|trans, false) }}
+  </fieldset>
+
+  <button type="submit" class="btn btn-block btn-primary mt-4">{{ 'basics.save'|trans }}</button>
+{{ form_end(form) }}
+
+{% if subcontractor.id is not null %}
+<form method="post" action="{{ path('admin_subcontracting_subcontractor_delete', { id: subcontractor.id }) }}" class="mt-4 text-right"
+  onsubmit="return confirm({{ 'basics.are_you_sure'|trans|json_encode }});">
+  <input type="hidden" name="_token" value="{{ csrf_token('delete_subcontractor_' ~ subcontractor.id) }}">
+  <button type="submit" class="btn btn-link text-danger"><i class="fa fa-trash mr-1"></i>{{ 'basics.delete'|trans }}</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% include 'admin/subcontracting/_collection_script.html.twig' %}
+<script>
+new ClipboardJS('[data-toggle="copy"]');
+
+(function () {
+  // The share only means something when the price is a share of ours
+  const priceModeInputs = document.querySelectorAll('[name="{{ form.priceMode.vars.full_name }}"]');
+  const sharePercentRow = document.querySelector('[data-share-percent]');
+  const toggle = function () {
+    const checked = document.querySelector('[name="{{ form.priceMode.vars.full_name }}"]:checked');
+    sharePercentRow.classList.toggle('hidden', !checked || checked.value !== 'share');
+  };
+  priceModeInputs.forEach(function (input) { input.addEventListener('change', toggle); });
+  toggle();
+})();
+</script>
+{% endblock %}

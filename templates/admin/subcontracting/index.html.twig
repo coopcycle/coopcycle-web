@@ -1,0 +1,82 @@
+{% extends "deliveries.html.twig" %}
+
+{% block prepare_title %}
+  {{ add_title_prefix('subcontracting.title'|trans) }}
+{% endblock %}
+
+{% block breadcrumb %}
+<li>{{ 'subcontracting.title'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+<p class="text-muted">{{ 'subcontracting.intro'|trans }}</p>
+<p>
+  {{ 'subcontracting.our_address'|trans }}
+  <code>{{ base_url }}</code>
+</p>
+
+<hr>
+
+<div class="d-flex justify-content-between align-items-center">
+  <h4>{{ 'subcontracting.subcontractors.title'|trans }}</h4>
+  <a href="{{ path('admin_subcontracting_subcontractor_new') }}" class="btn btn-success">
+    <i class="fa fa-plus"></i> {{ 'basics.add'|trans }}
+  </a>
+</div>
+<p class="text-muted">{{ 'subcontracting.subcontractors.help'|trans }}</p>
+<table class="table">
+  <thead>
+    <th>{{ 'form.subcontracting.subcontractor.name.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.base_url.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.subcontractor.price_mode.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.subcontractor.rules.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.enabled.label'|trans }}</th>
+  </thead>
+  <tbody>
+  {% for subcontractor in subcontractors %}
+    <tr>
+      <td><a href="{{ path('admin_subcontracting_subcontractor', { id: subcontractor.id }) }}">{{ subcontractor.name }}</a></td>
+      <td><code>{{ subcontractor.baseUrl }}</code></td>
+      <td>
+        {{ ('form.subcontracting.subcontractor.price_mode.' ~ subcontractor.priceMode.value)|trans }}
+        {% if subcontractor.priceMode.value == 'share' %}({{ subcontractor.sharePercent }} %){% endif %}
+      </td>
+      <td>{{ subcontractor.rules|length }}</td>
+      <td>{% if subcontractor.enabled %}<i class="fa fa-check text-success"></i>{% else %}<i class="fa fa-times text-muted"></i>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted text-center">{{ 'subcontracting.subcontractors.empty'|trans }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<div class="d-flex justify-content-between align-items-center">
+  <h4>{{ 'subcontracting.contractors.title'|trans }}</h4>
+  <a href="{{ path('admin_subcontracting_contractor_new') }}" class="btn btn-success">
+    <i class="fa fa-plus"></i> {{ 'basics.add'|trans }}
+  </a>
+</div>
+<p class="text-muted">{{ 'subcontracting.contractors.help'|trans }}</p>
+<table class="table">
+  <thead>
+    <th>{{ 'form.subcontracting.contractor.store.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.base_url.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.contractor.acceptance_rules.label'|trans }}</th>
+    <th>{{ 'form.subcontracting.enabled.label'|trans }}</th>
+  </thead>
+  <tbody>
+  {% for contractor in contractors %}
+    <tr>
+      <td><a href="{{ path('admin_subcontracting_contractor', { id: contractor.id }) }}">{{ contractor.store.name }}</a></td>
+      <td><code>{{ contractor.baseUrl }}</code></td>
+      <td>{{ contractor.acceptanceRules|length }}</td>
+      <td>{% if contractor.enabled %}<i class="fa fa-check text-success"></i>{% else %}<i class="fa fa-times text-muted"></i>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-muted text-center">{{ 'subcontracting.contractors.empty'|trans }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

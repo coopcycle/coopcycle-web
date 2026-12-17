@@ -1,0 +1,29 @@
+{#
+  A form collection with add and remove buttons, driven by the script in
+  _collection_script.html.twig.
+#}
+{% macro collection(field, add_label, show_label = true) %}
+  <div class="form-group">
+    {% if show_label %}{{ form_label(field) }}{% endif %}
+    {{ form_help(field) }}
+    {{ form_errors(field) }}
+    <div data-collection
+      data-prototype="{{ form_widget(field.vars.prototype)|e('html_attr') }}"
+      data-index="{{ field|length > 0 ? max(field|keys) + 1 : 0 }}">
+      {% for item in field %}
+        <div class="panel panel-default" data-collection-item>
+          <div class="panel-body">
+            {{ form_widget(item) }}
+            <button type="button" class="btn btn-link text-danger px-0" data-collection-remove>
+              <i class="fa fa-trash mr-1"></i>{{ 'basics.delete'|trans }}
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-default btn-sm" data-collection-add>
+      <i class="fa fa-plus mr-1"></i>{{ add_label }}
+    </button>
+  </div>
+  {% do field.setRendered %}
+{% endmacro %}

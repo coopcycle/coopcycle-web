@@ -175,6 +175,30 @@ parameters:
 			path: src/Entity/BusinessAccount.php
 
 		-
+			message: '#^Property AppBundle\\Entity\\Subcontracting\\AcceptanceRule\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Subcontracting/AcceptanceRule.php
+
+		-
+			message: '#^Property AppBundle\\Entity\\Subcontracting\\Contractor\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Subcontracting/Contractor.php
+
+		-
+			message: '#^Property AppBundle\\Entity\\Subcontracting\\Subcontractor\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Subcontracting/Subcontractor.php
+
+		-
+			message: '#^Property AppBundle\\Entity\\Subcontracting\\SubcontractorRule\:\:\$id \(int\|null\) is never assigned int so it can be removed from the property type\.$#'
+			identifier: property.unusedType
+			count: 1
+			path: src/Entity/Subcontracting/SubcontractorRule.php
+
+		-
 			message: '#^Call to function is_array\(\) with array\<string\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

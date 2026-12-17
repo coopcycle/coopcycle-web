@@ -103,6 +103,14 @@
     enabled: is_granted('ROLE_ADMIN'),
   },
   {
+    title: 'subcontracting.title' | trans,
+    help: 'subcontracting.help' | trans,
+    path: path('admin_subcontracting'),
+    icon: 'handshake-o',
+    active: ['admin_subcontracting', 'admin_subcontracting_subcontractor', 'admin_subcontracting_subcontractor_new', 'admin_subcontracting_contractor', 'admin_subcontracting_contractor_new'],
+    enabled: subcontracting_enabled and is_granted('ROLE_ADMIN'),
+  },
+  {
     title: 'adminDashboard.integrations.title' | trans,
     help: 'adminDashboard.integrations.help' | trans,
     path: path('admin_integrations'),

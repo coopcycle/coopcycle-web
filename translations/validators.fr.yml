@@ -91,6 +91,9 @@ failure_reason.code.unique: Ce code est déjà utilisé
 marketing.campaign.field.promotionCoupon.unknown: "Aucune promotion avec ce code. Vérifiez-le dans Promotions."
 marketing.campaign.field.scheduledAt.in_the_past: Choisissez une date future.
 gift_card.purchase.recipientEmail.mismatch: Les deux adresses e-mail doivent être identiques.
+subcontracting.share_percent.required: Indiquez la part versée à la coopérative.
+subcontracting.contractor.store.unique: Cette boutique est déjà utilisée par une autre coopérative.
+
 user.edit.email.guest_customer_exists: >-
   Cette adresse e-mail appartient déjà à un client ayant commandé en tant
   qu'invité, sans compte. Voir ci-dessous pour le fusionner avec ce compte.

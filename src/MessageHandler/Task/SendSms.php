@@ -3,6 +3,7 @@
 namespace AppBundle\MessageHandler\Task;
 
 use AppBundle\Domain\Task\Event\TaskStarted;
+use AppBundle\Entity\Subcontracting\ContractorRepository;
 use AppBundle\Entity\Sylius\OrderRepository;
 use AppBundle\Message\Sms;
 use AppBundle\Service\SettingsManager;
@@ -24,7 +25,8 @@ class SendSms
         private PhoneNumberUtil $phoneNumberUtil,
         private UrlGeneratorInterface $urlGenerator,
         private TranslatorInterface $translator,
-        private string $secret)
+        private string $secret,
+        private ContractorRepository $contractorRepository)
     {}
 
     public function __invoke(TaskStarted $event)
@@ -40,6 +42,13 @@ class SendSms
             if ($order->hasVendor()) {
                 return;
             }
+        }
+
+        // Skip if another coop subcontracted this delivery to us:
+        // its customers hear from that coop, never from us
+        $store = $task->getDelivery()?->getStore();
+        if (!is_null($store) && $this->contractorRepository->isContractorStore($store)) {
+            return;
         }
 
         $telephone = $task->getAddress()->getTelephone();

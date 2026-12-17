@@ -28,6 +28,7 @@ security:
         ROLE_OAUTH2_TASKS: ROLE_API_APP
         ROLE_OAUTH2_DELIVERIES: ROLE_API_APP
         ROLE_OAUTH2_ORDERS: ROLE_API_APP
+        ROLE_OAUTH2_SUBCONTRACTING: ROLE_API_APP
 
     # http://symfony.com/doc/current/book/security.html#where-do-users-come-from-user-providers
     providers:
