@@ -174,6 +174,10 @@ services:
     tags:
       - { name: 'form.type_extension', extended_type: Symfony\Component\Form\Extension\Core\Type\FormType }
 
+  AppBundle\Form\Extension\RequestPasswordRequestHandlerExtension:
+    tags:
+      - { name: 'form.type_extension', extended_type: Nucleos\UserBundle\Form\Type\RequestPasswordFormType }
+
   sylius.form.type.promotion_rule.premium_customer_configuration:
     class: AppBundle\Form\Sylius\Promotion\Rule\IsCustomerConfigurationType
     tags:

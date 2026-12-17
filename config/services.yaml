@@ -267,7 +267,6 @@ services:
   League\Flysystem\Filesystem $documentsFilesystem: '@documents_filesystem'
   League\Flysystem\Filesystem $emailTemplatesFilesystem: '@email_templates_filesystem'
 
-  Nucleos\UserBundle\Util\Canonicalizer: '@nucleos_user.util.canonicalizer.simple'
 
   Spatie\GuzzleRateLimiterMiddleware\Store: '@AppBundle\Geocoder\RateLimiterStore'
 
@@ -1058,6 +1057,10 @@ services:
     calls:
       - [setFirewallName, ['web']]
       - [setOptions, [{ default_target_path: '/' }]]
+
+  # nucleos/user-bundle 3 removed its Canonicalizer along with the canonical
+  # fields on the user; Sylius' Customer still has an emailCanonical to fill.
+  AppBundle\Security\Canonicalizer: ~
 
   AppBundle\Security\UserManager:
     arguments:

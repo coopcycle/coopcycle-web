@@ -5,7 +5,7 @@ namespace AppBundle\Service;
 use AppBundle\Entity\Invitation;
 use Doctrine\ORM\EntityManagerInterface;
 use Nucleos\UserBundle\Util\TokenGenerator as TokenGeneratorInterface;
-use Nucleos\UserBundle\Util\Canonicalizer as CanonicalizerInterface;
+use AppBundle\Security\Canonicalizer as CanonicalizerInterface;
 
 class InvitationManager
 {

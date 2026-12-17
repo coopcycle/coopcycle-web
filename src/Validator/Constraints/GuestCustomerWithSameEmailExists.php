@@ -7,12 +7,12 @@ use Symfony\Component\Validator\Constraint;
 /**
  * Guards the one email collision nothing else catches.
  *
- * Nucleos puts UniqueEntity(emailCanonical) on the User, but that only ever
- * queries api_user. A guest who checked out without an account has a
- * sylius_customer row and no api_user row at all, so handing their address to
- * an existing user sails through validation -- and then dies at flush time on
- * sylius_customer's unique index (UNIQ_7E82D5E6E7927C74 / UNIQ_7E82D5E6A0D96FBF),
- * because User::setEmail() and UserManager::updateCanonicalFields() copy the
+ * There is a UniqueEntity(email) on the User, but that only ever queries
+ * api_user. A guest who checked out without an account has a sylius_customer
+ * row and no api_user row at all, so handing their address to an existing user
+ * sails through validation -- and then dies at flush time on sylius_customer's
+ * unique index (UNIQ_7E82D5E6E7927C74 / UNIQ_7E82D5E6A0D96FBF), because
+ * User::setEmail() and UserManager::updateCustomerEmailCanonical() copy the
  * address down onto the Customer.
  *
  * A class constraint rather than a field one: deciding whether the colliding

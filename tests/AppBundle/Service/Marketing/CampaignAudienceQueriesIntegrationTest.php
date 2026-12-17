@@ -94,10 +94,10 @@ class CampaignAudienceQueriesIntegrationTest extends KernelTestCase
         $customer->setEmailCanonical($username . '@example.com');
 
         $user = new User();
+        // No canonical fields to set any more: setUsername() and setEmail()
+        // lowercase for themselves since nucleos/user-bundle 3.
         $user->setUsername($username);
-        $user->setUsernameCanonical($username);
         $user->setEmail($username . '@example.com');
-        $user->setEmailCanonical($username . '@example.com');
         $user->setPassword('irrelevant');
         $user->setEnabled(true);
         $user->setCustomer($customer);

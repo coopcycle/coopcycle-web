@@ -18,7 +18,7 @@ use AppBundle\Form\Model\Registration;
 use Nucleos\ProfileBundle\Mailer\RegistrationMailer;
 use Nucleos\UserBundle\Event\FilterUserResponseEvent;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
-use Nucleos\UserBundle\Util\Canonicalizer;
+use AppBundle\Security\Canonicalizer;
 use Nucleos\ProfileBundle\Form\Type\RegistrationFormType;
 use Laravolt\Avatar\Avatar;
 use Shahonseven\ColorHash;

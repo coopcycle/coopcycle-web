@@ -1,6 +1,23 @@
+# nucleos/user-bundle 3 moved the user's own constraints out of Default and
+# into a group named User, which nothing here validates against: Register
+# asks for Registration and Default. Rather than add User to that call --
+# which would also pull in nucleos' 8 character minimum password and change
+# the rules for everyone registering -- the constraints this app relies on are
+# declared here, in Default, where they used to be.
 Nucleos\UserBundle\Model\User:
+  constraints:
+    - Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity:
+        fields: username
+        errorPath: username
+        message: nucleos_user.username.already_used
+    - Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity:
+        fields: email
+        errorPath: email
+        message: nucleos_user.email.already_used
   properties:
     username:
+      - NotBlank:
+          message: nucleos_user.username.blank
       - Length:
           min: 3
           minMessage: nucleos_user.username.short
@@ -8,3 +25,8 @@ Nucleos\UserBundle\Model\User:
           maxMessage: nucleos_user.username.long
       - Regex:
           pattern: "/^[a-zA-Z0-9_]{3,15}$/"
+    email:
+      - NotBlank:
+          message: nucleos_user.email.blank
+      - Email:
+          message: nucleos_user.email.invalid
