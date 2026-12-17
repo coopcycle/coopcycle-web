@@ -21,6 +21,8 @@ use AppBundle\Service\Subcontracting\SubcontractEventApplier;
 use AppBundle\Service\Subcontracting\SubcontractHistory;
 use AppBundle\Service\Subcontracting\TaskImageCopier;
 use AppBundle\Service\TaskManager;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use libphonenumber\PhoneNumberUtil;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
@@ -43,6 +45,11 @@ class SubcontractEventApplierTest extends TestCase
     private ObjectProphecy $createIncident;
     private ObjectProphecy $liveUpdates;
     private ObjectProphecy $history;
+
+    /**
+     * @var SubcontractEvent[] the events we already received
+     */
+    private array $received = [];
 
     protected function setUp(): void
     {
@@ -153,6 +160,52 @@ class SubcontractEventApplierTest extends TestCase
         $this->taskManager->start($this->delivery->getPickup())->shouldHaveBeenCalledOnce();
     }
 
+    public function testKeepsTheEtaOnOurTask(): void
+    {
+        $this->accept();
+
+        $this->apply('task.eta', ['ref' => self::DROPOFF_REF, 'eta' => '2026-12-07T10:25:00+01:00']);
+
+        $this->assertEquals(new \DateTime('2026-12-07T10:25:00+01:00'), $this->delivery->getDropoff()->getEta());
+        $this->assertNull($this->delivery->getPickup()->getEta());
+    }
+
+    public function testNoEtaOnceTheirCourierIsGone(): void
+    {
+        $this->accept();
+        $this->delivery->getDropoff()->setEta(new \DateTime('2026-12-07T10:25:00+01:00'));
+
+        $this->apply('task.eta', ['ref' => self::DROPOFF_REF, 'eta' => null]);
+
+        $this->assertNull($this->delivery->getDropoff()->getEta());
+    }
+
+    public function testAnOlderEtaComingLateIsIgnored(): void
+    {
+        $this->accept();
+        $this->delivery->getDropoff()->setEta(new \DateTime('2026-12-07T10:40:00+01:00'));
+
+        $newer = new SubcontractEvent('0d0c1f7e-1111-4c1b-9a1e-2b3c4d5e6f70', $this->subcontract, 'task.eta', new \DateTime('2026-12-07T09:30:00+01:00'), ['ref' => self::DROPOFF_REF, 'eta' => '2026-12-07T10:40:00+01:00']);
+        $newer->applied(new \DateTime('2026-12-07T09:30:01+01:00'));
+        $otherTask = new SubcontractEvent('0d0c1f7e-2222-4c1b-9a1e-2b3c4d5e6f70', $this->subcontract, 'task.eta', new \DateTime('2026-12-07T09:45:00+01:00'), ['ref' => self::PICKUP_REF, 'eta' => '2026-12-07T10:00:00+01:00']);
+        $otherTask->applied(new \DateTime('2026-12-07T09:45:01+01:00'));
+        $this->received = [$newer, $otherTask];
+
+        $this->apply('task.eta', ['ref' => self::DROPOFF_REF, 'eta' => '2026-12-07T10:25:00+01:00'], '2026-12-07T09:20:00+01:00');
+
+        $this->assertEquals(new \DateTime('2026-12-07T10:40:00+01:00'), $this->delivery->getDropoff()->getEta());
+    }
+
+    public function testNoEtaForADoneTask(): void
+    {
+        $this->accept();
+        $this->delivery->getDropoff()->setStatus(Task::STATUS_DONE);
+
+        $this->apply('task.eta', ['ref' => self::DROPOFF_REF, 'eta' => '2026-12-07T10:25:00+01:00']);
+
+        $this->assertNull($this->delivery->getDropoff()->getEta());
+    }
+
     public function testCompletesTheTaskWithItsProofs(): void
     {
         $this->accept();
@@ -256,15 +309,20 @@ class SubcontractEventApplierTest extends TestCase
         $this->subcontract->accept(new \DateTimeImmutable('2026-12-07 09:10:00'));
     }
 
-    private function apply(string $type, array $data = []): void
+    private function apply(string $type, array $data = [], string $occurredAt = '2026-12-07T09:10:00+01:00'): void
     {
         $event = new SubcontractEvent(
             '6f1c2a9e-3c1b-4d2e-9f60-8a7b5c4d3e21',
             $this->subcontract,
             $type,
-            new \DateTime('2026-12-07T09:10:00+01:00'),
+            new \DateTime($occurredAt),
             $data,
         );
+
+        $repository = $this->prophesize(EntityRepository::class);
+        $repository->findBy(Argument::any())->willReturn($this->received);
+        $entityManager = $this->prophesize(EntityManagerInterface::class);
+        $entityManager->getRepository(SubcontractEvent::class)->willReturn($repository->reveal());
 
         $applier = new SubcontractEventApplier(
             $this->taskManager->reveal(),
@@ -278,6 +336,7 @@ class SubcontractEventApplierTest extends TestCase
             $this->liveUpdates->reveal(),
             $this->history->reveal(),
             new NullLogger(),
+            $entityManager->reveal(),
         );
 
         $applier->apply($event);

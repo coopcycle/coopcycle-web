@@ -90,6 +90,17 @@ class ContractorNotifier
         ]);
     }
 
+    /**
+     * The ETA is null once the task has no courier anymore.
+     */
+    public function taskEta(SubcontractRequest $request, Task $task): void
+    {
+        $this->dispatch(ContractorEvent::TASK_ETA, $request, [
+            'ref' => $this->getRef($task),
+            'eta' => $task->getEta()?->format(\DateTimeInterface::ATOM),
+        ]);
+    }
+
     private function dispatch(string $type, SubcontractRequest $request, array $data = [], ?Task $task = null): void
     {
         $this->messageBus->dispatch(new ContractorEvent(

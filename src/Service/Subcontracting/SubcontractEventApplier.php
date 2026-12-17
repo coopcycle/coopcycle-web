@@ -16,6 +16,7 @@ use AppBundle\Message\Subcontracting\SubcontractReturned;
 use AppBundle\Service\LiveUpdates;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAcceptedException;
 use AppBundle\Service\TaskManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,6 +39,7 @@ class SubcontractEventApplier
         private LiveUpdates $liveUpdates,
         private SubcontractHistory $history,
         private LoggerInterface $subcontractingLogger,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -54,7 +56,8 @@ class SubcontractEventApplier
             SubcontractEvent::TASK_STARTED,
             SubcontractEvent::TASK_DONE,
             SubcontractEvent::TASK_FAILED,
-            SubcontractEvent::TASK_INCIDENT => $this->taskEvent($event),
+            SubcontractEvent::TASK_INCIDENT,
+            SubcontractEvent::TASK_ETA => $this->taskEvent($event),
             default => $this->ignore($event, 'Unknown event type'),
         };
     }
@@ -150,6 +153,7 @@ class SubcontractEventApplier
             SubcontractEvent::TASK_DONE => $this->taskDone($event, $task),
             SubcontractEvent::TASK_FAILED => $this->taskFailed($event, $task),
             SubcontractEvent::TASK_INCIDENT => $this->taskIncident($event, $task),
+            SubcontractEvent::TASK_ETA => $this->taskEta($event, $task),
             default => null,
         };
     }
@@ -236,6 +240,49 @@ class SubcontractEventApplier
 
         $this->createIncident->__invoke($incident, null);
         $this->logApplied($event, $task);
+    }
+
+    /**
+     * Not through TaskManager: an ETA is no step of the task, nothing else follows.
+     * Our dispatchers and our tracking page read it from the task.
+     */
+    private function taskEta(SubcontractEvent $event, Task $task): void
+    {
+        if ($task->isCompleted() || $task->isCancelled()) {
+            $this->ignore($event, 'Task already completed or cancelled', $task);
+
+            return;
+        }
+
+        // Events can be applied out of order, after a retry
+        if ($this->hasNewerEta($event)) {
+            $this->ignore($event, 'A newer ETA was already applied', $task);
+
+            return;
+        }
+
+        $eta = $event->getData()['eta'] ?? null;
+        $task->setEta(empty($eta) ? null : new \DateTime($eta));
+
+        $this->logApplied($event, $task);
+    }
+
+    private function hasNewerEta(SubcontractEvent $event): bool
+    {
+        $others = $this->entityManager->getRepository(SubcontractEvent::class)->findBy([
+            'subcontract' => $event->getSubcontract(),
+            'type' => SubcontractEvent::TASK_ETA,
+        ]);
+
+        foreach ($others as $other) {
+            if ($other->isApplied()
+                && ($other->getData()['ref'] ?? null) === ($event->getData()['ref'] ?? null)
+                && $other->getOccurredAt() > $event->getOccurredAt()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function findTask(Subcontract $subcontract, string $ref): ?Task

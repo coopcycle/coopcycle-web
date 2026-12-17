@@ -1234,6 +1234,7 @@ services:
   # After the subscribers that change task list items (priority 8, see the attribute):
   # it only sets Task.eta, from the items as they end up.
   AppBundle\Doctrine\EventSubscriber\TaskEtaSubscriber: ~
+  AppBundle\Doctrine\EventSubscriber\ContractorEtaSubscriber: ~
 
   AppBundle\Doctrine\EventSubscriber\OrganizationSubscriber: ~
 
