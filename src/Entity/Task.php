@@ -66,6 +66,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use AppBundle\Entity\Subcontracting\Subcontract;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Serializer\Annotation\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -502,6 +503,12 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
 
     // Denormalized manually inside the TaskNormalizer
     private ?TimeSlot $timeSlot = null;
+
+    /**
+     * The hand-over to another coop this task is part of, while it is not final.
+     * Cleared when the task comes back to us.
+     */
+    private ?Subcontract $subcontract = null;
 
     public function __construct()
     {
@@ -1327,6 +1334,16 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     public function setTimeSlot(?TimeSlot $timeSlot): void
     {
         $this->timeSlot = $timeSlot;
+    }
+
+    public function getSubcontract(): ?Subcontract
+    {
+        return $this->subcontract;
+    }
+
+    public function setSubcontract(?Subcontract $subcontract): void
+    {
+        $this->subcontract = $subcontract;
     }
 
 }

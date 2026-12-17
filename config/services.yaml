@@ -976,6 +976,15 @@ services:
     arguments:
       $instanceHost: '%router.request_context.host%'
 
+  # Our own host, as it appears in the chain of instances a delivery went through
+  AppBundle\Service\Subcontracting\SubcontractSender:
+    arguments:
+      $instanceHost: '%router.request_context.host%'
+
+  AppBundle\Service\Subcontracting\RequestPayloadBuilder:
+    arguments:
+      $instanceHost: '%router.request_context.host%'
+
   AppBundle\Entity\Marketing\EmailSuppressionRepository:
     factory: ['@doctrine.orm.default_entity_manager', getRepository]
     arguments:
@@ -1173,6 +1182,10 @@ services:
   AppBundle\Doctrine\EventSubscriber\TourSubscriber:
     tags:
       - { name: monolog.logger, channel: coopcycle.logistics }
+
+  # Between TourSubscriber, which assigns the tasks of a tour, and TaskSubscriber,
+  # which records the assignments (priority 40, see the attribute)
+  AppBundle\Doctrine\EventSubscriber\SubcontractAssignmentSubscriber: ~
 
   AppBundle\Doctrine\EventSubscriber\TaskSubscriber:
     tags:
