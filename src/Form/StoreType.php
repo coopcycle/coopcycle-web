@@ -26,7 +26,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class StoreType extends LocalBusinessType
 {
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         parent::buildForm($builder, $options);
 
@@ -119,6 +119,26 @@ class StoreType extends LocalBusinessType
                     // SyncTransportersCommand) carry no time info, so we compute a slot
                     // that fits these per-day opening hours, expressed in schema.org's
                     // openingHours format, e.g. "Mo-Fr 09:00-18:00, Sa 09:00-16:00".
+                    // Which of the delivery's two tasks we forward. Cyke only
+                    // needs one of them: the other one defaults to the company's
+                    // own hub on its side. Historically we always sent the dropoff.
+                    ->add('cykeTaskTypes', ChoiceType::class, [
+                        'label' => 'form.store.cyke_task_types.label',
+                        'help' => 'form.store.cyke_task_types.help',
+                        'choices' => [
+                            'form.store.cyke_task_types.pickup' => Store::CYKE_TASK_TYPE_PICKUP,
+                            'form.store.cyke_task_types.dropoff' => Store::CYKE_TASK_TYPE_DROPOFF,
+                        ],
+                        'expanded' => true,
+                        'multiple' => true,
+                        'required' => false,
+                        'constraints' => [
+                            new Assert\Count([
+                                'min' => 1,
+                                'minMessage' => 'form.store.cyke_task_types.empty',
+                            ]),
+                        ],
+                    ])
                     ->add('cykeTimeSlot', TextType::class, [
                         'label' => 'form.store.cyke_time_slot.label',
                         'help' => 'form.store.cyke_time_slot.help',
@@ -275,7 +295,7 @@ class StoreType extends LocalBusinessType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         parent::configureOptions($resolver);
 

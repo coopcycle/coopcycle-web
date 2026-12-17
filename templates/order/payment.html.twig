@@ -26,6 +26,35 @@
         <div id="items">
           {% include '_partials/order/items.html.twig' with { with_taxes: false, with_items: false } %}
         </div>
+        {# A gift card is not an adjustment -- it changes who pays, never the
+           total -- so it has no row in the table above. That left the payment
+           page with nowhere that mentions it: the only figure was rendered
+           inside the card form, which doesn't exist until a payment method is
+           clicked. Here it is visible on load, before any choice is made. #}
+        {% if order.giftCard %}
+        <table class="table table-order-items" data-testid="payment-gift-card">
+          <tbody>
+            {% if order.giftCardTotal > 0 %}
+            <tr class="text-success">
+              <th>{{ 'form.checkout.gift_card.applied'|trans({ '%code%': order.giftCard.code }) }}</th>
+              <td class="text-right text-nowrap">− {{ order.giftCardTotal|price_format }}</td>
+            </tr>
+            <tr>
+              <th>{% trans %}order.payment.gift_card.remaining{% endtrans %}</th>
+              <td class="text-right text-nowrap">{{ (order.total - order.giftCardTotal)|price_format }}</td>
+            </tr>
+            {% else %}
+            {# The card is attached but pays for nothing. It can only mean the
+               card stopped being usable between the basket and here (expired,
+               wrong restaurant, balance spent elsewhere). Charging full price
+               without a word is what this page is being fixed for. #}
+            <tr class="text-warning">
+              <td colspan="2">{% trans %}order.payment.gift_card.not_applicable{% endtrans %}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+        {% endif %}
       </div>
 
       <div class="mb-4">
@@ -42,6 +71,16 @@
 
           {% if form.method is defined %}
             {{ form_widget(form.method) }}
+          {% endif %}
+
+          {# Why Edenred is missing. The choice is withheld, not broken: see
+             CheckoutPaymentType. Keyed on supportsEdenred() alone because
+             the Paygreen meal vouchers need a per-shop platform lookup that
+             doesn't belong in a template, and Edenred is the common case. #}
+          {% if order.giftCard and order.supportsEdenred %}
+            <p class="text-sm opacity-70 mt-2">
+              {% trans %}order.payment.gift_card.meal_voucher_excluded{% endtrans %}
+            </p>
           {% endif %}
 
           {{ form_widget(form.stripePayment.stripeToken) }}

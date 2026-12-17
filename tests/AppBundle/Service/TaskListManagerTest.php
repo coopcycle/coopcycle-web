@@ -3,6 +3,7 @@
 namespace Tests\AppBundle\Service;
 
 use ApiPlatform\Api\IriConverterInterface;
+use ApiPlatform\Metadata\Exception\ItemNotFoundException;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskList;
 use AppBundle\Entity\TaskList\Item;
@@ -132,6 +133,42 @@ class TaskListManagerTest extends TestCase
         $this->assertFalse(
             $tomorrowsTask->isAssigned(),
             'A task filed on another day\'s list must be left unassigned, so it stays visible on its own day'
+        );
+        $this->logger->warning(Argument::containingString('/api/tasks/1'))->shouldHaveBeenCalled();
+    }
+
+    /**
+     * A board left open while someone else deleted a task still holds its IRI.
+     *
+     * Dragging it then named an item the server could not resolve, and the
+     * whole gesture came back a 400 with a stack trace in it -- so the other
+     * half of a delivery, which was perfectly good, was not filed either. It
+     * is the same situation as a task from another day: the client is out of
+     * date, and the cure is to drop that one item and carry on.
+     */
+    public function testSetItemsSkipsItemThatNoLongerExists()
+    {
+        $courier = new User();
+        $courier->setUsername('bob');
+
+        $date = new \DateTime('2026-08-27');
+
+        $survivor = $this->assignedTask($courier, $date, '/api/tasks/2');
+        $survivor->setAfter(new \DateTime('2026-08-27 10:00:00'));
+        $survivor->setBefore(new \DateTime('2026-08-27 11:00:00'));
+        $survivor->unassign();
+
+        $this->iriConverter->getResourceFromIri('/api/tasks/1')
+            ->willThrow(new ItemNotFoundException('Item not found for "/api/tasks/1".'));
+
+        $taskList = $this->taskListWith($courier, $date, []);
+
+        $this->taskListManager->assign($taskList, ['/api/tasks/1', '/api/tasks/2']);
+
+        $this->assertCount(
+            1,
+            $taskList->getItems(),
+            'The item that still exists must be filed even though its neighbour is gone'
         );
         $this->logger->warning(Argument::containingString('/api/tasks/1'))->shouldHaveBeenCalled();
     }

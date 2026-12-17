@@ -109,7 +109,7 @@ class RequestContext
             return null;
         }
 
-        return $user->getUsername();
+        return $user->getUserIdentifier();
     }
 
     public function getRoles(): array

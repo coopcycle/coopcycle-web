@@ -723,7 +723,9 @@ class Order extends BaseOrder implements OrderInterface
         $weight = null;
 
         foreach ($this->items as $item) {
-            $itemWeight = $item->getVariant()?->getWeight();
+            // Fall back to the variant for items composed before the weight
+            // was snapshotted onto the item.
+            $itemWeight = $item->getWeight() ?? $item->getVariant()?->getWeight();
             if (is_null($itemWeight)) {
                 continue;
             }

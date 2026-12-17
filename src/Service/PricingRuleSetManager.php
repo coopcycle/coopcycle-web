@@ -81,6 +81,26 @@ class PricingRuleSetManager
         return $this->entityManager->getRepository(DeliveryForm::class)->findBy(['pricingRuleSet' => $pricingRuleSet]);
     }
 
+    /**
+     * Gives the rules of a rule set that has just been duplicated their own product
+     * option values, so that the names carry over to the copy: a cloned rule starts
+     * with none, as the originals belong to past orders of the rule it was copied from.
+     */
+    public function createProductOptionValues(PricingRuleSet $pricingRuleSet): void
+    {
+        foreach ($pricingRuleSet->getRules() as $rule) {
+            $name = $rule->getNameInput();
+
+            if (null === $name || '' === trim($name)) {
+                // No name to preserve; one is generated from the rule itself when an
+                // order first uses it
+                continue;
+            }
+
+            $this->productOptionValueFactory->createForPricingRule($rule, trim($name));
+        }
+    }
+
     public function updateProductOptionValues(PricingRule $pricingRule, ?string $name): void
     {
         $oldProductOptionValues = $pricingRule->getProductOptionValues();

@@ -63,7 +63,7 @@ class GiftCardController extends AbstractController
             ->getForm();
         $activeForm->handleRequest($request);
 
-        if ($activeForm->isSubmitted()) {
+        if ($activeForm->isSubmitted() && $activeForm->isValid()) {
             $active = (bool) $activeForm->get('active')->getData();
             $scoping = (bool) $activeForm->get('scoping')->getData();
 

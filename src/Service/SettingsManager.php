@@ -5,7 +5,6 @@ namespace AppBundle\Service;
 use AppBundle\Payment\GatewayResolver;
 use AppBundle\Utils\Settings;
 use Craue\ConfigBundle\Util\Config as CraueConfig;
-use Craue\ConfigBundle\CacheAdapter\CacheAdapterInterface as CraueCache;
 use Doctrine\Persistence\ManagerRegistry;
 use libphonenumber\NumberParseException;
 use libphonenumber\PhoneNumberUtil;
@@ -19,7 +18,6 @@ use Symfony\Contracts\Cache\CacheInterface;
 class SettingsManager
 {
     private $craueConfig;
-    private $craueCache;
     private $configEntityName;
     private $phoneNumberUtil;
     private $country;
@@ -82,7 +80,6 @@ class SettingsManager
 
     public function __construct(
         CraueConfig $craueConfig,
-        CraueCache $craueCache,
         string $configEntityName,
         ManagerRegistry $doctrine,
         PhoneNumberUtil $phoneNumberUtil,
@@ -96,7 +93,6 @@ class SettingsManager
         $forceStripe = false)
     {
         $this->craueConfig = $craueConfig;
-        $this->craueCache = $craueCache;
         $this->configEntityName = $configEntityName;
         $this->doctrine = $doctrine;
         $this->phoneNumberUtil = $phoneNumberUtil;
@@ -383,7 +379,7 @@ class SettingsManager
     public function flush()
     {
         $this->doctrine->getManagerForClass($this->configEntityName)->flush();
-        $this->craueCache->clear();
+        $this->craueConfigCache->clear();
     }
 
     public function asEntity()
@@ -413,7 +409,7 @@ class SettingsManager
 
     public function clearCache()
     {
-        $this->craueCache->clear();
+        $this->craueConfigCache->clear();
     }
 
     public function delete($name)

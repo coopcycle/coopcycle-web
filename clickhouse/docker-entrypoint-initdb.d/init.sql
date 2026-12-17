@@ -283,3 +283,81 @@ SELECT *
     , ifNull(formatDateTime(completed_at, '%Y'), '') as year
     , ifNull(formatDateTime(completed_at, '%m'), '') as month
 FROM ordersQueue_v2;
+
+-- ---------------------------------------------------------------------------
+-- v2: shift planning (coopcycle:export:shifts)
+--
+-- One row per shift slot (filled or open), plus one 'marker' row per month.
+-- Unlike orders and tasks, every run writes a COMPLETE snapshot of each month
+-- in its window, because shifts get deleted: readers must only look at the
+-- latest snapshot_at of each (instance, month), e.g.
+--
+--   WHERE (instance, month, snapshot_at) IN (
+--       SELECT instance, month, max(snapshot_at) FROM shift_slots_v2 GROUP BY instance, month
+--   )
+--
+-- BILLING CONTRACT: shift planning is invoiced per user per month from this
+-- table, as uniqExact(user_id) over the latest snapshot where row_kind = 'slot'.
+-- Keep instance, month, snapshot_at, row_kind and user_id stable.
+--
+-- Plain MergeTree, no TTL: older snapshots are kept on purpose, so that an
+-- invoice can be checked against the snapshot it was computed from.
+-- ---------------------------------------------------------------------------
+
+-- S3Queue
+CREATE OR REPLACE TABLE shiftSlotsQueue_v2 (
+    `instance` String,
+    `month` String,
+    snapshot_at DateTime64(6),
+    row_kind LowCardinality(String),
+    user_id Nullable(Int32),
+    shift_id Nullable(Int32),
+    assignment_id Nullable(Int32),
+    activity Nullable(String),
+    activity_label Nullable(String),
+    activity_color Nullable(String),
+    activity_add_to_dispatch Bool,
+    starts_at Nullable(DateTime64(6)),
+    ends_at Nullable(DateTime64(6)),
+    break_minutes Int32,
+    planned_minutes Int32,
+    `user` Nullable(String),
+    worked_minutes Int32,
+    has_adjustment Bool,
+    adjustment_source Nullable(String),
+    validated Bool
+) ENGINE = S3Queue('http://rustfs:9000/exports/v2/shifts/instance=*/exported=*/*.parquet')
+SETTINGS
+  mode = 'unordered',
+  tracked_files_limit = 500000,
+  enable_logging_to_queue_log = 1;
+
+-- MergeTree
+CREATE OR REPLACE TABLE shift_slots_v2 (
+    `instance` String,
+    `month` String,
+    snapshot_at DateTime64(6),
+    row_kind LowCardinality(String),
+    user_id Nullable(Int32),
+    shift_id Nullable(Int32),
+    assignment_id Nullable(Int32),
+    activity Nullable(String),
+    activity_label Nullable(String),
+    activity_color Nullable(String),
+    activity_add_to_dispatch Bool,
+    starts_at Nullable(DateTime64(6)),
+    ends_at Nullable(DateTime64(6)),
+    break_minutes Int32,
+    planned_minutes Int32,
+    `user` Nullable(String),
+    worked_minutes Int32,
+    has_adjustment Bool,
+    adjustment_source Nullable(String),
+    validated Bool
+) ENGINE = MergeTree
+ORDER BY (instance, month, snapshot_at);
+
+-- MaterializedView
+DROP VIEW IF EXISTS shiftSlotsConsumer_v2;
+CREATE MATERIALIZED VIEW shiftSlotsConsumer_v2 TO shift_slots_v2 AS
+SELECT * FROM shiftSlotsQueue_v2;

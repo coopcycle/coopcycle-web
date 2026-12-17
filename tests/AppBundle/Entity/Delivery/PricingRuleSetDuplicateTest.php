@@ -5,6 +5,7 @@ namespace Tests\AppBundle\Entity\Delivery;
 use AppBundle\Entity\Delivery\PricingMatrix;
 use AppBundle\Entity\Delivery\PricingRule;
 use AppBundle\Entity\Delivery\PricingRuleSet;
+use AppBundle\Entity\Sylius\ProductOptionValue;
 use AppBundle\Pricing\Matrix\MatrixAxis;
 use AppBundle\Pricing\Matrix\MatrixAxisEntry;
 use AppBundle\Pricing\Matrix\PricingMatrixRuleGenerator;
@@ -115,6 +116,39 @@ class PricingRuleSetDuplicateTest extends TestCase
         // The original keeps its own rules, and its grid keeps owning only them
         $this->assertCount(2, $original->getRules());
         $this->assertCount(1, $original->getMatrices()->first()->getRules());
+    }
+
+    public function testTheRuleNamesAreCarriedOverToTheCopy()
+    {
+        $original = $this->createRuleSetWithMatrix();
+
+        $named = new PricingRule();
+        $named->setExpression('weight > 5000');
+        $named->setPrice('250');
+        $named->setTarget(PricingRule::TARGET_DELIVERY);
+
+        $productOptionValue = new ProductOptionValue();
+        $productOptionValue->setCurrentLocale('en');
+        $productOptionValue->setFallbackLocale('en');
+        $productOptionValue->setValue('Heavy parcel');
+        $named->addProductOptionValue($productOptionValue);
+
+        $original->addRule($named);
+
+        $copy = $original->duplicate($this->translator);
+
+        $namedCopy = array_values(array_filter(
+            $copy->getRules()->toArray(),
+            fn(PricingRule $rule) => 'weight > 5000' === $rule->getExpression()
+        ));
+
+        $this->assertCount(1, $namedCopy);
+        // The product option values themselves are not copied, so the name travels
+        // as an input, for whoever saves the copy to recreate them from
+        $this->assertCount(0, $namedCopy[0]->getProductOptionValues());
+        $this->assertEquals('Heavy parcel', $namedCopy[0]->getNameInput());
+        // The original is untouched
+        $this->assertEquals('Heavy parcel', $named->getName());
     }
 
     public function testRegeneratingTheCopyLeavesTheOriginalAlone()

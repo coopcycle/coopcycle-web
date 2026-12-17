@@ -21,6 +21,7 @@ import {
   loadVehiclesSuccess,
   loadTrailersSuccess,
   setTaskListsLoading,
+  setPlannedShiftsSyncing,
   setLoadingTaskIds,
   loadWarehousesSuccess,
   setOptimResult,
@@ -98,6 +99,12 @@ export default (state = initialState, action) => {
       return {
         ...state,
         taskListsLoading: action.payload,
+      }
+
+    case setPlannedShiftsSyncing.type:
+      return {
+        ...state,
+        plannedShiftsSyncing: action.payload,
       }
 
     case setLoadingTaskIds.type:

@@ -2,7 +2,9 @@
 
 namespace AppBundle\Controller\Utils;
 
+use AppBundle\Service\GiftCard\GiftCardManager;
 use AppBundle\Sylius\Payment\Context as PaymentContext;
+use AppBundle\Sylius\Payment\MealVoucherPaymentMethods;
 use AppBundle\Sylius\Order\OrderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Hashids\Hashids;
@@ -23,6 +25,7 @@ trait SelectPaymentMethodTrait
         NormalizerInterface $normalizer,
         PaymentContext $paymentContext,
         OrderProcessorInterface $orderPaymentProcessor,
+        GiftCardManager $giftCardManager,
         Hashids $hashids8): JsonResponse
     {
         $data = $request->toArray();
@@ -48,6 +51,18 @@ trait SelectPaymentMethodTrait
         if (!$paymentMethod->isEnabled() && !$bypass) {
 
             return new JsonResponse(['message' => 'Payment method is not enabled'], 400);
+        }
+
+        // The form no longer offers this combination (see CheckoutPaymentType),
+        // but this endpoint is reachable on its own and a tab left open from
+        // before the card was applied would still ask for it. Letting it
+        // through would re-split the order without the gift card and charge
+        // the customer in full for something they had already paid for.
+        if (in_array($code, MealVoucherPaymentMethods::CODES, true) && $giftCardManager->isApplied($order)) {
+
+            return new JsonResponse([
+                'message' => 'A meal voucher cannot be combined with a gift card',
+            ], 400);
         }
 
         $paymentContext->setMethod($code);
