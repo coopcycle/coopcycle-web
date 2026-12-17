@@ -16,6 +16,13 @@ interface OrderItemInterface extends BaseOrderItemInterface
 
     public function setVariant(?ProductVariantInterface $variant): void;
 
+    /**
+     * Weight in grams, as snapshotted when the order was composed.
+     */
+    public function getWeight(): ?int;
+
+    public function setWeight(?int $weight): void;
+
     public function getAdjustmentsSorted(?string $type = null): Collection;
 
     public function getCustomer(): ?CustomerInterface;

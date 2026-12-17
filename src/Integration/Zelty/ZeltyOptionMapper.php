@@ -202,6 +202,7 @@ class ZeltyOptionMapper
         $option->setCode($optionCode);
         $option->setRestaurant($restaurant);
         $option->setCurrentLocale($locale);
+        $option->setFallbackLocale($locale);
         $option->setValuesRange($this->createChoicesRange($zeltyOption));
         $option->setAdditional($this->resolveAdditional($zeltyOption));
 
@@ -344,6 +345,7 @@ class ZeltyOptionMapper
         string $locale
     ): void {
         $value->setCurrentLocale($locale);
+        $value->setFallbackLocale($locale);
 
         // Guarded like the option's own name: a nameless value in the payload
         // means "nothing to say about it", not "clear the label we have".

@@ -24,7 +24,7 @@ class CentrifugeController extends AbstractController
         }
 
         return new JsonResponse([
-            'token' => $centrifugoClient->generateConnectionToken($user->getUsername(), (time() + 3600)),
+            'token' => $centrifugoClient->generateConnectionToken($user->getUserIdentifier(), (time() + 3600)),
         ]);
     }
 

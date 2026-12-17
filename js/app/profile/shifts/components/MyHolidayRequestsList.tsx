@@ -58,9 +58,13 @@ export default function MyHolidayRequestsList() {
                 {moment(request.startDate.slice(0, 10)).format('ll')}
                 {' - '}
                 {moment(request.endDate.slice(0, 10)).format('ll')}{' '}
-                <Tag color={STATUS_COLORS[request.status]}>
-                  {t(`SHIFT_PLANNING_STATUS_${request.status.toUpperCase()}`)}
-                </Tag>
+                {request.type === 'sick_leave' ? (
+                  <Tag color="volcano">{t('SHIFT_PLANNING_SICK_LEAVE')}</Tag>
+                ) : (
+                  <Tag color={STATUS_COLORS[request.status]}>
+                    {t(`SHIFT_PLANNING_STATUS_${request.status.toUpperCase()}`)}
+                  </Tag>
+                )}
               </>
             }
             description={request.comment}

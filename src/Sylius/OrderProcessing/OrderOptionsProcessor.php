@@ -44,6 +44,13 @@ final class OrderOptionsProcessor implements OrderProcessorInterface
 
             $variant = $orderItem->getVariant();
 
+            // Snapshot the weight while the order is still being composed.
+            // Once a Delivery exists the weight is frozen on the dropoff task,
+            // so recomputing it here would only drift away from what was used.
+            if (null === $order->getDelivery()) {
+                $orderItem->setWeight($variant->getWeight());
+            }
+
             foreach ($variant->getOptionValues() as $optionValue) {
 
                 try {

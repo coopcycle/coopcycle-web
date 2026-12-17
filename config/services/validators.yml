@@ -112,3 +112,7 @@ services:
   AppBundle\Validator\Constraints\IncidentMetadataValidator:
     tags:
       - { name: validator.constraint_validator }
+
+  AppBundle\Validator\Constraints\GuestCustomerWithSameEmailExistsValidator:
+    tags:
+      - { name: validator.constraint_validator }

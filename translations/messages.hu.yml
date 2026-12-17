@@ -268,8 +268,6 @@ form.geojson_upload.file: 'Fájl'
 form.store_type.pricing_rule_set.label: 'Árazás'
 form.store_type.prefill_pickup_address.label: 'Átvételi cím automatikus kitöltése'
 form.store_type.create_orders.label: 'Rendelés létrehozása'
-form.delivery.vehicle.VEHICLE_BIKE: 'Kerékpár'
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: 'Teherbicikli'
 form.store_type.pricing_rule_set.placeholder: 'Válassz egy árazást'
 form.store_type.setAsDefault.label: 'Állítsd be alapértelmezett címként'
 form.store_type.defaultAddress.label: 'Alapértelmezett cím'
@@ -279,7 +277,6 @@ form.store_type.package_set.label: 'Csomagkészlet'
 form.store_type.package_set.placeholder: 'Válassz csomagkészletet'
 form.store_type.weight_required.label: 'Súly megadása szükséges'
 form.store_type.packages_required.label: 'Csomagok megadása szükséges'
-form.delivery.vehicle.placeholder: 'Válassz egy járműtípust'
 form.delivery.pickup.label: 'Átvételi cím'
 form.delivery.pickup.address_placeholder: 'Házszám és utcanév, terület, irányítószám,
   város'
@@ -288,7 +285,6 @@ form.delivery.dropoff.address_placeholder: 'Házszám és utcanév, terület, ir
   város'
 form.delivery.weight.label: 'Súly'
 form.delivery.weight.help: 'Add meg a súlyt grammban (1kg = 1000g)'
-form.delivery.vehicle.label: 'Bicikli vagy teherbicikli?'
 form.delivery.pickup.doneBefore.label: 'Dátum és idő felvétele'
 form.delivery.dropoff.doneBefore.label: 'Kiszállítás dátuma és ideje'
 form.delivery.distance.label: 'Távolság'
@@ -427,8 +423,6 @@ form.settings.currency_code.label: 'Valuta'
 form.delivery_embed.name.label: 'Név'
 form.delivery_embed.name.help: 'A neved vagy a cég neve'
 form.delivery_embed.telephone.label: 'Telefonszám'
-form.delivery_embed.vehicle.disclaimer: 'Teherbiciklivel szállítunk olyan tételeket,
-  amelyek nagyobbak, mint 50x40x20 cm és/vagy több mint 6 kg.'
 form.registration.username.help: "A felhasználóneved nem lehet hosszabb 15 karakternél.\
   \ A felhasználónév csak alfanumerikus karaktereket (A-Z betűk, 0-9 számok) tartalmazhat,\
   \ kivéve az aláhúzásjeleket.\n"

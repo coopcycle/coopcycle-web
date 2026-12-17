@@ -12,7 +12,6 @@ import { Disclaimer } from './cashOnDelivery'
 
 import { disableBtn, enableBtn } from '../../widgets/button'
 import PaymentMethodPicker from './PaymentMethodPicker'
-import GiftCardDetails from './GiftCardDetails'
 import {
   selectOrderNodeId,
   selectShippingTimeRange,
@@ -93,19 +92,14 @@ export default function(formSelector, options) {
 
   /**
    * A gift card covering the whole order leaves nothing to charge, so there
-   * is no card payment and no reason to ask for a card. Show what the card
-   * paid and stop there -- collecting card details we will never use is a
-   * good way to lose a customer at the last step.
+   * is no card payment and no reason to ask for a card -- collecting card
+   * details we will never use is a good way to lose a customer at the last
+   * step. What the gift card paid is rendered server-side with the rest of
+   * the order summary, so an empty card area here is honest, not broken.
    */
-  const showGiftCardOnly = orderPayments => {
-    const giftCard = _.find(orderPayments, p => p.method.code === 'GIFT_CARD')
-    const el = document.getElementById('card-element')
-
-    el.innerHTML = ''
-
-    if (giftCard) {
-      render(<GiftCardDetails giftCard={giftCard.amount} card={0} />, el)
-    }
+  const clearCardElement = () => {
+    cc && cc.unmount()
+    document.getElementById('card-element').innerHTML = ''
   }
 
   let cc
@@ -320,8 +314,7 @@ export default function(formSelector, options) {
                 })
             } else {
               // Nothing left to charge: a gift card covered the order.
-              cc && cc.unmount()
-              showGiftCardOnly(response.data.payments)
+              clearCardElement()
               enableBtn(submitButton)
             }
 
@@ -350,6 +343,16 @@ export default function(formSelector, options) {
             enableBtn(submitButton)
         }
       })
+      .catch(error => {
+        // The server can refuse a method outright -- a gift card and a meal
+        // voucher cannot be combined, and this page may predate the card
+        // being applied. Without this the button simply stayed dead and the
+        // customer was given no reason at all.
+        clearCardElement()
+        disableBtn(submitButton)
+        document.getElementById('card-errors').textContent =
+          error.response?.data?.message || error.message
+      })
   }
 
   // Replace radio buttons
@@ -373,7 +376,7 @@ export default function(formSelector, options) {
         const hasCard = !!_.find(response.data.payments, p => p.method.code === 'CARD')
 
         if (!hasCard) {
-          showGiftCardOnly(response.data.payments)
+          clearCardElement()
           enableBtn(submitButton)
 
           return

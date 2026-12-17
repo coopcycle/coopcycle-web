@@ -34,6 +34,12 @@ framework:
                     X-Api-Key: '%env(URBANTZ_API_KEY)%'
             cyke.client:
                 base_uri: '%env(CYKE_API_URL)%'
+            # libpostal, used to split a formatted address into its street /
+            # postcode / city components.
+            # @see https://github.com/pelias/libpostal-service
+            libpostal.client:
+                base_uri: '%env(LIBPOSTAL_URL)%'
+                timeout: 2.0
             browserless.client:
                 base_uri: "%env(COOPCYCLE_BROWSERLESS_HOST)%"
             mjml.client:

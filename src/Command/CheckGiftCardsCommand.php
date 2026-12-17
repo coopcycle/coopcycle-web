@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Entity\GiftCard\GiftCard;
 use AppBundle\Entity\GiftCard\GiftCardRepository;
 use AppBundle\Entity\GiftCard\GiftCardTransactionRepository;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -25,20 +26,14 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Exits non-zero on any discrepancy, so it can be run from cron or CI and
  * actually be noticed.
  */
+#[AsCommand(name: 'coopcycle:gift-cards:check', description: 'Checks that every gift card balance matches its ledger')]
 final class CheckGiftCardsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:gift-cards:check';
-
     public function __construct(
         private readonly GiftCardRepository $giftCardRepository,
         private readonly GiftCardTransactionRepository $transactionRepository,
     ) {
         parent::__construct();
-    }
-
-    protected function configure(): void
-    {
-        $this->setDescription('Checks that every gift card balance matches its ledger');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

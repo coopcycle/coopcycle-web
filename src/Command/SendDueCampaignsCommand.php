@@ -7,6 +7,7 @@ use AppBundle\Service\Marketing\CampaignNotSendableException;
 use AppBundle\Service\Marketing\CampaignSender;
 use AppBundle\Service\Marketing\MarketingAutomationStatus;
 use AppBundle\Service\Marketing\MarketingMailerNotConfiguredException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -19,10 +20,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * roughly 9am. Sending itself is queued, so this only ever does the
  * audience work and hands off.
  */
+#[AsCommand(name: 'coopcycle:marketing:send-due-campaigns', description: 'Sends scheduled campaigns that are due')]
 final class SendDueCampaignsCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:marketing:send-due-campaigns';
-
     public function __construct(
         private readonly MarketingAutomationStatus $marketingAutomationStatus,
         private readonly CampaignRepository $campaignRepository,
@@ -34,7 +34,6 @@ final class SendDueCampaignsCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Sends scheduled campaigns that are due')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'List what is due, without sending anything');
     }
 

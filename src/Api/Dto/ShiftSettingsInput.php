@@ -29,4 +29,10 @@ final class ShiftSettingsInput
      */
     #[Groups(['shift_settings'])]
     public ?array $legal = null;
+
+    /**
+     * Enables time tracking (on/off duty from the app). Null = unchanged.
+     */
+    #[Groups(['shift_settings'])]
+    public ?bool $timeTracking = null;
 }
