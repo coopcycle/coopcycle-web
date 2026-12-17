@@ -13,7 +13,7 @@ class ShiftActivityRepository extends EntityRepository
 
     /**
      * @return string[] slugs of the activities configured to be added to
-     *                   the dispatch (see ShiftManager::addWeekToDispatch())
+     *                   the dispatch (see ShiftManager::addDayToDispatch())
      */
     public function findSlugsAddedToDispatch(): array
     {

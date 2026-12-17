@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use AppBundle\Service\Marketing\MarketingAutomationStatus;
 use AppBundle\Service\Marketing\MarketingMailer;
 use AppBundle\Service\Marketing\MarketingMailerNotConfiguredException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -22,10 +23,9 @@ use Symfony\Component\Mime\Email;
  * than here. This makes an admin find out now instead of at the moment they
  * send a campaign to everyone.
  */
+#[AsCommand(name: 'coopcycle:marketing:send-test-email', description: 'Sends a test email through the Postmark broadcast stream')]
 final class SendTestMarketingEmailCommand extends Command
 {
-    protected static $defaultName = 'coopcycle:marketing:send-test-email';
-
     public function __construct(
         private readonly MarketingAutomationStatus $marketingAutomationStatus,
         private readonly MarketingMailer $marketingMailer,
@@ -36,7 +36,6 @@ final class SendTestMarketingEmailCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Sends a test email through the Postmark broadcast stream')
             ->addArgument('recipient', InputArgument::REQUIRED, 'Address to send the test to');
     }
 

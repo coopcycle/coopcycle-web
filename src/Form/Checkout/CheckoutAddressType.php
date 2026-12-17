@@ -32,7 +32,7 @@ class CheckoutAddressType extends AbstractType
     {
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         parent::buildForm($builder, $options);
 
@@ -229,7 +229,7 @@ class CheckoutAddressType extends AbstractType
         $form->add($name, get_class($config->getType()->getInnerType()), $options);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => Order::class,

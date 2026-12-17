@@ -42,8 +42,6 @@ task.type.PICKUP: Abholadresse
 task.type.DROPOFF: Lieferadresse
 cart.widget.button: Bestellen
 checkout.breadcrumb.address: Adresse
-form.delivery.vehicle.VEHICLE_BIKE: Fahrrad
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Lastenrad
 form.delivery.pickup.label: Abholadresse
 form.delivery.dropoff.label: Lieferung
 form.delivery.weight.label: Gewicht
@@ -375,8 +373,6 @@ form.store_type.defaultCourier.label: Standardkurier
 form.store_type.defaultCourier.placeholder: Keiner
 form.store_type.defaultCourier.help: Bestellungen für diesen Laden werden automatisch
   diesem Kurier zugewiesen
-form.delivery.vehicle.placeholder: Wähle Fahrzeugtyp aus
-form.delivery.vehicle.label: Fahrzeug order Cargobike?
 form.delivery.distance.label: Entfernung
 form.delivery.duration.label: Zeitdauer
 form.delivery.package.label: Verpackung
@@ -855,8 +851,6 @@ form.pricing_rule_set.strategy.help: Die Regeln werden von oben nach unten ausge
   Je nach gewählter Berechnungsmethode entscheidet entweder die erste übereinstimmende
   Regel über den Preis, oder der Preis wird durch Addition aller übereinstimmenden
   Regeln berechnet.
-form.delivery_embed.vehicle.disclaimer: Wir liefern per Lastenfahrrad Sendungen, die
-  größer als 50x40x20cm und/oder über 6kg sind.
 form.registration.terms.and.conditions.help: Mit Auswahl der Box akzeptieren Sie unsere
   r <a href="%terms_url%">Bedingungen und Konditionen</a>.
 activity.task.created: "@%owner% erstellte Aufgabe #task/%aggregate_id%\n"

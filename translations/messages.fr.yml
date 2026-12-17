@@ -310,6 +310,13 @@ order.payment.card_number.help: 'Un <a href="https://stripe.com/docs/testing#car
   target="_blank" tabindex="-1">numéro de test</a> Stripe est pré-rempli. Aucun compte
   ne sera débité.'
 order.payment.cvc: CVC
+order.payment.gift_card.remaining: Reste à payer
+order.payment.gift_card.not_applicable: >-
+  Votre carte cadeau ne peut plus être utilisée sur cette commande, le montant total
+  est donc dû. Retournez à votre panier pour la vérifier.
+order.payment.gift_card.meal_voucher_excluded: >-
+  Les titres-restaurant ne peuvent pas être combinés avec une carte cadeau. Retirez
+  la carte cadeau de votre panier si vous préférez payer avec un titre.
 order.payment.waiting_for_confirmation: En attente de la confirmation de votre banque…
 order.state.cart: Panier
 order.state.accepted: Acceptée
@@ -387,8 +394,6 @@ form.store_type.pricing_rule_set.warning.list: La tarification n'est pas configu
 form.store_type.prefill_pickup_address.label: Remplir automatiquement l'adresse de
   retrait
 form.store_type.create_orders.label: Créer des commandes
-form.delivery.vehicle.VEHICLE_BIKE: Vélo
-form.delivery.vehicle.VEHICLE_CARGO_BIKE: Vélo cargo
 form.store_type.pricing_rule_set.placeholder: Choisissez une tarification
 form.store_type.setAsDefault.label: Définir comme adresse par défaut
 form.store_type.defaultAddress.label: Adresse par défaut
@@ -396,14 +401,12 @@ form.store_type.time_slot.label: Tranche horaire
 form.store_type.weight_required.label: Exiger le poids
 form.store_type.packages_required.label: Exiger la marchandise
 form.store_type.packages_required.disabled_help: Veuillez configurer un ensemble de paquets dʼabord
-form.delivery.vehicle.placeholder: Choisissez un type de véhicule
 form.delivery.pickup.label: Retrait
 form.delivery.pickup.address_placeholder: Entrez l'adresse de retrait
 form.delivery.dropoff.label: Dépôt
 form.delivery.dropoff.address_placeholder: Entrez l'adresse de dépôt
 form.delivery.weight.label: Poids
 form.delivery.weight.help: Veuillez indiquer le poids en grammes (1kg = 1000g)
-form.delivery.vehicle.label: Vélo classique, ou vélo cargo ?
 form.delivery.pickup.doneBefore.label: Heure de retrait
 form.delivery.dropoff.doneBefore.label: Heure de dépôt
 form.delivery.distance.label: Distance
@@ -434,8 +437,6 @@ form.payment.refund_amount.help: Le montant que vous indiquez sera remboursé au
 form.delivery_embed.name.label: Nom
 form.delivery_embed.name.help: Votre nom ou le nom de l'entreprise
 form.delivery_embed.telephone.label: Numéro de téléphone
-form.delivery_embed.vehicle.disclaimer: Nous livrons en vélo cargo les objets de plus
-  de 50x40x20 (cm) ou dont le poids excède 6kg.
 form.address.streetAddress.label: Adresse
 form.address.streetAddress.error.noLatLng: Veuillez sélectionner une adresse dans
   la liste déroulante
@@ -682,7 +683,14 @@ form.embed_settings.name.help: Visible uniquement par les administrateurs, pour 
 form.embed_settings.store.label: Magasin
 form.embed_settings.store.placeholder: Aucun magasin
 form.embed_settings.store.help: Les livraisons commandées via ce formulaire seront rattachées à ce magasin
-form.embed_settings.with_vehicle.label: Ajouter le choix du type de véhicule
+form.embed_settings.store.error.no_pricing_rule_set: Le magasin « %store% » n'a pas de tarification ; configurez-en une sur le magasin, ou remplacez-la sur ce formulaire
+form.embed_settings.pricing_rule_set.error.required: Choisissez une tarification
+form.embed_settings.override_pricing_rule_set.label: Remplacer la tarification du magasin
+form.embed_settings.override_time_slot.label: Remplacer la tranche horaire du magasin
+form.embed_settings.override_package_set.label: Remplacer l'ensemble de paquets du magasin
+form.embed_settings.override_with_weight.label: Remplacer le réglage de poids du magasin
+form.embed_settings.inherited: "Hérité du magasin :"
+form.embed_settings.inherited.title: hérité du magasin
 form.embed_settings.with_weight.label: Demander le poids de la marchandise
 form.embed_settings.banner_content.label: "Message personnalisé"
 form.embed_settings.banner_content.preview: "Aperçu du message personnalisé"
@@ -719,6 +727,17 @@ roles.ROLE_USER: Utilisateur
 user.edit.roles.help: Configurez les autorisations de l'utilisateur
 user.edit.enabled.label: Activé
 user.edit.disabled.label: Désactivé
+user.edit.email.already_used_by_account: >-
+  Cette adresse e-mail appartient déjà à un autre compte utilisateur. Deux
+  comptes ne peuvent pas être fusionnés ici.
+user.edit.email.merge.title: Cette adresse e-mail appartient à un client invité
+user.edit.email.merge.body: >-
+  « %email% » a été utilisée pour passer %count% commande(s) sans compte. La
+  fusion rattachera ces commandes, ainsi que les adresses enregistrées, à ce
+  compte utilisateur, puis changera l'adresse e-mail. La fiche client invité
+  est supprimée. Cette action est irréversible.
+user.edit.email.merge.confirm: Fusionner le client invité et changer l'e-mail
+user.edit.email.merge_done: Le client invité a été fusionné dans ce compte.
 user.edit.enabled.help: Un utilisateur désactivé est déconnecté et ne peut plus se
   connecter à la plateforme.
 user.profile.familyName: Nom
@@ -820,6 +839,12 @@ embed.delivery.iframe_code: Utilisez le code HTML ci-dessous pour intégrer le f
 embed.breadcrumb.start: Information
 embed.breadcrumb.summary: Résumé
 embed.breadcrumb.confirm: Confirmation
+embed.step.itinerary: Adresses
+embed.step.packages: Colis
+embed.step.contact: Contact
+embed.flow.back: Retour
+embed.flow.next: Suivant
+embed.flow.finish: Suivant
 embed.payment.heading: Payer ma commande
 embed.delivery.summary.title: Résumé de votre commande
 embed.delivery.use_form_below: Utilisez le formulaire ci-dessous pour payer votre
@@ -849,6 +874,7 @@ payroll.export.planned_hours: Heures planifiées
 payroll.export.worked_hours: Heures travaillées
 payroll.export.overtime_hours: Heures supplémentaires
 payroll.export.holiday_days: Jours de congés
+payroll.export.sick_days: "Jours d'arrêt maladie"
 notifications.holiday_request.approved: Votre demande de congés du %start% au %end% a été approuvée
 notifications.holiday_request.rejected: Votre demande de congés du %start% au %end% a été refusée
 notifications.restaurant.new_order: Nouvelle commande à confirmer
@@ -1335,10 +1361,13 @@ form.store.cyke_webhook_secret.help: Généré automatiquement. Copiez-le et col
 form.store.cyke_package_type_id.label: Type de colis
 form.store.cyke_package_type_id.help: Le type de colis envoyé à Cyke pour chaque livraison créée depuis cette boutique
 form.store.cyke_package_type_id.placeholder: Sélectionner un type de colis
+form.store.cyke_task_types.label: Points envoyés à Cyke
+form.store.cyke_task_types.help: Les points de la livraison envoyés à Cyke. Le point que vous n'envoyez pas correspond par défaut au hub de votre entreprise côté Cyke.
+form.store.cyke_task_types.pickup: Retrait
+form.store.cyke_task_types.dropoff: Livraison
 form.store.cyke_time_slot.label: Horaires d'ouverture pour les livraisons
 form.store.cyke_time_slot.help: 'Les horaires d''ouverture utilisés pour planifier les livraisons envoyées à Cyke, au format schema.org (par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »). Ils doivent correspondre aux horaires d''ouverture configurés dans votre compte Cyke, afin qu''aucune livraison ne soit planifiée en dehors de ceux-ci.'
 form.store.cyke_time_slot.placeholder: 'Mo-Fr 09:00-18:00, Sa 09:00-16:00'
-form.store.cyke_time_slot.invalid: 'Cette valeur doit respecter le format d''horaires d''ouverture de schema.org, par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »'
 adminDashboard.hubs.title: Hubs
 adminDashboard.hubs.createNew: Créer un nouveau hub
 adminDashboard.hubs.help: Les hubs permettent de regrouper des boutiques partageant
@@ -1933,6 +1962,8 @@ restaurant.form.zelty.catalog_not_active: 'Le catalogue importé depuis Zelty (�
   actif, les commandes ne sont pas envoyées à Zelty.'
 restaurant.form.zelty.go_to_catalogs: Voir les catalogues
 restaurant.form.zelty_delivery_fee_dish.placeholder: 'Aucun (les frais de livraison ne sont pas envoyés à Zelty)'
+restaurant.form.zelty_delivery_fee_dish.required_while_orders_enabled: 'L''envoi des commandes vers Zelty est activé pour ce restaurant : un plat de frais de livraison est donc nécessaire. Désactivez l''envoi avant de le retirer.'
+restaurant.form.zelty_delivery_fee_dish.unknown: 'Zelty ne connaît aucun plat portant l''identifiant %id%. Choisissez-en un dans la liste, ou créez un plat de frais de livraison.'
 
 # Éditeur d'emails
 customize.emails: Personnaliser les emails
@@ -2072,6 +2103,7 @@ hr.holidaysHistory.from: Du
 hr.holidaysHistory.to: Au
 hr.holidaysHistory.status: Statut
 hr.holidaysHistory.comment: Commentaire
+hr.holidaysHistory.sick_leave: "Arrêt maladie"
 delivery.time_slot.invalid: "La tranche horaire sélectionnée n'est pas valide. Merci d'en choisir une autre."
 form.product_option_value.delete.confirm: "Cette valeur ne sera plus disponible, mais elle restera visible sur les commandes précédentes. Voulez-vous continuer ?"
 promotion_rule.is_first_order: Première commande
@@ -2294,6 +2326,7 @@ marketing.mailer.not_configured.server_token: "Les e-mails marketing ne sont pas
 marketing.mailer.not_configured.any: "Les e-mails marketing ne sont pas configurés : le jeton de serveur Postmark ou l'adresse d'expéditeur est manquant. Renseignez-le dans Réglages > E-mails marketing."
 marketing.campaign.delete.confirm: Supprimer cette campagne ?
 marketing.campaign.delete.already_sent: Une campagne déjà envoyée ne peut pas être supprimée, car elle conserve la trace des personnes contactées.
+marketing.campaign.template.default.name: "Campagne - %segment%"
 marketing.campaign.template.champions.name: "Remerciements - %segment%"
 marketing.campaign.template.champions.subject: Merci de compter parmi nos meilleurs clients
 marketing.campaign.template.champions.body: |-

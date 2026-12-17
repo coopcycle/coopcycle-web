@@ -8,7 +8,7 @@ use ApiPlatform\Exception\ItemNotFoundException;
 use AppBundle\Entity\Address;
 use AppBundle\Entity\Base\GeoCoordinates;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Controller\ArgumentValueResolverInterface;
+use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -17,7 +17,7 @@ use Symfony\Bundle\SecurityBundle\Security;
  *
  * {@link \AppBundle\Controller\RestaurantController::indexAction()}.
  */
-class AddressValueResolver implements ArgumentValueResolverInterface
+class AddressValueResolver implements ValueResolverInterface
 {
     private $security;
     private $iriConverter;
@@ -28,21 +28,20 @@ class AddressValueResolver implements ArgumentValueResolverInterface
         $this->iriConverter = $iriConverter;
     }
 
-    public function supports(Request $request, ArgumentMetadata $argument): bool
+    public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
-        return $request->attributes->get('_route') === 'restaurant' && Address::class === $argument->getType();
-    }
+        if ($request->attributes->get('_route') !== 'restaurant' || Address::class !== $argument->getType()) {
+            return [];
+        }
 
-    public function resolve(Request $request, ArgumentMetadata $argument): \Traversable|array
-    {
         if (!$request->query->has('address')) {
-            return yield null;
+            return [null];
         }
 
         $value = $request->query->get('address');
 
         if (empty($value)) {
-            return yield null;
+            return [null];
         }
 
         $user = $this->security->getUser();
@@ -51,7 +50,7 @@ class AddressValueResolver implements ArgumentValueResolverInterface
         $data = json_decode($data, true);
 
         if (!is_array($data)) {
-            return yield null;
+            return [null];
         }
 
         $address = null;
@@ -61,7 +60,7 @@ class AddressValueResolver implements ArgumentValueResolverInterface
                 $address = $this->iriConverter->getResourceFromIri($data['@id']);
 
                 if ($user->getAddresses()->contains($address)) {
-                    return yield $address;
+                    return [$address];
                 }
             } catch (InvalidArgumentException | ItemNotFoundException $e) {}
         }
@@ -72,7 +71,7 @@ class AddressValueResolver implements ArgumentValueResolverInterface
             // The address will be persisted with the cart,
             // and it can't be persisted without coordinates
             if (is_null($latitude) || is_null($longitude)) {
-                return yield null;
+                return [null];
             }
 
             $address = new Address();
@@ -84,10 +83,10 @@ class AddressValueResolver implements ArgumentValueResolverInterface
                 $address->setProvider($data['provider']);
             }
 
-            return yield $address;
+            return [$address];
         }
 
-        yield null;
+        return [null];
     }
 
     /**

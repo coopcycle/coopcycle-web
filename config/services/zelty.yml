@@ -23,6 +23,7 @@ services:
   AppBundle\Integration\Zelty\ZeltyTaxonMapper: ~
   AppBundle\Integration\Zelty\ZeltyTaxesMapper: ~
   AppBundle\Integration\Zelty\ZeltyClient: ~
+  AppBundle\Integration\Zelty\ZeltyDeliveryFeeDish: ~
   AppBundle\Integration\Zelty\ZeltyActivityRecorder: ~
   AppBundle\Integration\Zelty\ZeltyConnectService: ~
   AppBundle\Integration\Zelty\ZeltyCatalogPullService: ~

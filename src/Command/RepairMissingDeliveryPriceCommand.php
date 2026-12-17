@@ -8,6 +8,7 @@ use AppBundle\Pricing\PriceReviewIncidents;
 use AppBundle\Pricing\PricingManager;
 use AppBundle\Sylius\Order\OrderInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -25,6 +26,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * PricingManager::processDeliveryOrder() no longer leaves an order that way,
  * but the orders written before it does not fix itself.
  */
+#[AsCommand(name: 'coopcycle:orders:repair-missing-delivery-price', description: 'Prices the delivery orders that were left without any order item')]
 class RepairMissingDeliveryPriceCommand extends Command
 {
     private SymfonyStyle $io;
@@ -37,11 +39,9 @@ class RepairMissingDeliveryPriceCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:orders:repair-missing-delivery-price')
-            ->setDescription('Prices the delivery orders that were left without any order item')
             ->addOption(
                 'dry-run',
                 null,

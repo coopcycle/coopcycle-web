@@ -48,6 +48,7 @@
     <field name="cykeWebhookSecret" type="string" column="cyke_webhook_secret" nullable="true"/>
     <field name="cykePackageTypeId" type="string" column="cyke_package_type_id" nullable="true"/>
     <field name="cykeTimeSlot" type="string" column="cyke_time_slot" nullable="true"/>
+    <field name="cykeTaskTypes" type="simple_array" column="cyke_task_types" nullable="true"/>
     <one-to-many field="deliveries" target-entity="AppBundle\Entity\Delivery" mapped-by="store">
       <cascade>
         <cascade-persist/>

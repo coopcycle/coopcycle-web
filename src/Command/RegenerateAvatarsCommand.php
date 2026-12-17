@@ -4,6 +4,7 @@ namespace AppBundle\Command;
 
 use Laravolt\Avatar\Avatar;
 use Shahonseven\ColorHash;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,6 +12,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:avatars:regenerate', description: 'Regnerates avatars')]
 class RegenerateAvatarsCommand extends Command
 {
     public $io;
@@ -23,13 +25,6 @@ class RegenerateAvatarsCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
-    {
-        $this
-            ->setName('coopcycle:avatars:regenerate')
-            ->setDescription('Regnerates avatars');
-    }
-
     protected function initialize(InputInterface $input, OutputInterface $output)
     {
         $this->io = new SymfonyStyle($input, $output);
@@ -38,7 +33,7 @@ class RegenerateAvatarsCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $dir = rtrim($this->avatarDir, '/');
         $files = glob("{$dir}/*.png");
@@ -62,6 +57,6 @@ class RegenerateAvatarsCommand extends Command
                 ->save($filename);
         }
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

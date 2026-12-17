@@ -16,7 +16,7 @@ class ThemeType extends AbstractType
         private SettingsManager $settingsManager)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('primary', TextType::class, [

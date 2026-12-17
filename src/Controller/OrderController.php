@@ -460,6 +460,7 @@ class OrderController extends AbstractController
         NormalizerInterface $normalizer,
         PaymentContext $paymentContext,
         OrderProcessorInterface $orderPaymentProcessor,
+        GiftCardManager $giftCardManager,
         Hashids $hashids8)
     {
         $order = $cartContext->getCart();
@@ -482,6 +483,7 @@ class OrderController extends AbstractController
             $normalizer,
             $paymentContext,
             $orderPaymentProcessor,
+            $giftCardManager,
             $hashids8
         );
     }
@@ -494,6 +496,7 @@ class OrderController extends AbstractController
         NormalizerInterface $normalizer,
         PaymentContext $paymentContext,
         OrderProcessorInterface $orderPaymentProcessor,
+        GiftCardManager $giftCardManager,
         Hashids $hashids16,
         Hashids $hashids8,
         StateMachineFactoryInterface $stateMachineFactory)
@@ -525,6 +528,7 @@ class OrderController extends AbstractController
             $normalizer,
             $paymentContext,
             $orderPaymentProcessor,
+            $giftCardManager,
             $hashids8
         );
     }

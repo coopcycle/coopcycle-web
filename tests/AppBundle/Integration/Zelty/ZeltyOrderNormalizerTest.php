@@ -4,6 +4,7 @@ namespace Tests\AppBundle\Integration\Zelty;
 
 use AppBundle\DataType\TsRange;
 use AppBundle\Entity\Address;
+use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Sylius\Customer;
 use AppBundle\Entity\Sylius\OrderItem;
 use AppBundle\Entity\Sylius\OrderTimeline;
@@ -475,6 +476,49 @@ class ZeltyOrderNormalizerTest extends TestCase
         $payload = (new ZeltyOrderNormalizer($this->timelineCalculator, $logger))->normalize($order);
 
         $this->assertNull($payload['due_date']);
+    }
+
+    public function testDeliveryFeeIsSentAsItsOwnDishLine(): void
+    {
+        $restaurant = new LocalBusiness();
+        $restaurant->setZeltyDeliveryFeeDishId(2190541);
+
+        $order = $this->buildMinimalOrder([$this->buildPlainItem(1000)], 1000);
+        $order->method('getRestaurant')->willReturn($restaurant);
+        $order->method('getAdjustmentsTotal')
+            ->with(AdjustmentInterface::DELIVERY_ADJUSTMENT)
+            ->willReturn(600);
+
+        $payload = $this->normalizer->normalize($order);
+
+        $this->assertCount(2, $payload['items']);
+        $this->assertSame(
+            ['id' => 2190541, 'type' => 'dish', 'price' => 600],
+            $payload['items'][1]
+        );
+        $this->assertSame(1600, $payload['total']);
+    }
+
+    /**
+     * Without a fee dish the line cannot be sent, but the fee still counts
+     * towards the declared total — a payload Zelty is certain to refuse, and
+     * which it refuses silently, in a worker. Refuse to build it instead.
+     */
+    public function testAFeeWithNoDishConfiguredIsRefusedRatherThanSentSilently(): void
+    {
+        $restaurant = new LocalBusiness();
+        $restaurant->setZeltyDeliveryFeeDishId(null);
+
+        $order = $this->buildMinimalOrder([$this->buildPlainItem(1000)], 1000);
+        $order->method('getRestaurant')->willReturn($restaurant);
+        $order->method('getAdjustmentsTotal')
+            ->with(AdjustmentInterface::DELIVERY_ADJUSTMENT)
+            ->willReturn(600);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('no delivery fee dish configured');
+
+        $this->normalizer->normalize($order);
     }
 
     private function buildPlainItem(int $unitPrice = 1000): OrderItem&\PHPUnit\Framework\MockObject\MockObject

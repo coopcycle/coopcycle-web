@@ -13,6 +13,7 @@ use AppBundle\Integration\Zelty\Dto\ZeltyItem;
 use AppBundle\Integration\Zelty\Dto\ZeltyMenuPart;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\PersistentCollection;
 use Sylius\Component\Product\Factory\ProductFactoryInterface;
 use Sylius\Component\Product\Factory\ProductVariantFactoryInterface;
 
@@ -132,6 +133,7 @@ class ZeltyMenuMapper
         $product->setRestaurant($restaurant);
         $product->setSlug($this->generateMenuSlug($menu));
         $product->setCurrentLocale($locale);
+        $product->setFallbackLocale($locale);
         $product->setEnabled(!$menu->disabled);
 
         $this->em->persist($product);
@@ -392,13 +394,40 @@ class ZeltyMenuMapper
 
                     if ($partOptionValue !== null) {
                         foreach ($dishOption->getValues() as $dishOptionValue) {
-                            if (!$dishOptionValue->getDependsOn()->contains($partOptionValue)) {
-                                $dishOptionValue->getDependsOn()->add($partOptionValue);
-                            }
+                            $this->linkOptionValueDependency($dishOptionValue, $partOptionValue);
                         }
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Make $dishOptionValue depend on $partOptionValue, unless it already does.
+     *
+     * The global DisabledFilter adds "enabled = true" to all ProductOptionValue queries,
+     * and Doctrine applies it when it loads a many-to-many collection too. Part option
+     * values of a disabled menu are stored with enabled=false, so they are missing from
+     * the hydrated "dependsOn" collection: contains() says no, add() inserts the row a
+     * second time, and the join table's primary key rejects it on re-import. Load the
+     * collection with the filter off so disabled values are visible.
+     */
+    private function linkOptionValueDependency(
+        ProductOptionValue $dishOptionValue,
+        ProductOptionValue $partOptionValue
+    ): void {
+        $dependsOn = $dishOptionValue->getDependsOn();
+
+        $alreadyLinked = $this->withoutDisabledFilter(function () use ($dependsOn, $partOptionValue) {
+            if ($dependsOn instanceof PersistentCollection && !$dependsOn->isInitialized()) {
+                $dependsOn->initialize();
+            }
+
+            return $dependsOn->contains($partOptionValue);
+        });
+
+        if (!$alreadyLinked) {
+            $dependsOn->add($partOptionValue);
         }
     }
 
@@ -463,6 +492,7 @@ class ZeltyMenuMapper
         $option->setPosition(0);
         $option->setRestaurant($restaurant);
         $option->setCurrentLocale($locale);
+        $option->setFallbackLocale($locale);
 
         if ($part->name) {
             $option->setName($part->name);
@@ -613,6 +643,7 @@ class ZeltyMenuMapper
             $value = new ProductOptionValue();
             $value->setCode($valueCode);
             $value->setCurrentLocale($locale);
+            $value->setFallbackLocale($locale);
 
             [$dishName] = $this->extractDishInfo($dishId, $productsMap);
             $value->setValue($dishName ?? $dishId);

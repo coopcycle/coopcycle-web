@@ -82,6 +82,62 @@ class GiftCardManager
      */
     public function assertApplicable(GiftCard $giftCard, OrderInterface $order, ?string $paymentMethodCode = null): void
     {
+        $this->assertUsableOnOrder($giftCard, $order);
+
+        // When the caller knows which method is being chosen, that answers
+        // the question on its own. Looking at the order's existing payments
+        // instead would be wrong at exactly the moment it matters: a
+        // customer switching away from Edenred still has the Edenred leg
+        // attached while the order is being re-split, and it is removed a
+        // few lines later.
+        if (null !== $paymentMethodCode) {
+            if ($this->isMealVoucher($paymentMethodCode)) {
+                throw new GiftCardException(GiftCardException::REASON_MEAL_VOUCHER);
+            }
+        } elseif ($this->hasMealVoucherPayment($order)) {
+            throw new GiftCardException(GiftCardException::REASON_MEAL_VOUCHER);
+        }
+    }
+
+    /**
+     * Whether this order currently has a gift card on it that it could
+     * actually spend.
+     *
+     * Deliberately blind to the meal-voucher rule, unlike assertApplicable().
+     * Callers use this to decide whether to *offer* a meal voucher at all,
+     * and asking the full question would be circular: a customer who has
+     * already selected Edenred carries an Edenred leg, which would make this
+     * answer "no gift card" and put the meal voucher straight back on screen.
+     */
+    public function isApplied(OrderInterface $order): bool
+    {
+        $giftCard = $order->getGiftCard();
+
+        if (null === $giftCard) {
+            return false;
+        }
+
+        if (!$this->giftCardStatus->isActive()) {
+            return false;
+        }
+
+        try {
+            $this->assertUsableOnOrder($giftCard, $order);
+        } catch (GiftCardException $e) {
+            return false;
+        }
+
+        return $giftCard->getBalance() > 0;
+    }
+
+    /**
+     * Everything that makes a card usable on this order that does not depend
+     * on how the rest of it is being paid for.
+     *
+     * @throws GiftCardException
+     */
+    private function assertUsableOnOrder(GiftCard $giftCard, OrderInterface $order): void
+    {
         switch ($giftCard->getState()) {
             case GiftCard::STATE_ACTIVE:
                 break;
@@ -127,20 +183,6 @@ class GiftCardManager
                     context: ['restaurant' => $giftCard->getRestaurant()->getName()]
                 );
             }
-        }
-
-        // When the caller knows which method is being chosen, that answers
-        // the question on its own. Looking at the order's existing payments
-        // instead would be wrong at exactly the moment it matters: a
-        // customer switching away from Edenred still has the Edenred leg
-        // attached while the order is being re-split, and it is removed a
-        // few lines later.
-        if (null !== $paymentMethodCode) {
-            if ($this->isMealVoucher($paymentMethodCode)) {
-                throw new GiftCardException(GiftCardException::REASON_MEAL_VOUCHER);
-            }
-        } elseif ($this->hasMealVoucherPayment($order)) {
-            throw new GiftCardException(GiftCardException::REASON_MEAL_VOUCHER);
         }
     }
 

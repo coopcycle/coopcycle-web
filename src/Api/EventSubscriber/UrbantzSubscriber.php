@@ -33,7 +33,7 @@ final class UrbantzSubscriber implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         // @see https://api-platform.com/docs/v2.7/core/events/#built-in-event-listeners
         return [

@@ -195,10 +195,12 @@ class PricingRuleTest extends TestCase
     {
         $productOption = new ProductOption();
         $productOption->setCurrentLocale('en');
+        $productOption->setFallbackLocale('en');
         $productOption->setName('Pricing Rules');
 
         $productOptionValue = new ProductOptionValue();
         $productOptionValue->setCurrentLocale('en');
+        $productOptionValue->setFallbackLocale('en');
         $productOptionValue->setValue('Express Delivery');
         $productOptionValue->setOption($productOption);
 
