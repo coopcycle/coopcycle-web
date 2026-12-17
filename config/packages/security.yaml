@@ -77,6 +77,13 @@ security:
             stateless: true
             security: false
 
+        # Events from subcontractor coops, authenticated by their signature
+        api_subcontracting_events:
+            pattern:   ^/api/subcontracting/events$
+            methods: [ POST ]
+            stateless: true
+            security: false
+
         # Calls from contractor coops, with an ApiApp of their store
         api_subcontracting_requests:
             pattern:   ^/api/subcontracting/requests
@@ -432,6 +439,7 @@ security:
         - { path: ^/api/woopit, roles: [ ROLE_USER, ROLE_API_APP ] }
         - { path: ^/api/v1/webhooks/rdc, roles: PUBLIC_ACCESS }
         - { path: ^/api/cyke/webhook$, roles: PUBLIC_ACCESS, methods: [ POST ] }
+        - { path: ^/api/subcontracting/events$, roles: PUBLIC_ACCESS, methods: [ POST ] }
 
         - { path: ^/api/products/[0-9]+/recommendations$, roles: PUBLIC_ACCESS, methods: [ GET ] }
 

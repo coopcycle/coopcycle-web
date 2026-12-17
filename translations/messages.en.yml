@@ -2689,6 +2689,8 @@ subcontracting.section.requests: Requests
 subcontracting.section.closings: Closing days
 subcontracting.section.closings.help: Requests for these days are refused automatically.
 subcontracting.incident.unpriced: "Not sent to %subcontractor%: the delivery has no price. Set its price, then send it again."
+subcontracting.returned.rejected: "%subcontractor% refused delivery #%delivery%: %reason%. Its tasks are unassigned again."
+subcontracting.returned.released: "%subcontractor% gave back delivery #%delivery%: %reason%. Its tasks are unassigned again."
 form.subcontracting.subcontractor.enabled.label: Send deliveries to this coop
 form.subcontracting.subcontractor.enabled.help: Untick to pause sending without losing the configuration.
 form.subcontracting.contractor.enabled.label: Accept requests from this coop

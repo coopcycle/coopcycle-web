@@ -219,12 +219,66 @@ class Subcontract
         $this->giveTasksBack();
     }
 
+    /**
+     * The subcontractor gave the delivery back before pickup.
+     */
+    public function release(string $reason): void
+    {
+        $this->assertAccepted();
+
+        $this->state = SubcontractState::RELEASED;
+        $this->rejectionReason = $reason;
+        $this->giveTasksBack();
+    }
+
+    /**
+     * Every task we handed over is done. The tasks keep pointing at the
+     * subcontract: they were done by the subcontractor.
+     */
+    public function complete(): void
+    {
+        $this->assertAccepted();
+
+        $this->state = SubcontractState::COMPLETED;
+    }
+
+    /**
+     * A task failed at the subcontractor's. This is final: we retry with a new delivery.
+     */
+    public function fail(): void
+    {
+        $this->assertAccepted();
+
+        $this->state = SubcontractState::FAILED;
+    }
+
+    /**
+     * Whether every task we handed over is done.
+     */
+    public function isDone(): bool
+    {
+        foreach ($this->tasks as $task) {
+            if (!$task->isDone()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function giveTasksBack(): void
     {
         foreach ($this->tasks as $task) {
             if ($task->getSubcontract() === $this) {
                 $task->setSubcontract(null);
             }
+        }
+    }
+
+    private function assertAccepted(): void
+    {
+        if (!$this->isAccepted()) {
+            throw new \LogicException(sprintf('Subcontract %s is %s, not accepted', $this->id, $this->state->value));
         }
     }
 

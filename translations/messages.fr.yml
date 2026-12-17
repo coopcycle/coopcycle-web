@@ -2635,6 +2635,8 @@ subcontracting.section.requests: Demandes
 subcontracting.section.closings: Fermetures
 subcontracting.section.closings.help: Les demandes pour ces jours sont refusées automatiquement.
 subcontracting.incident.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Indiquez son prix, puis envoyez-la à nouveau."
+subcontracting.returned.rejected: "%subcontractor% a refusé la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
+subcontracting.returned.released: "%subcontractor% a rendu la livraison n°%delivery% : %reason%. Ses tâches sont de nouveau à assigner."
 form.subcontracting.subcontractor.enabled.label: Confier des livraisons à cette coopérative
 form.subcontracting.subcontractor.enabled.help: Décochez pour suspendre l'envoi sans perdre la configuration.
 form.subcontracting.contractor.enabled.label: Accepter les demandes de cette coopérative
