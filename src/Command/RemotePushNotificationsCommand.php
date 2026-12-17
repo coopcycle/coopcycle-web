@@ -8,6 +8,7 @@ use AppBundle\Sylius\OrderProcessing\OrderTaxesProcessor;
 use AppBundle\Sylius\Order\AdjustmentInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:notifications:remote-push', description: 'Send a remote push notification')]
 class RemotePushNotificationsCommand extends Command
 {
     public $remotePushNotificationManager;
@@ -30,11 +32,9 @@ class RemotePushNotificationsCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:notifications:remote-push')
-            ->setDescription('Send a remote push notification')
             ->addOption(
                 'user',
                 'u',
@@ -73,7 +73,7 @@ class RemotePushNotificationsCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $title = $input->getOption('title');
         $body = $input->getOption('body');
@@ -91,6 +91,6 @@ class RemotePushNotificationsCommand extends Command
 
         $this->remotePushNotificationManager->send($notification, $users);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

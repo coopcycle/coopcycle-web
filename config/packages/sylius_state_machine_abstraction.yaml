@@ -1,0 +1,8 @@
+sylius_state_machine_abstraction:
+    # Sylius 2 added an abstraction over its state machines and defaults it to
+    # symfony_workflow. CoopCycle drives every graph through winzou -- see the
+    # winzou_state_machine config and the ~19 places that use it -- so point the
+    # abstraction at the same adapter rather than run two engines side by side.
+    # Migrating to Symfony Workflow is a separate job, not part of the Symfony
+    # 7.4 upgrade.
+    default_adapter: winzou_state_machine

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
   <entity repository-class="AppBundle\Entity\Sylius\OrderItemRepository" name="AppBundle\Entity\Sylius\OrderItem" table="sylius_order_item">
+    <field name="weight" type="integer" column="weight" nullable="true"/>
     <one-to-many field="units" target-entity="Sylius\Component\Order\Model\OrderItemUnit" mapped-by="orderItem" orphan-removal="true">
       <cascade>
         <cascade-all/>

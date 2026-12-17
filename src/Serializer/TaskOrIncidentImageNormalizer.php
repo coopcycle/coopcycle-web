@@ -14,7 +14,7 @@ use Liip\ImagineBundle\Service\FilterService;
 use Symfony\Component\Serializer\Exception\LogicException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 
 class TaskOrIncidentImageNormalizer implements NormalizerInterface, DenormalizerInterface
 {
@@ -24,7 +24,7 @@ class TaskOrIncidentImageNormalizer implements NormalizerInterface, Denormalizer
 
     public function __construct(
         ItemNormalizer $normalizer,
-        UploaderHelper $uploaderHelper,
+        UploaderHelperInterface $uploaderHelper,
         FilterService $imagineFilter)
     {
         $this->normalizer = $normalizer;
@@ -32,7 +32,7 @@ class TaskOrIncidentImageNormalizer implements NormalizerInterface, Denormalizer
         $this->imagineFilter = $imagineFilter;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $data =  $this->normalizer->normalize($object, $format, $context);
 
@@ -49,7 +49,7 @@ class TaskOrIncidentImageNormalizer implements NormalizerInterface, Denormalizer
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format)
             && ($data instanceof TaskImage || $data instanceof IncidentImage);
@@ -60,7 +60,7 @@ class TaskOrIncidentImageNormalizer implements NormalizerInterface, Denormalizer
         throw new LogicException();
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return false;
     }

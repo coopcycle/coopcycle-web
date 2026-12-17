@@ -22,7 +22,7 @@ class RecommenderTrainCommand extends Command
     public function __construct(
         private readonly Connection $connection,
         #[Autowire(service: 'recommender.client')] private readonly HttpClientInterface $recommenderClient,
-        #[Autowire('%database_name%')] private readonly string $databaseName,
+        #[Autowire(param: 'database_name')] private readonly string $databaseName,
     ) {
         parent::__construct();
     }

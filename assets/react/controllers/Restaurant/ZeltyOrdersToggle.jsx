@@ -15,6 +15,14 @@ const palette = {
   off: { border: '#a8071a', background: '#fff1f0', text: '#a8071a' },
 }
 
+// Why the server refused to switch the push on, in words an admin can act on.
+const REASONS = {
+  missing_api_key: 'ZELTY_ORDERS_TOGGLE_ERROR_MISSING_API_KEY',
+  missing_delivery_fee_dish: 'ZELTY_ORDERS_TOGGLE_ERROR_MISSING_DISH',
+  unknown_delivery_fee_dish: 'ZELTY_ORDERS_TOGGLE_ERROR_UNKNOWN_DISH',
+  zelty_unreachable: 'ZELTY_ORDERS_TOGGLE_ERROR_UNREACHABLE',
+}
+
 export default function ZeltyOrdersToggle({
   restaurantId,
   enabled: initialEnabled = true,
@@ -54,9 +62,14 @@ export default function ZeltyOrdersToggle({
 
     setSaving(false)
 
-    if (error) {
+    if (error || typeof response?.enabled !== 'boolean') {
       setEnabled(previous)
-      setError(t('ZELTY_ORDERS_TOGGLE_ERROR'))
+      // Turning the push on is refused when the restaurant has no delivery fee
+      // dish Zelty recognises. Say which of those it is: the generic message
+      // left an admin with nothing to act on. On a 4xx the client hands back
+      // the axios error with response: null, so the body is on the error.
+      const reason = error?.response?.data?.error
+      setError(t(REASONS[reason] ?? 'ZELTY_ORDERS_TOGGLE_ERROR'))
       return
     }
 

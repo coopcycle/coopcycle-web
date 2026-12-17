@@ -10,7 +10,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class BusinessAccountRegistrationForm extends AbstractType
 {
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         switch ($options['flow_step']) {
             case 1:
@@ -40,7 +40,7 @@ class BusinessAccountRegistrationForm extends AbstractType
         }
     }
 
-    public function configureOptions(OptionsResolver $resolver) {
+    public function configureOptions(OptionsResolver $resolver): void {
 		$resolver->setDefaults([
 			'data_class' => BusinessAccountRegistration::class,
 		]);

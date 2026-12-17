@@ -24,7 +24,7 @@ class CartType extends AbstractType
         $this->orderProcessor = $orderProcessor;
     }
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('shippingAddress', AddressType::class, [
@@ -124,7 +124,7 @@ class CartType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver
             ->setDefaults([

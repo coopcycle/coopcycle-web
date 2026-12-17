@@ -58,7 +58,7 @@ class OrderFeeProcessorTest extends KernelTestCase
             ->trans(Argument::type('string'))
             ->willReturn('Foo');
 
-        $this->adjustmentFactory = static::$kernel->getContainer()->get('sylius.factory.adjustment');
+        $this->adjustmentFactory = static::getContainer()->get('sylius.factory.adjustment');
         $this->deliveryManager = $this->prophesize(DeliveryManager::class);
         $this->pricingManager = $this->prophesize(PricingManager::class);
 

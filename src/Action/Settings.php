@@ -3,6 +3,7 @@
 namespace AppBundle\Action;
 
 use AppBundle\Service\SettingsManager;
+use AppBundle\Service\Shift\TimeTrackingConfig;
 use AppBundle\Service\TimeRegistry;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\Filesystem;
@@ -50,7 +51,8 @@ class Settings
         private Hashids $hashids12,
         private string $edenredClientId,
         private string $edenredAuthorizationEndpoint,
-        private bool $shiftPlanningEnabled)
+        private bool $shiftPlanningEnabled,
+        private TimeTrackingConfig $timeTrackingConfig)
     {
         $this->splitTermsAndConditionsAndPrivacyPolicy = (bool) $splitTermsAndConditionsAndPrivacyPolicy;
     }
@@ -63,6 +65,7 @@ class Settings
             'locale' => $this->locale,
             'split_terms_and_conditions_and_privacy_policy' => $this->splitTermsAndConditionsAndPrivacyPolicy,
             'shift_planning_enabled' => $this->shiftPlanningEnabled,
+            'shift_time_tracking_enabled' => $this->timeTrackingConfig->isEnabled(),
         ];
 
         foreach ($this->keys as $key) {

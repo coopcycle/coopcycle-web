@@ -21,7 +21,7 @@ class ApplicationsNormalizer implements NormalizerInterface
         private string $secret
     ) {}
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $data = [
             'entity' => $this->getClass($object->resource),
@@ -70,7 +70,7 @@ class ApplicationsNormalizer implements NormalizerInterface
         }
     }
 
-    public function supportsNormalization($object, $format = null, array $context = [])
+    public function supportsNormalization($object, $format = null, array $context = []): bool
     {
         return $this->normalizer->supportsNormalization($object, $format) && $object instanceof ResourceApplication;
     }

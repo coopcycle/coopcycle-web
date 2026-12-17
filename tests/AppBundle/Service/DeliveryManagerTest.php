@@ -120,6 +120,8 @@ class DeliveryManagerTest extends KernelTestCase
 
         $item = $this->prophesize(OrderItemInterface::class);
 
+        // Not snapshotted: falls back to the variant.
+        $item->getWeight()->willReturn(null);
         $item->getVariant()->willReturn($variant->reveal());
         $item->getTotal()->willReturn(1000);
         $item->getQuantity()->willReturn($quantity);

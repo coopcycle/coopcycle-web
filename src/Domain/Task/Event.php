@@ -51,7 +51,7 @@ abstract class Event extends BaseEvent implements SerializableEventInterface, Hu
     {
         $params = [
             '%aggregate_id%' => $this->getTask()->getId(),
-            '%owner%' => $user ? $user->getUsername() : '?',
+            '%owner%' => $user ? $user->getUserIdentifier() : '?',
         ];
 
         $key = 'activity.' . str_replace(':', '.', $this::messageName());

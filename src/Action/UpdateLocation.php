@@ -35,7 +35,7 @@ class UpdateLocation
             $data = json_decode($content, true);
         }
 
-        $username = $this->security->getUser()->getUsername();
+        $username = $this->security->getUser()->getUserIdentifier();
 
         if (count($data) === 0) {
             return new JsonResponse([]);

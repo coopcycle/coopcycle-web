@@ -27,7 +27,7 @@ class GeoJSONUploadType extends AbstractType
     const ERROR_POLYGON_ONLY =
         'The GeoJSON file must contain only Polygon geometries';
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('file', FormType\FileType::class, array(
@@ -95,7 +95,7 @@ class GeoJSONUploadType extends AbstractType
         });
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'data_class' => FeatureCollection::class,

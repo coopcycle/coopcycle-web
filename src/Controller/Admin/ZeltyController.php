@@ -6,7 +6,7 @@ use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Zelty\ApiLog;
 use AppBundle\Integration\Zelty\ZeltyClient;
 use AppBundle\Integration\Zelty\ZeltyConnectService;
-use AppBundle\Sylius\Taxation\TaxesHelper;
+use AppBundle\Integration\Zelty\ZeltyDeliveryFeeDish;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +21,7 @@ class ZeltyController extends AbstractController
         private readonly ZeltyClient $zeltyClient,
         private readonly ZeltyConnectService $zeltyConnectService,
         private readonly EntityManagerInterface $entityManager,
-        private readonly TaxesHelper $taxesHelper,
+        private readonly ZeltyDeliveryFeeDish $deliveryFeeDish,
     ) {}
 
     #[Route('/admin/restaurant/{id}/zelty/connect', name: 'admin_restaurant_zelty_connect', methods: ['POST'])]
@@ -155,29 +155,61 @@ class ZeltyController extends AbstractController
 
         $this->zeltyClient->setRestaurant($restaurant);
 
-        // Zelty expects VAT rates as an integer, where 1000 = 10%.
-        $serviceTaxRate = $this->taxesHelper->getServiceTaxRate();
-        $tax = $serviceTaxRate !== null ? (int) round($serviceTaxRate->getAmount() * 10000) : 0;
-
         try {
-            $dish = $this->zeltyClient->createDish([
-                'name'         => 'Frais de livraison',
-                'price'        => 0,
-                'tax'          => $tax,
-                'tax_takeaway' => $tax,
-                'tax_delivery' => $tax,
-            ]);
+            $dishId = $this->deliveryFeeDish->create($restaurant);
         } catch (ExceptionInterface $e) {
             return new JsonResponse(['error' => $e->getMessage()], 502);
+        } catch (\RuntimeException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 500);
         }
 
-        if (empty($dish['id'])) {
-            return new JsonResponse(['error' => 'Zelty did not return a dish ID'], 500);
-        }
-
-        $restaurant->setZeltyDeliveryFeeDishId($dish['id']);
         $this->entityManager->flush();
 
-        return new JsonResponse(['id' => $dish['id'], 'name' => $dish['name'] ?? 'Frais de livraison']);
+        return new JsonResponse(['id' => $dishId, 'name' => ZeltyDeliveryFeeDish::NAME]);
+    }
+
+    /**
+     * Turns the order push on or off for a restaurant.
+     *
+     * Switching it on is gated on a delivery fee dish Zelty actually knows:
+     * without one, every order from the shop is refused — and because the push
+     * runs in a worker, the refusal is invisible until someone notices the till
+     * is empty. Switching it off is always allowed, so a shop in trouble can be
+     * taken out of the flow without the gate getting in the way.
+     */
+    #[Route('/admin/restaurant/{id}/zelty/orders-enabled', name: 'admin_restaurant_zelty_orders_enabled', methods: ['POST'])]
+    public function ordersEnabled(LocalBusiness $restaurant, Request $request): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $data = json_decode($request->getContent(), true);
+        $enabled = is_array($data) && ($data['enabled'] ?? false) === true;
+
+        if ($enabled) {
+            if (!$restaurant->hasZeltyApiKey()) {
+                return new JsonResponse(['error' => 'missing_api_key'], 422);
+            }
+
+            if ($restaurant->getZeltyDeliveryFeeDishId() === null) {
+                return new JsonResponse(['error' => 'missing_delivery_fee_dish'], 422);
+            }
+
+            $this->zeltyClient->setRestaurant($restaurant);
+
+            try {
+                $exists = $this->deliveryFeeDish->exists($restaurant);
+            } catch (ExceptionInterface $e) {
+                return new JsonResponse(['error' => 'zelty_unreachable'], 502);
+            }
+
+            if (!$exists) {
+                return new JsonResponse(['error' => 'unknown_delivery_fee_dish'], 422);
+            }
+        }
+
+        $restaurant->setZeltyOrdersEnabled($enabled);
+        $this->entityManager->flush();
+
+        return new JsonResponse(['enabled' => $enabled]);
     }
 }
