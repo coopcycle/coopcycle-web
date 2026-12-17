@@ -28,7 +28,7 @@ class PriceWithTaxType extends AbstractType
         private bool $taxIncl = true)
     {}
 
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('taxExcluded', MoneyType::class, [
@@ -93,12 +93,12 @@ class PriceWithTaxType extends AbstractType
         });
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'coopcycle_price_with_tax';
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(array(
             'for_local_business_group' => false,

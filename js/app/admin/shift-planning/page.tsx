@@ -13,6 +13,7 @@ import {
   useGetHolidayRequestsQuery,
   useGetPlanningUsersQuery,
   useGetShiftActivitiesQuery,
+  useGetShiftSettingsQuery,
   useGetShiftsQuery,
 } from '../../api/slice';
 import { Shift, Uri } from '../../api/types';
@@ -31,16 +32,25 @@ import ShiftTypeFilter, {
 import ComplianceAlert from './components/ComplianceAlert';
 import ShiftSettingsModal from './components/ShiftSettingsModal';
 import GenerateScheduleButton from './components/GenerateScheduleButton';
-import AddToDispatchButton from './components/AddToDispatchButton';
 import PayrollExportButton from './components/PayrollExportButton';
 import WeekOverviewStrip from './components/WeekOverviewStrip';
 import SkillsManager from './components/SkillsManager';
 import ActivitiesManager from './components/ActivitiesManager';
 import EmployeesManager from './components/EmployeesManager';
 import PublishWeekButton from './components/PublishWeekButton';
+import TimeTrackingView from './components/TimeTrackingView';
+import ReportsView from './components/reports/ReportsView';
 import { syncWeekToUrl, weekFromParams } from './utils/weekUrl';
 
-type View = 'employee' | 'calendar' | 'type' | 'skills' | 'activities' | 'hr';
+type View =
+  | 'employee'
+  | 'calendar'
+  | 'type'
+  | 'timesheet'
+  | 'skills'
+  | 'activities'
+  | 'hr'
+  | 'reports';
 
 dayjs.extend(isoWeek);
 
@@ -171,8 +181,14 @@ const Planning = () => {
   // The week grids (employee/calendar/type) share the week navigator, the
   // week overview strip and the planning toolbar; skills/hr are standalone
   // management views
+  const { data: shiftSettings } = useGetShiftSettingsQuery();
+  const timeTrackingEnabled = !!shiftSettings?.timeTracking;
+
   const isPlanningView =
-    view === 'employee' || view === 'calendar' || view === 'type';
+    view === 'employee' ||
+    view === 'calendar' ||
+    view === 'type' ||
+    view === 'timesheet';
 
   // "Planning" covers the week grids; "Employees" groups the HR section
   // together with skills (a competency is an employee attribute) and
@@ -180,7 +196,9 @@ const Planning = () => {
   const section =
     view === 'hr' || view === 'skills' || view === 'activities'
       ? 'employees'
-      : 'planning';
+      : view === 'reports'
+        ? 'reports'
+        : 'planning';
 
   return (
     <div className="shift-planning">
@@ -201,6 +219,14 @@ const Planning = () => {
             }
             onClick={() => setView('hr')}>
             {t('SHIFT_PLANNING_NAV_EMPLOYEES')}
+          </button>
+          <button
+            type="button"
+            className={
+              section === 'reports' ? 'shift-planning__nav-link--active' : ''
+            }
+            onClick={() => setView('reports')}>
+            {t('SHIFT_PLANNING_NAV_REPORTS')}
           </button>
         </nav>
         <Space>
@@ -234,23 +260,30 @@ const Planning = () => {
                 value: 'calendar',
               },
               { label: t('SHIFT_PLANNING_VIEW_TYPE'), value: 'type' },
+              ...(timeTrackingEnabled || view === 'timesheet'
+                ? [
+                    {
+                      label: t('SHIFT_PLANNING_VIEW_TIMESHEET'),
+                      value: 'timesheet',
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>
       )}
-      {isPlanningView && (
+      {isPlanningView && view !== 'timesheet' && (
         <div className="shift-planning__toolbar">
           <Space wrap>
             <Badge count={pendingCount}>
               <Button
                 icon={<CarryOutOutlined />}
                 onClick={() => setDrawerOpen(true)}>
-                {t('SHIFT_PLANNING_HOLIDAY_REQUESTS')}
+                {t('SHIFT_PLANNING_ABSENCES')}
               </Button>
             </Badge>
             <WeekActionsMenu weekStart={weekStart} />
             <GenerateScheduleButton weekStart={weekStart} />
-            <AddToDispatchButton weekStart={weekStart} />
             <ClearWeekButton weekStart={weekStart} />
             <PublishWeekButton weekStart={weekStart} />
           </Space>
@@ -289,7 +322,9 @@ const Planning = () => {
       {view === 'skills' && <SkillsManager />}
       {view === 'activities' && <ActivitiesManager />}
       {view === 'hr' && <EmployeesManager />}
+      {view === 'reports' && <ReportsView />}
       {isPlanningView && <ComplianceAlert weekStart={weekStart} />}
+      {view === 'timesheet' && <TimeTrackingView weekStart={weekStart} />}
       {view === 'employee' && (
         <Spin spinning={isFetching}>
           <EmployeeGrid
@@ -356,6 +391,7 @@ const Planning = () => {
       <HolidayRequestsDrawer
         open={drawerOpen}
         holidayRequests={reviewHolidays}
+        users={sortedUsers}
         onClose={() => setDrawerOpen(false)}
       />
       <ShiftPresetPickerModal

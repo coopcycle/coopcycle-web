@@ -23,10 +23,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use Hashids\Hashids;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Serializer\Normalizer\ContextAwareDenormalizerInterface;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-class DeliveryNormalizer implements NormalizerInterface, ContextAwareDenormalizerInterface
+class DeliveryNormalizer implements NormalizerInterface, DenormalizerInterface
 {
     use ParseMetadataTrait;
 
@@ -47,7 +47,7 @@ class DeliveryNormalizer implements NormalizerInterface, ContextAwareDenormalize
     {
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[self::ALREADY_CALLED] = true;
 
@@ -105,7 +105,7 @@ class DeliveryNormalizer implements NormalizerInterface, ContextAwareDenormalize
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null, array $context = [])
+    public function supportsNormalization($data, $format = null, array $context = []): bool
     {
         if (isset($context[self::ALREADY_CALLED])) {
             return false;

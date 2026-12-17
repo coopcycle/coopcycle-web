@@ -209,7 +209,18 @@ class ZeltyOrderNormalizer implements NormalizerInterface
         $deliveryDishId = $order->getRestaurant()?->getZeltyDeliveryFeeDishId();
         $deliveryFee    = $this->deliveryFee($order);
 
-        if ($deliveryDishId !== null && $deliveryFee > 0) {
+        if ($deliveryFee > 0) {
+            // Zelty recomputes the total from the item prices. Leaving the fee
+            // line out while still declaring it in total() produces a payload
+            // Zelty is certain to refuse, so refuse to build it here instead:
+            // failing loudly beats pushing something known to be unacceptable.
+            if ($deliveryDishId === null) {
+                throw new \LogicException(sprintf(
+                    'Zelty order %d has a delivery fee but its restaurant has no delivery fee dish configured',
+                    $order->getId()
+                ));
+            }
+
             $items[] = [
                 'id'    => $deliveryDishId,
                 'type'  => 'dish',

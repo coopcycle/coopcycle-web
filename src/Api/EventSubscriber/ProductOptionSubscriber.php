@@ -27,7 +27,7 @@ final class ProductOptionSubscriber implements EventSubscriberInterface
     /**
      * @return array
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             KernelEvents::REQUEST => ['disableDoctrineFiter', EventPriorities::PRE_READ],

@@ -925,3 +925,616 @@ $precog-done: #35b07a;
   80%  { opacity: 1; }
   100% { opacity: 0; }
 }
+
+// ---------------------------------------------------------------------------
+// Timeline view
+//
+// The same board as the map view, read as a day: riders down the side, the
+// clock across the top. Every number here has a twin in
+// components/timeline/geometry.ts -- the two have to agree, because the layout
+// is half inline style (anything that depends on the zoom or on a task's
+// times) and half stylesheet (anything that does not).
+// ---------------------------------------------------------------------------
+
+$timeline-gutter: 220px;
+$timeline-ruler-height: 28px;
+// Kept in step with geometry.ts, which does the same arithmetic in JS.
+$timeline-lane-height: 28px;
+$timeline-block-height: 22px;
+$timeline-row-padding: 8px;
+$timeline-border: $gray-100;
+
+.dashboard__timeline {
+
+  // A stacking context of its own, so the layering inside stays inside.
+  //
+  // Everything here -- the sticky hour scale, the sticky row gutters, the now
+  // cursor, the drag ghost and its hint -- is stacked against its neighbours
+  // in this chart and means nothing outside it. Without a context to sit in
+  // they were compared against the whole page instead, and the hour scale at
+  // z-index 4 painted straight over the task modal, whose overlay carries no
+  // z-index at all on this page (see .ReactModal__Overlay in modals.scss).
+  position: relative;
+  z-index: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  // Same budget as .dashboard__content: the navbar and the toolbar above it.
+  height: calc(100vh - 2 * ($navbar-height));
+
+  background-color: $white;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    padding: 4px 12px;
+
+    border-bottom: 1px solid $timeline-border;
+    background-color: $body-bg-secondary;
+  }
+
+  &__scroll {
+    position: relative;
+    flex: 1;
+    overflow: auto;
+
+    // The pointer owns the gesture once it starts; without this a drag on a
+    // touch screen scrolls the day away instead of moving the block.
+    touch-action: pan-x pan-y;
+  }
+
+  &__grid {
+    position: relative;
+    min-width: 100%;
+  }
+
+  // -- the hour scale ------------------------------------------------------
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+
+    display: flex;
+
+    background-color: $white;
+    border-bottom: 1px solid $timeline-border;
+
+    &__gutter {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+
+      padding: 0 8px;
+
+      font-size: 11px;
+      font-weight: 600;
+      color: $dark-gray;
+
+      background-color: $white;
+      border-right: 1px solid $timeline-border;
+    }
+  }
+
+  &__ruler {
+    position: relative;
+    flex-shrink: 0;
+
+    // The line itself, full height, so the scale reads as an axis.
+    &__hour {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+
+      border-left: 1px solid $timeline-border;
+    }
+
+    // Centred on that line, so the label plainly belongs to the boundary
+    // rather than to either of the cells beside it. The white backing lets it
+    // sit over the line while the tick still shows above and below.
+    &__label {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%);
+
+      padding: 0 3px;
+
+      font-size: 10px;
+      color: $dark-gray;
+      white-space: nowrap;
+
+      background-color: $white;
+
+      // Nothing to straddle at the two ends of the chart: midnight would hang
+      // half of itself off the left edge, and the closing hour off the right.
+      &--first {
+        transform: translate(0, -50%);
+      }
+
+      &--last {
+        transform: translate(-100%, -50%);
+      }
+    }
+  }
+
+  // -- one rider -----------------------------------------------------------
+
+  &__row {
+    position: relative;
+    display: flex;
+
+    // The row's height is set inline from the same arithmetic that places the
+    // lines joining linked tasks, so the border has to live inside it or the
+    // two drift a pixel apart on every row down the chart.
+    box-sizing: border-box;
+
+    border-bottom: 1px solid $timeline-border;
+
+    &--unassigned {
+      background-color: $body-bg-secondary;
+      border-bottom: 2px solid $gray;
+    }
+
+    &__gutter {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      justify-content: center;
+
+      padding: 0 8px;
+      overflow: hidden;
+
+      background-color: inherit;
+      border-right: 1px solid $timeline-border;
+    }
+
+    // The gutter paints over the blocks scrolling under it, so it needs a
+    // colour of its own rather than the transparent default.
+    &:not(&--unassigned) &__gutter {
+      background-color: $white;
+    }
+
+    &__name {
+      display: flex;
+      align-items: center;
+
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    &__summary {
+      font-size: 11px;
+      color: $dark-gray;
+      white-space: nowrap;
+
+      &--over {
+        font-weight: 600;
+        color: $red;
+      }
+    }
+
+    &__body {
+      position: relative;
+      flex-shrink: 0;
+
+      // One line an hour, at whatever the current zoom makes an hour wide.
+      background-image: repeating-linear-gradient(
+        to right,
+        $timeline-border 0,
+        $timeline-border 1px,
+        transparent 1px,
+        transparent var(--timeline-px-per-hour, 72px)
+      );
+    }
+  }
+
+  // -- rostered hours, behind the work -------------------------------------
+
+  &__shifts {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    pointer-events: none;
+  }
+
+  &__shift {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+
+    opacity: .18;
+    pointer-events: auto;
+  }
+
+  // -- a task --------------------------------------------------------------
+
+  &__block {
+    position: absolute;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    height: $timeline-block-height;
+
+    overflow: hidden;
+
+    font-size: 10px;
+    line-height: $timeline-block-height;
+    white-space: nowrap;
+
+    cursor: grab;
+    user-select: none;
+
+    background-color: $light-gray;
+    border: 1px solid $gray;
+    border-left-width: 3px;
+    border-radius: 3px;
+
+    &:hover {
+      border-color: $main-blue;
+    }
+
+    &--selected {
+      outline: 2px solid $main-blue;
+      outline-offset: 1px;
+    }
+
+    &--doing {
+      background-color: lighten($main-blue, 40%);
+    }
+
+    &--done {
+      background-color: lighten($green, 65%);
+      color: $dark-gray;
+    }
+
+    &--failed,
+    &--cancelled {
+      background-color: $light-red;
+      color: $dark-gray;
+      cursor: default;
+    }
+
+    &--cancelled &__label {
+      text-decoration: line-through;
+    }
+
+    // Reaching past the hours on screen: pulled back to the edge and flagged,
+    // rather than disappearing.
+    &--clipped-start {
+      border-left-style: dashed;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    &--clipped-end {
+      border-right-style: dashed;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    &--loading {
+      opacity: .5;
+      cursor: progress;
+    }
+
+    &__label {
+      flex: 1;
+      padding: 0 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    &__handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+
+      cursor: ew-resize;
+
+      &--start {
+        left: 0;
+      }
+
+      &--end {
+        right: 0;
+      }
+
+      // The painted strip is 6px; the grab area reaches a little further, so
+      // the edge is catchable without the block itself looking chunky.
+      &::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        right: -3px;
+        bottom: -2px;
+        left: -3px;
+      }
+    }
+
+    &:hover &__handle {
+      background-color: rgba(0, 0, 0, .12);
+    }
+  }
+
+  // -- a tour --------------------------------------------------------------
+
+  &__tour {
+    position: absolute;
+    z-index: 1;
+
+    height: $timeline-block-height;
+
+    user-select: none;
+
+    &--draggable {
+      cursor: grab;
+    }
+
+    &__line {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+
+      border-top: 2px dotted $dark-gray;
+    }
+
+    &__name {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    // One dot a stop, on the line, at its own time.
+    &__stop {
+      position: absolute;
+      top: 50%;
+
+      width: 8px;
+      height: 8px;
+      margin-top: -4px;
+      margin-left: -4px;
+
+      background-color: $dark-gray;
+      border: 1px solid $white;
+      border-radius: 50%;
+
+      &--pickup {
+        border-radius: 1px;
+      }
+
+      &--done {
+        opacity: .5;
+      }
+
+      &--failed,
+      &--cancelled {
+        background-color: $red !important;
+      }
+    }
+  }
+
+  // -- what belongs with what ----------------------------------------------
+
+  // The rows, as one block, so the lines drawn over them have something to
+  // measure against.
+  &__rows {
+    position: relative;
+  }
+
+  &__links {
+    position: absolute;
+    z-index: 0;
+
+    overflow: visible;
+
+    // Under the blocks and deaf to the pointer: a hint about the work, never
+    // something between a dispatcher and the thing they are reaching for.
+    pointer-events: none;
+
+    &__line {
+      fill: none;
+      stroke: $gray-300;
+      stroke-width: 1;
+      // The corners of the dogleg, so a connector reads as one run of line
+      // rather than as three segments that happen to meet.
+      stroke-linejoin: round;
+    }
+
+    &__arrow {
+      fill: $gray-300;
+      stroke: none;
+    }
+
+    // Selection colours the whole connector at once -- line and arrowhead are
+    // two elements but one mark, and a blue line ending in a grey head is just
+    // confusing.
+    &--selected &__line {
+      stroke: $main-blue;
+      stroke-width: 2;
+    }
+
+    &--selected &__arrow {
+      fill: $main-blue;
+    }
+  }
+
+  // -- locked ----------------------------------------------------------------
+
+  // The blocks are still clickable -- that is the whole point of the lock --
+  // so they keep a pointer cursor and lose only the grab hand. The resize
+  // handles are not rendered at all while locked, so there is nothing to undo
+  // about their cursor.
+  &--locked &__block,
+  &--locked &__tour {
+    cursor: pointer;
+  }
+
+  // -- the gesture in flight -----------------------------------------------
+
+  // Grabbing holds for the whole timeline, not just the block: the pointer is
+  // captured, so it keeps the gesture wherever on the page it travels.
+  &--dragging,
+  &--dragging &__block,
+  &--dragging &__tour {
+    cursor: grabbing;
+  }
+
+  // What is being moved stays where the store says it is, faded. The ghost
+  // says where it is going; the two together say how far.
+  &__block--dragging,
+  &__tour--dragging {
+    opacity: .3;
+  }
+
+  &__ghost {
+    position: absolute;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    height: $timeline-block-height;
+
+    font-size: 10px;
+    line-height: $timeline-block-height;
+    white-space: nowrap;
+
+    // It sits directly under the pointer for the whole gesture, and the row
+    // being hovered is read out of the document with elementFromPoint.
+    pointer-events: none;
+
+    background-color: rgba($main-blue, .2);
+    border: 1px dashed $main-blue;
+    border-radius: 3px;
+
+    &__label {
+      padding: 0 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    // A tour keeps its own shape: the line and its stops, not a bar.
+    &--tour {
+      overflow: visible;
+      background-color: transparent;
+      border: none;
+    }
+
+    &--tour &__label {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      padding: 0;
+      font-weight: 600;
+      color: $main-blue;
+    }
+
+    &__line {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+
+      border-top: 2px dotted $main-blue;
+    }
+
+    &__stop {
+      position: absolute;
+      top: 50%;
+
+      width: 8px;
+      height: 8px;
+      margin-top: -4px;
+      margin-left: -4px;
+
+      background-color: $main-blue;
+      border: 1px solid $white;
+      border-radius: 50%;
+    }
+  }
+
+  // -- where the day has got to --------------------------------------------
+
+  &__now {
+    position: absolute;
+    top: $timeline-ruler-height;
+    bottom: 0;
+    z-index: 2;
+
+    width: 1px;
+
+    background-color: $red;
+    pointer-events: none;
+  }
+
+  // The times a gesture is about to commit to, pinned in the corner so they
+  // stay readable wherever on the day the pointer is.
+  &__drag-hint {
+    position: sticky;
+    bottom: 12px;
+    left: 12px;
+    z-index: 5;
+
+    width: fit-content;
+    padding: 2px 8px;
+
+    font-size: 12px;
+    color: $white;
+    white-space: nowrap;
+
+    background-color: rgba(0, 0, 0, .75);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+}
+
+// -- the roster chips beside a rider's name -------------------------------
+
+.shift-indicator {
+  // Deliberately still allowed to wrap. Four chips fit on one line at the
+  // width the panel usually has, but the panel is resizable and the names are
+  // not all the same length, so a narrow one should fold rather than push the
+  // vehicle and trailer badges out of the header.
+  &__more {
+    color: $white;
+    cursor: pointer;
+    background-color: $dark-gray;
+  }
+
+  // One shift a line, in order, each with what it is for. The popover is
+  // where there is finally room to say so in words rather than by colour.
+  &__all {
+    &__row {
+      display: flex;
+      align-items: center;
+
+      + .shift-indicator__all__row {
+        margin-top: 4px;
+      }
+    }
+  }
+}

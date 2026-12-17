@@ -342,8 +342,13 @@ class LocalBusiness extends BaseLocalBusiness implements
 
     /**
      * Kill switch to stop sending orders to Zelty, without losing the API key setup.
+     *
+     * Off until an admin turns it on: enabling goes through a check that the
+     * restaurant has a delivery fee dish Zelty recognises, and a restaurant
+     * that starts pushing the moment an API key is saved never passes through
+     * it. Restaurants that predate this default keep whatever they have.
      */
-    protected bool $zeltyOrdersEnabled = true;
+    protected bool $zeltyOrdersEnabled = false;
 
     protected $dayOfWeekAddresses;
 

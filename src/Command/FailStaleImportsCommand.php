@@ -7,6 +7,7 @@ use AppBundle\Import\ImportHandlerInterface;
 use AppBundle\Import\ImportRegistry;
 use AppBundle\Service\ImportStatusManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -29,6 +30,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Meant to be run periodically.
  */
+#[AsCommand(name: 'coopcycle:imports:fail-stale', description: 'Fails the imports left unfinished by a worker that is gone', aliases: ['coopcycle:deliveries:fail-stale-imports'])]
 class FailStaleImportsCommand extends Command
 {
     private const DEFAULT_MINUTES = 60;
@@ -50,13 +52,9 @@ class FailStaleImportsCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:imports:fail-stale')
-            // The old name, which the deployments' cron entries still call
-            ->setAliases(['coopcycle:deliveries:fail-stale-imports'])
-            ->setDescription('Fails the imports left unfinished by a worker that is gone')
             ->addOption(
                 'older-than',
                 null,

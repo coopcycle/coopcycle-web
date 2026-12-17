@@ -23,6 +23,7 @@ order.fulfillment_methods.empty: Cet établissement est actuellement indisponibl
 delivery.price.error.priceCalculation: Le prix de la course n'a pas pu être calculé.
 
 delivery.tasks.unexpectedCount: La entrega debe consistir en dos tareas.
+delivery.tasks.address.notBlank: Veuillez sélectionner une adresse dans la liste.
 delivery.tasks.pickupAfterDropoff: La date de dépôt doit être postérieure à la date de retrait.
 
 delivery.check.notValid: Votre demande n'est pas réalisable
@@ -92,3 +93,10 @@ marketing.campaign.field.scheduledAt.in_the_past: Choisissez une date future.
 gift_card.purchase.recipientEmail.mismatch: Les deux adresses e-mail doivent être identiques.
 subcontracting.share_percent.required: Indiquez la part versée à la coopérative.
 subcontracting.contractor.store.unique: Cette boutique est déjà utilisée par une autre coopérative.
+
+user.edit.email.guest_customer_exists: >-
+  Cette adresse e-mail appartient déjà à un client ayant commandé en tant
+  qu'invité, sans compte. Voir ci-dessous pour le fusionner avec ce compte.
+
+form.store.cyke_task_types.empty: Sélectionnez au moins un point à envoyer à Cyke
+form.store.cyke_time_slot.invalid: 'Cette valeur doit respecter le format d''horaires d''ouverture de schema.org, par ex. « Mo-Fr 09:00-18:00, Sa 09:00-16:00 »'

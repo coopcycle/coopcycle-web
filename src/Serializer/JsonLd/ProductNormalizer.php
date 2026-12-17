@@ -11,7 +11,7 @@ use Sylius\Component\Product\Resolver\ProductVariantResolverInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelperInterface;
 use Liip\ImagineBundle\Service\FilterService;
 
 class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
@@ -19,7 +19,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
     public function __construct(
         private ItemNormalizer $normalizer,
         private ProductVariantResolverInterface $variantResolver,
-        private UploaderHelper $uploaderHelper,
+        private UploaderHelperInterface $uploaderHelper,
         private FilterService $imagineFilter)
     {
     }
@@ -42,7 +42,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return null;
     }
 
-    public function normalize($object, $format = null, array $context = array())
+    public function normalize($object, $format = null, array $context = array()): array|bool|string|int|float|null|\ArrayObject
     {
         $context[AbstractObjectNormalizer::SKIP_NULL_VALUES] = true;
 
@@ -80,7 +80,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return $data;
     }
 
-    public function supportsNormalization($data, $format = null)
+    public function supportsNormalization($data, $format = null): bool
     {
         return $this->normalizer->supportsNormalization($data, $format) && $data instanceof ProductInterface;
     }
@@ -90,7 +90,7 @@ class ProductNormalizer implements NormalizerInterface, DenormalizerInterface
         return [];
     }
 
-    public function supportsDenormalization($data, $type, $format = null)
+    public function supportsDenormalization($data, $type, $format = null): bool
     {
         return false;
     }

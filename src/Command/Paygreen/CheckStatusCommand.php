@@ -8,6 +8,7 @@ use AppBundle\Service\PaygreenManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Paygreen\Sdk\Payment\V3\Client as PaygreenClient;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'coopcycle:paygreen:check-status', description: 'Check payment status Paygreen orders')]
 class CheckStatusCommand extends Command
 {
     /**
@@ -31,11 +33,9 @@ class CheckStatusCommand extends Command
         parent::__construct();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
-            ->setName('coopcycle:paygreen:check-status')
-            ->setDescription('Check payment status Paygreen orders')
             ->addOption(
                 'start',
                 null,
@@ -59,7 +59,7 @@ class CheckStatusCommand extends Command
     /**
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $start = $input->getOption('start');
         $end = $input->getOption('end');
@@ -115,6 +115,6 @@ class CheckStatusCommand extends Command
 
         $table->render();
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

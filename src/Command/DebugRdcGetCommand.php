@@ -3,6 +3,7 @@
 namespace AppBundle\Command;
 
 use AppBundle\Integration\Rdc\Api\RdcClientFactory;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -10,6 +11,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+#[AsCommand(name: 'debug:rdc-get', description: 'Debug: GET a remote URL via RdcClient and output headers and body')]
 class DebugRdcGetCommand extends Command
 {
     public function __construct(
@@ -22,8 +24,6 @@ class DebugRdcGetCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('debug:rdc-get')
-            ->setDescription('Debug: GET a remote URL via RdcClient and output headers and body')
             ->addArgument('url', InputArgument::REQUIRED, 'The remote URL to GET')
             ->addOption('connection', 'c', InputOption::VALUE_REQUIRED, 'The RDC connection to GET with, e.g. BOL.MEMBER.NOWASTEPHARMA');
     }
