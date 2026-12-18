@@ -1838,6 +1838,7 @@ basics.more: Más
 adminDashboard.invoicing.title: Facturación
 adminDashboard.invoicing.help: "Preparar facturas"
 adminDashboard.invoicing.line_item.order_number: "Pedido #%number%"
+adminDashboard.invoicing.line_item.contractor_order_number: "Su ref. %number%"
 form.settings.on_demand_delivery_product_name.label: "Nombre del producto"
 form.settings.on_demand_delivery_product_name.help: "El nombre que aparecerá en el resumen del pedido y en la factura"
 form.settings.accounting_account.label: "Código contable"

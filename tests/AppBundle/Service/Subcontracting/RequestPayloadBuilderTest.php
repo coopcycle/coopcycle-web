@@ -10,8 +10,11 @@ use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Package;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Subcontracting\SubcontractRequest;
+use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Task;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
+use AppBundle\Utils\Barcode\BarcodeUtils;
 use libphonenumber\PhoneNumberUtil;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -34,7 +37,8 @@ class RequestPayloadBuilderTest extends TestCase
           "name": "Acme"
         },
         "before": "2026-12-07T11:00:00+01:00",
-        "comments": "Ring twice"
+        "comments": "Ring twice",
+        "barcodes": ["676702A118076", "6767005198076"]
       },
       {
         "ref": "a.coopcycle.org/tasks/2",
@@ -49,10 +53,22 @@ class RequestPayloadBuilderTest extends TestCase
         "after": "2026-12-07T11:00:00+01:00",
         "before": "2026-12-07T12:00:00+01:00",
         "packages": [{ "name": "SMALL", "quantity": 2 }],
-        "weight": 3000
+        "weight": 3000,
+        "barcodes": ["676702A128076", "676702A12P7U18076", "676702A12P7U28076", "DBS-0042"]
       }
     ]
     JSON;
+
+    protected function setUp(): void
+    {
+        // Our labels carry our number
+        BarcodeUtils::init('coopcycle', 'salt', 42);
+    }
+
+    protected function tearDown(): void
+    {
+        BarcodeUtils::init('', '');
+    }
 
     public function testBuildsTheRequestFromOurTasks(): void
     {
@@ -61,6 +77,8 @@ class RequestPayloadBuilderTest extends TestCase
         $pickup->getAddress()->setName('Acme');
         $pickup->setBefore(new \DateTime('2026-12-07 11:00:00'));
         $pickup->setComments('Ring twice');
+        // It came to us from another coop, with its labels
+        $pickup->setMetadata(SubcontractRequest::TASK_BARCODES_METADATA, ['6767005198076']);
 
         $dropoff = $this->createTask(2, Task::TYPE_DROPOFF, '48, Rue de Rivoli Paris', '75004', 48.857127, 2.354766);
         $dropoff->getAddress()->setContactName('John Doe');
@@ -72,10 +90,19 @@ class RequestPayloadBuilderTest extends TestCase
         $small = new Package();
         $small->setName('SMALL');
         $dropoff->setQuantityForPackage($small, 2);
+        (new \ReflectionProperty(Task\Package::class, 'id'))->setValue($dropoff->getPackages()->first(), 7);
+        // The carrier's label
+        $dropoff->setMetadata('barcode', 'DBS-0042');
+
+        $delivery = Delivery::createWithTasks($pickup, $dropoff);
+        $delivery->setExternalReference('DBS-0042');
+        $order = new Order();
+        $order->setNumber('17W');
+        $delivery->setOrder($order);
 
         $subcontract = Subcontract::create(
             (new Subcontractor())->setName('Coop B'),
-            Delivery::createWithTasks($pickup, $dropoff),
+            $delivery,
             [$pickup, $dropoff],
             800,
             ['a.coopcycle.org'],
@@ -94,6 +121,8 @@ class RequestPayloadBuilderTest extends TestCase
         $this->assertSame(800, $payload['price']);
         $this->assertSame('EUR', $payload['currency']);
         $this->assertSame('2026-12-07T09:30:00+01:00', $payload['expiresAt']);
+        $this->assertSame('17W', $payload['orderNumber']);
+        $this->assertSame('DBS-0042', $payload['externalReference']);
         $this->assertEquals(json_decode(self::EXPECTED_TASKS, true), $payload['tasks']);
     }
 

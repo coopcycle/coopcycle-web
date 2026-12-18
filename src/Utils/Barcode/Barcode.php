@@ -12,9 +12,18 @@ final class Barcode {
         private readonly ?int   $entity_type = null,
         private readonly ?int   $entity_id = null,
         private readonly ?int   $package_task_id = null,
-        private readonly ?int   $package_task_index = null
+        private readonly ?int   $package_task_index = null,
+        private readonly ?int   $instance = null
     )
     { }
+
+    /**
+     * The number of the instance that printed it, see BarcodeUtils::getInstance()
+     */
+    public function getInstance(): ?int
+    {
+        return $this->instance;
+    }
 
     public function isContainsPackages(): bool
     {

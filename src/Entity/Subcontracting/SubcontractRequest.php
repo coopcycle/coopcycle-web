@@ -114,6 +114,17 @@ class SubcontractRequest
 
     public const TASK_REF_METADATA = 'subcontract_ref';
 
+    /**
+     * The labels on the contractor's parcels: its own and its carrier's.
+     * Our couriers scan them, see TaskRepository::findByBarcode().
+     */
+    public const TASK_BARCODES_METADATA = 'contractor_barcodes';
+
+    /**
+     * The contractor's order number, on the delivery: its reference on our invoices.
+     */
+    public const DELIVERY_ORDER_NUMBER_METADATA = 'contractor_order_number';
+
     #[Groups(['subcontract_request'])]
     private ?int $id = null;
 

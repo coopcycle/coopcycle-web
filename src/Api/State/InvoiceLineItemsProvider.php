@@ -2,6 +2,7 @@
 
 namespace AppBundle\Api\State;
 
+use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use ApiPlatform\State\Pagination\PaginatorInterface;
@@ -265,6 +266,14 @@ final class InvoiceLineItemsProvider implements ProviderInterface
                     $item->getQuantity()
                 );
             }
+        }
+
+        // A delivery we do for a contractor coop: the invoice tells it which of its orders this is
+        $contractorOrderNumber = $delivery?->getMetadata()[SubcontractRequest::DELIVERY_ORDER_NUMBER_METADATA] ?? null;
+        if (count($descriptionParts) > 0 && is_string($contractorOrderNumber) && '' !== $contractorOrderNumber) {
+            $descriptionParts[] = $this->translator->trans('adminDashboard.invoicing.line_item.contractor_order_number', [
+                '%number%' => $contractorOrderNumber,
+            ], 'messages');
         }
 
         if (count($descriptionParts) > 0) {

@@ -2102,6 +2102,8 @@ services:
     arguments:
       $appName: '%env(COOPCYCLE_APP_NAME)%'
       $salt: '%env(APP_SECRET)%'
+      $instance: '%env(default::BARCODE_INSTANCE_ID)%'
+      $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
     tags:
       - { name: kernel.event_subscriber }
 

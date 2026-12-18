@@ -129,15 +129,25 @@ class TaskRepository extends EntityRepository
     {
         $barcode = BarcodeUtils::parse($barcode);
 
-        if ($barcode->isInternal() && $barcode->getEntityType() === Barcode::TYPE_TASK) {
+        if (BarcodeUtils::isOurs($barcode) && $barcode->getEntityType() === Barcode::TYPE_TASK) {
             return $this->find($barcode->getEntityId());
+        }
+
+        // A label of the contractor coop, or of its carrier, on a task we do for it:
+        // the id in another instance's label is not one of our tasks
+        $conn = $this->getEntityManager()->getConnection();
+        $id = $conn->executeQuery(
+            "SELECT id FROM task WHERE (metadata->'contractor_barcodes')::jsonb @> to_jsonb(CAST(:barcode AS text)) ORDER BY id DESC LIMIT 1",
+            ['barcode' => $barcode->getRawBarcode()]
+        )->fetchOne();
+        if ($id) {
+            return $this->find($id);
         }
 
         /* TODO: I'm using raw sql here, but doctrine doesn't support json fields and i don't
                  want to install doctrine json functions just for this
             @see https://github.com/ScientaNL/DoctrineJsonFunctions
         */
-        $conn = $this->getEntityManager()->getConnection();
         $sql = "SELECT id FROM task WHERE metadata->>'barcode' = :barcode";
         $stmt = $conn->prepare($sql);
         $id = $stmt->executeQuery(['barcode' => $barcode->getRawBarcode()])->fetchOne();

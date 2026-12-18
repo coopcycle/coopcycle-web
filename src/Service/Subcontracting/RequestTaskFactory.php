@@ -52,6 +52,10 @@ class RequestTaskFactory
         $task->setBefore($this->parseDate($data['before']));
         $task->setMetadata(SubcontractRequest::TASK_REF_METADATA, $data['ref']);
 
+        if (!empty($data['barcodes'])) {
+            $task->setMetadata(SubcontractRequest::TASK_BARCODES_METADATA, array_values($data['barcodes']));
+        }
+
         if (!empty($data['after'])) {
             $task->setAfter($this->parseDate($data['after']));
         }

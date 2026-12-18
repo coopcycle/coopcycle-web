@@ -57,6 +57,7 @@ class RequestAccepter
 
         $delivery = Delivery::createWithTasks(...$this->taskFactory->createTasks($request));
         $store->addDelivery($delivery);
+        $this->setReferences($delivery, $request);
         $this->deliveryManager->calculateRoute($delivery);
 
         $request->accept($delivery);
@@ -75,6 +76,24 @@ class RequestAccepter
         ]);
 
         return true;
+    }
+
+    /**
+     * The delivery keeps the references of the system it came from, so it
+     * can be searched for and passed on down a chain, and the contractor's
+     * order number, so our invoices tell it which of its orders they are for.
+     */
+    private function setReferences(Delivery $delivery, SubcontractRequest $request): void
+    {
+        $payload = $request->getPayload();
+
+        if (!empty($payload['externalReference'])) {
+            $delivery->setExternalReference($payload['externalReference']);
+        }
+
+        if (!empty($payload['orderNumber'])) {
+            $delivery->setMetadata(SubcontractRequest::DELIVERY_ORDER_NUMBER_METADATA, $payload['orderNumber']);
+        }
     }
 
     /**

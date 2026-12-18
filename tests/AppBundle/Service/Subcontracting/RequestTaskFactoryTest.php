@@ -77,6 +77,7 @@ class RequestTaskFactoryTest extends TestCase
                     ['name' => 'PALLET', 'quantity' => 1],
                 ],
                 'weight' => 3000,
+                'barcodes' => ['676702A128076', 'DBS-0042'],
             ],
         ]));
 
@@ -95,6 +96,8 @@ class RequestTaskFactoryTest extends TestCase
         $this->assertEquals(new \DateTime('2026-12-07T12:00:00+01:00'), $dropoff->getBefore());
         $this->assertSame(date_default_timezone_get(), $dropoff->getBefore()->getTimezone()->getName());
         $this->assertSame(3000, $dropoff->getWeight());
+        // Our couriers scan the contractor's labels
+        $this->assertSame(['676702A128076', 'DBS-0042'], $dropoff->getMetadata()['contractor_barcodes']);
 
         $this->assertCount(1, $dropoff->getPackages());
         $this->assertSame('SMALL', $dropoff->getPackages()->first()->getPackage()->getName());

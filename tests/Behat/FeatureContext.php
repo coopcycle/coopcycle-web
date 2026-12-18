@@ -1957,6 +1957,31 @@ class FeatureContext implements Context, SnippetAcceptingContext
         Assert::assertSame($total, $request->getDelivery()->getOrder()->getTotal());
     }
 
+    #[Then('the subcontract request :remoteId has a delivery for order :orderNumber with the reference :reference')]
+    public function assertSubcontractRequestReferences(string $remoteId, string $orderNumber, string $reference): void
+    {
+        $this->entityManager->clear();
+
+        /** @var ?SubcontractRequest $request */
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['remoteId' => $remoteId]);
+
+        Assert::assertSame($reference, $request->getDelivery()->getExternalReference());
+        Assert::assertSame($orderNumber, $request->getDelivery()->getMetadata()[SubcontractRequest::DELIVERY_ORDER_NUMBER_METADATA] ?? null);
+    }
+
+    #[Then('scanning :barcode finds the dropoff of the subcontract request :remoteId')]
+    public function assertScanFindsSubcontractRequestDropoff(string $barcode, string $remoteId): void
+    {
+        $this->entityManager->clear();
+
+        /** @var ?SubcontractRequest $request */
+        $request = $this->entityManager->getRepository(SubcontractRequest::class)->findOneBy(['remoteId' => $remoteId]);
+        $task = $this->entityManager->getRepository(Task::class)->findByBarcode($barcode);
+
+        Assert::assertNotNull($task);
+        Assert::assertSame($request->getDelivery()->getDropoff()->getId(), $task->getId());
+    }
+
     #[Given('the pickup of the subcontract request :remoteId is done')]
     public function markSubcontractRequestPickupDone(string $remoteId): void
     {

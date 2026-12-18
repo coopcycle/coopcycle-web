@@ -296,6 +296,8 @@ Feature: Subcontracting
         "price": 1000,
         "currency": "EUR",
         "expiresAt": "2026-12-07T09:30:00+01:00",
+        "orderNumber": "17W",
+        "externalReference": "DBS-0042",
         "tasks": [
           {
             "ref": "a.coopcycle.org/tasks/1",
@@ -317,7 +319,8 @@ Feature: Subcontracting
             },
             "after": "2026-12-07T11:00:00+01:00",
             "before": "2026-12-07T12:00:00+01:00",
-            "comments": "Code 1234"
+            "comments": "Code 1234",
+            "barcodes": ["6767005118076", "DBS-0042"]
           }
         ]
       }
@@ -373,6 +376,10 @@ Feature: Subcontracting
     And the JSON node "state" should be equal to "accepted"
     And the JSON node "tasks" should have 2 elements
     And the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" has a delivery with an order total of 1200
+    And the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01" has a delivery for order "17W" with the reference "DBS-0042"
+    # The contractor's label for its task 1 is not our task 1
+    And scanning "6767005118076" finds the dropoff of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01"
+    And scanning "DBS-0042" finds the dropoff of the subcontract request "0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01"
     When I add "Accept" header equal to "application/ld+json"
     And the user "dispatcher" sends a "POST" request to "/api/subcontracting/requests/1/accept"
     Then the response status code should be 409

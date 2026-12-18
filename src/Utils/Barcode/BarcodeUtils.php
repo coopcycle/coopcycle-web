@@ -7,21 +7,50 @@ use AppBundle\Entity\Task\Package;
 
 class BarcodeUtils {
 
-    const WITHOUT_PACKAGE = '6767%03d%d%d8076';
-    const WITH_PACKAGE =    '6767%03d%d%dP%dU%d8076';
+    // The instance is 3 hexadecimal digits, upper case: 002 to FFF
+    const WITHOUT_PACKAGE = '6767%03X%d%d8076';
+    const WITH_PACKAGE =    '6767%03X%d%dP%dU%d8076';
+
+    /**
+     * Printed by every instance before each had its own number: still ours
+     * wherever it is scanned, so labels printed before keep working
+     */
+    public const LEGACY_INSTANCE = 1;
 
     private static string $appName = "";
     private static string $salt = "";
+    private static int $instance = self::LEGACY_INSTANCE;
 
-    public static function init(string $appName, string $salt): void {
+    public static function init(string $appName, string $salt, int $instance = self::LEGACY_INSTANCE): void {
         self::$appName = $appName;
         self::$salt = $salt;
+        self::$instance = $instance;
+    }
+
+    /**
+     * The number of this instance in its labels, printed in hexadecimal.
+     * Instances that subcontract to each other each have their own, so they
+     * can tell their labels apart.
+     */
+    public static function getInstance(): int
+    {
+        return self::$instance;
+    }
+
+    /**
+     * Printed by this instance: its id is one of our tasks.
+     * A label of another instance names one of its own tasks, not ours.
+     */
+    public static function isOurs(Barcode $barcode): bool
+    {
+        return $barcode->isInternal()
+            && in_array($barcode->getInstance(), [self::$instance, self::LEGACY_INSTANCE], true);
     }
 
     public static function parse(string $barcode): Barcode {
         $matches = [];
         if (!preg_match(
-            '/6767(?<instance>[0-9]{3})(?<entity>[1-2])(?<id>[0-9]+)(P(?<package>[0-9]+))?(U(?<unit>[0-9]+))?8076/',
+            '/6767(?<instance>[0-9A-Fa-f]{3})(?<entity>[1-2])(?<id>[0-9]+)(P(?<package>[0-9]+))?(U(?<unit>[0-9]+))?8076/',
             $barcode,
             $matches,
             PREG_OFFSET_CAPTURE
@@ -32,7 +61,8 @@ class BarcodeUtils {
             $matches['entity'][0],
             $matches['id'][0],
             $matches['package'][0] ?? null,
-            $matches['unit'][0] ?? null
+            $matches['unit'][0] ?? null,
+            hexdec($matches['instance'][0])
         );
     }
 
@@ -54,7 +84,7 @@ class BarcodeUtils {
     {
         return sprintf(
             self::WITHOUT_PACKAGE,
-            1, //TODO: Dynamicly get instance
+            self::$instance,
             Barcode::TYPE_TASK, $task->getId()
         );
     }
@@ -120,7 +150,7 @@ class BarcodeUtils {
         return array_map(
             fn(int $index) => self::parse(sprintf(
                 self::WITH_PACKAGE,
-                1, // TODO: Dynamic instance
+                self::$instance,
                 Barcode::TYPE_TASK,
                 $taskId,
                 $packageId,

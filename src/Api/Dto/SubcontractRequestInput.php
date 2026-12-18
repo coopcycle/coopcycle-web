@@ -39,6 +39,18 @@ final class SubcontractRequestInput
     #[Assert\NotNull]
     public ?\DateTimeImmutable $expiresAt = null;
 
+    /**
+     * The contractor's order number, for our invoices.
+     */
+    #[Assert\Length(max: 255)]
+    public ?string $orderNumber = null;
+
+    /**
+     * The reference of the delivery in the system it came from (a carrier, RDC…).
+     */
+    #[Assert\Length(max: 255)]
+    public ?string $externalReference = null;
+
     #[Assert\Count(min: 2)]
     #[Assert\All([
         new Assert\Collection(
@@ -70,6 +82,10 @@ final class SubcontractRequestInput
                     ]),
                 ]),
                 'weight' => new Assert\Optional([new Assert\Type('integer'), new Assert\PositiveOrZero()]),
+                'barcodes' => new Assert\Optional([
+                    new Assert\Type('array'),
+                    new Assert\All([new Assert\NotBlank(), new Assert\Type('string'), new Assert\Length(max: 255)]),
+                ]),
             ],
             allowExtraFields: true,
         ),
@@ -102,6 +118,8 @@ final class SubcontractRequestInput
             'price' => $this->price,
             'currency' => $this->currency,
             'expiresAt' => $this->expiresAt?->format(\DateTimeInterface::ATOM),
+            'orderNumber' => $this->orderNumber,
+            'externalReference' => $this->externalReference,
             'tasks' => $this->tasks,
         ];
     }
