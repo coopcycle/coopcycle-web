@@ -149,6 +149,37 @@ class SubcontractSenderTest extends TestCase
         $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
     }
 
+    public function testADeliveryWithAnAddressToReviewIsNotHandedOver(): void
+    {
+        $delivery = $this->createDelivery(1000);
+        $this->reportAddressToReview($delivery->getDropoff());
+
+        $this->expectException(SubcontractNotAllowedException::class);
+        $this->expectExceptionMessage('has an address to review');
+
+        $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
+    }
+
+    public function testADeliveryWhoseAddressWasReviewedIsHandedOver(): void
+    {
+        $delivery = $this->createDelivery(1000);
+        $this->reportAddressToReview($delivery->getDropoff())->setStatus(Incident::STATUS_CLOSED);
+
+        $subcontract = $this->createSender()->send($delivery, $this->createSubcontractor(), new \DateTimeImmutable());
+
+        $this->assertSame(800, $subcontract->getPrice());
+    }
+
+    private function reportAddressToReview(Task $task): Incident
+    {
+        $incident = new Incident();
+        $incident->setTask($task);
+        $incident->setFailureReasonCode('ADDRESS_REVIEW_NEEDED');
+        $task->getIncidents()->add($incident);
+
+        return $incident;
+    }
+
     public function testADeliveryWeDoForAContractorGoesFurtherWithItsChain(): void
     {
         $request = $this->createRequest(['z.coopcycle.org']);

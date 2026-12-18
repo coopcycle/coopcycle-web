@@ -2708,6 +2708,7 @@ subcontracting.send.error.same_instance: "%subcontractor% is this platform: a de
 subcontracting.send.error.loop: "This delivery came to us through %subcontractor%: it can't be sent back to them."
 subcontracting.send.error.already_handed_over: "This delivery is already sent to a subcontractor."
 subcontracting.send.error.started: "Only a delivery whose tasks are all unassigned and to do can be sent."
+subcontracting.send.error.address_review: "This delivery has an address to review: fix it and close the incident first, it can't be changed once sent."
 subcontracting.send.error.unpriced: "Not sent to %subcontractor%: the delivery has no price. An incident was opened on its pickup."
 subcontracting.release.error.picked_up: "This delivery is already picked up: it can't be given back to %contractor%."
 subcontracting.release.error.not_accepted: "This delivery is no longer done for %contractor%."

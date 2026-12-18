@@ -2063,6 +2063,7 @@ subcontracting.send.error.same_instance: "%subcontractor% es esta plataforma: un
 subcontracting.send.error.loop: "Esta entrega nos llegó a través de %subcontractor%: no se le puede devolver."
 subcontracting.send.error.already_handed_over: "Esta entrega ya se ha confiado a un subcontratista."
 subcontracting.send.error.started: "Solo se puede enviar una entrega cuyas tareas estén todas sin asignar y por hacer."
+subcontracting.send.error.address_review: "Esta entrega tiene una dirección que revisar: corríjala y cierre la incidencia primero, no se podrá cambiar una vez enviada."
 subcontracting.send.error.unpriced: "No enviada a %subcontractor%: la entrega no tiene precio. Se abrió una incidencia en su recogida."
 subcontracting.release.error.picked_up: "Esta entrega ya se ha recogido: no se puede devolver a %contractor%."
 subcontracting.release.error.not_accepted: "Esta entrega ya no se hace para %contractor%."

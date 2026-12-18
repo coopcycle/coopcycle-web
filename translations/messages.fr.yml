@@ -2654,6 +2654,7 @@ subcontracting.send.error.same_instance: "%subcontractor% est cette plateforme :
 subcontracting.send.error.loop: "Cette livraison nous vient de %subcontractor% : elle ne peut pas lui être renvoyée."
 subcontracting.send.error.already_handed_over: "Cette livraison est déjà envoyée à un sous-traitant."
 subcontracting.send.error.started: "Seule une livraison dont toutes les tâches sont non assignées et à faire peut être envoyée."
+subcontracting.send.error.address_review: "Cette livraison a une adresse à vérifier : corrigez-la et fermez l'incident d'abord, elle ne pourra plus être modifiée une fois envoyée."
 subcontracting.send.error.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Un incident a été ouvert sur son retrait."
 subcontracting.release.error.picked_up: "Cette livraison est déjà récupérée : elle ne peut plus être rendue à %contractor%."
 subcontracting.release.error.not_accepted: "Cette livraison n'est plus faite pour %contractor%."

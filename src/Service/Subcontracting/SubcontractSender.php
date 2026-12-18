@@ -33,6 +33,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class SubcontractSender
 {
+    /**
+     * The incident opened when an address could not be geocoded, see failure_reasons.yml
+     */
+    private const ADDRESS_REVIEW_NEEDED = 'ADDRESS_REVIEW_NEEDED';
+
     public const UNPRICED_FAILURE_REASON = 'PRICE_REVIEW_NEEDED';
 
     public function __construct(
@@ -129,6 +134,23 @@ class SubcontractSender
         if (!empty($started)) {
             throw new SubcontractNotAllowedException(SubcontractNotAllowedException::STARTED, sprintf('Delivery #%d has tasks that are assigned or no longer to do', $delivery->getId()));
         }
+
+        // Its address can't be fixed once sent: the subcontractor works from the copy it received
+        $toReview = array_filter($tasks, fn(Task $task) => $this->hasAddressToReview($task));
+        if (!empty($toReview)) {
+            throw new SubcontractNotAllowedException(SubcontractNotAllowedException::ADDRESS_REVIEW, sprintf('Delivery #%d has an address to review', $delivery->getId()));
+        }
+    }
+
+    private function hasAddressToReview(Task $task): bool
+    {
+        foreach ($task->getIncidents() as $incident) {
+            if (Incident::STATUS_OPEN === $incident->getStatus() && self::ADDRESS_REVIEW_NEEDED === $incident->getFailureReasonCode()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

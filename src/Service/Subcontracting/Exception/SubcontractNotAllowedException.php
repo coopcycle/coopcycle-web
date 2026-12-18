@@ -16,6 +16,7 @@ class SubcontractNotAllowedException extends \RuntimeException
     public const LOOP = 'loop';
     public const ALREADY_HANDED_OVER = 'already_handed_over';
     public const STARTED = 'started';
+    public const ADDRESS_REVIEW = 'address_review';
 
     public function __construct(private string $reason, string $message)
     {
