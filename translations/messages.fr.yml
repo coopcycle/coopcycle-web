@@ -2599,7 +2599,9 @@ form.subcontracting.subcontractor.connection_code.reconnect_help: "Pour reconnec
 form.subcontracting.contractor.store.new: Créer une boutique
 form.subcontracting.contractor.store.new.help: "Les livraisons de cette coopérative sont rattachées à cette boutique, tarifées avec ses règles de prix et incluses dans son export de facturation."
 form.subcontracting.contractor.store_name.label: Nom de la boutique à créer
+form.subcontracting.contractor.store_pricing_rule_set.help: "Nécessaire quand cette coopérative nous laisse tarifer ses livraisons avec nos propres règles. Sans tarification, elles arrivent à 0."
 subcontracting.contractor.store.link: "Réglages de la boutique : règles de prix, facturation"
+subcontracting.contractor.store.no_pricing: "Cette boutique n'a pas de tarification. Les livraisons que cette coopérative envoie sans prix seront tarifées à 0 : choisissez une tarification dans les réglages de la boutique."
 subcontracting.contractor.code.title: Code de connexion
 subcontracting.contractor.code.instructions: "Donnez ce code à la coopérative : elle le colle quand elle nous ajoute comme coopérative à qui elle confie des livraisons."
 subcontracting.contractor.code.private: "Il contient les secrets de la connexion : envoyez-le en privé, comme un mot de passe."

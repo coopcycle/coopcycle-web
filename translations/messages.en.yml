@@ -2653,7 +2653,9 @@ form.subcontracting.subcontractor.connection_code.reconnect_help: "To reconnect,
 form.subcontracting.contractor.store.new: Create a store
 form.subcontracting.contractor.store.new.help: "Deliveries from this coop belong to this store, are priced with its pricing rules and appear in its invoicing export."
 form.subcontracting.contractor.store_name.label: Name of the store to create
+form.subcontracting.contractor.store_pricing_rule_set.help: "Needed when this coop lets us price its deliveries with our own rules. Without it, they come in at 0."
 subcontracting.contractor.store.link: "Store settings: pricing rules, invoicing"
+subcontracting.contractor.store.no_pricing: "This store has no pricing. Deliveries this coop sends without a price will be priced at 0: choose a pricing in the store settings."
 subcontracting.contractor.code.title: Connection code
 subcontracting.contractor.code.instructions: "Give this code to the coop: they paste it when they add us as a coop they send deliveries to."
 subcontracting.contractor.code.private: "It holds the secrets of the connection: send it privately, as you would a password."

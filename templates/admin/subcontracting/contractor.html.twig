@@ -41,8 +41,12 @@
   {% if form.storeName is defined %}
     <div data-store-name>
       {{ form_row(form.storeName) }}
+      {{ form_row(form.storePricingRuleSet) }}
     </div>
   {% elseif contractor.store is not null and contractor.store.id is not null %}
+    {% if contractor.store.pricingRuleSet is null %}
+      <div class="alert alert-warning">{{ 'subcontracting.contractor.store.no_pricing'|trans }}</div>
+    {% endif %}
     <p class="help-block">
       <a href="{{ path('admin_store', { id: contractor.store.id }) }}" target="_blank">{{ 'subcontracting.contractor.store.link'|trans }} <i class="fa fa-external-link"></i></a>
     </p>

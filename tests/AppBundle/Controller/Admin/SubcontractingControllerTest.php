@@ -3,6 +3,7 @@
 namespace Tests\AppBundle\Controller\Admin;
 
 use AppBundle\Entity\ApiApp;
+use AppBundle\Entity\Delivery\PricingRuleSet;
 use AppBundle\Entity\Store;
 use AppBundle\Entity\Subcontracting\Contractor;
 use AppBundle\Entity\Subcontracting\Subcontractor;
@@ -205,5 +206,40 @@ class SubcontractingControllerTest extends WebTestCase
         $entityManager->clear();
         $this->assertFalse($entityManager->find(Client::class, $oldCode->clientId)->isActive());
         $this->assertTrue($entityManager->find(Client::class, $newCode->clientId)->isActive());
+    }
+
+    public function testTheStoreMadeForAContractorGetsItsPricing(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $pricingRuleSet = new PricingRuleSet();
+        $pricingRuleSet->setName($this->name('Partners'));
+        $entityManager->persist($pricingRuleSet);
+        $entityManager->flush();
+
+        $crawler = $client->request('GET', '/admin/subcontracting/contractors/new');
+        $form = $crawler->filter('form[name="contractor"]')->form();
+        $form['contractor[storeName]'] = $this->name('Coop A');
+        $form['contractor[storePricingRuleSet]'] = (string) $pricingRuleSet->getId();
+        $form['contractor[baseUrl]'] = 'https://a.coopcycle.org';
+        $client->submit($form);
+
+        self::assertResponseRedirects();
+        $crawler = $client->followRedirect();
+        $this->assertCount(0, $crawler->filter('.alert-warning'));
+
+        $entityManager->clear();
+        $store = $entityManager->getRepository(Store::class)->findOneBy(['name' => $this->name('Coop A')]);
+        $this->assertSame($pricingRuleSet->getId(), $store->getPricingRuleSet()->getId());
+    }
+
+    public function testAStoreWithoutPricingIsPointedOut(): void
+    {
+        $client = $this->loginAsAdmin();
+
+        $this->addContractor($client);
+
+        $this->assertSelectorExists('.alert-warning');
     }
 }

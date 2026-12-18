@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AppBundle\Form\Subcontracting;
 
+use AppBundle\Entity\Delivery\PricingRuleSet;
 use AppBundle\Entity\Store;
+use AppBundle\Form\Type\QueryBuilder\OrderByNameQueryBuilder;
 use AppBundle\Entity\Subcontracting\Contractor;
 use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -77,6 +79,16 @@ class ContractorType extends AbstractType
                     'mapped' => false,
                     'required' => false,
                 ]);
+                $event->getForm()->add('storePricingRuleSet', EntityType::class, [
+                    'label' => 'form.store_type.pricing_rule_set.label',
+                    'help' => 'form.subcontracting.contractor.store_pricing_rule_set.help',
+                    'class' => PricingRuleSet::class,
+                    'choice_label' => 'name',
+                    'query_builder' => new OrderByNameQueryBuilder(),
+                    'placeholder' => 'form.store_type.pricing_rule_set.placeholder',
+                    'mapped' => false,
+                    'required' => false,
+                ]);
             }
         });
 
@@ -98,6 +110,7 @@ class ContractorType extends AbstractType
 
             $store = new Store();
             $store->setName($storeName);
+            $store->setPricingRuleSet($form->get('storePricingRuleSet')->getData());
             $contractor->setStore($store);
         });
     }
