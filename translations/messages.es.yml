@@ -2067,6 +2067,7 @@ subcontracting.cancel.error.done_for_contractor: "Esta entrega se hace para %con
 subcontracting.cancel.error.being_sent: "Esta entrega se está enviando a %subcontractor%, inténtelo de nuevo en un momento."
 subcontracting.cancel.error.picked_up: "%subcontractor% ya ha recogido esta entrega: ya no se puede cancelar."
 subcontracting.cancel.error.unreachable: "No se pudo contactar con %subcontractor% para cancelar esta entrega, inténtelo de nuevo en un momento."
+subcontracting.edit.error.sent: "%subcontractor% hace esta entrega a partir de la copia enviada: los cambios no le llegarían. Pídaselo, o cancele la entrega y créela de nuevo."
 form.subcontracting.subcontractor.enabled.label: "Confiar entregas a esta cooperativa"
 form.subcontracting.subcontractor.enabled.help: "Desmarque para pausar el envío sin perder la configuración."
 form.subcontracting.contractor.enabled.label: "Aceptar solicitudes de esta cooperativa"

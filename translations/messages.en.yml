@@ -2712,6 +2712,7 @@ subcontracting.cancel.error.done_for_contractor: "This delivery is done for %con
 subcontracting.cancel.error.being_sent: "This delivery is being sent to %subcontractor%, try again in a moment."
 subcontracting.cancel.error.picked_up: "%subcontractor% has already picked this delivery up: it can't be cancelled any more."
 subcontracting.cancel.error.unreachable: "%subcontractor% could not be reached to cancel this delivery, try again in a moment."
+subcontracting.edit.error.sent: "%subcontractor% does this delivery from the copy we sent: changes would not reach them. Ask them, or cancel the delivery and create it again."
 form.subcontracting.subcontractor.enabled.label: Send deliveries to this coop
 form.subcontracting.subcontractor.enabled.help: Untick to pause sending without losing the configuration.
 form.subcontracting.contractor.enabled.label: Accept requests from this coop

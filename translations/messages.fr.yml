@@ -2658,6 +2658,7 @@ subcontracting.cancel.error.done_for_contractor: "Cette livraison est faite pour
 subcontracting.cancel.error.being_sent: "Cette livraison est en cours d'envoi à %subcontractor%, réessayez dans un instant."
 subcontracting.cancel.error.picked_up: "%subcontractor% a déjà récupéré cette livraison : elle ne peut plus être annulée."
 subcontracting.cancel.error.unreachable: "%subcontractor% n'a pas pu être joint pour annuler cette livraison, réessayez dans un instant."
+subcontracting.edit.error.sent: "%subcontractor% fait cette livraison à partir de la copie envoyée : les modifications ne lui parviendraient pas. Demandez-lui, ou annulez la livraison et créez-la à nouveau."
 form.subcontracting.subcontractor.enabled.label: Confier des livraisons à cette coopérative
 form.subcontracting.subcontractor.enabled.help: Décochez pour suspendre l'envoi sans perdre la configuration.
 form.subcontracting.contractor.enabled.label: Accepter les demandes de cette coopérative
