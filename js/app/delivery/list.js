@@ -203,9 +203,12 @@ function _importProgressText({ status, type, startedAt, totalRows, processedRows
     return _t('IMPORT_WAITING_FOR_MAPPING')
   }
 
-  // Unknown until a worker has read the file
+  // A file is imported whole or not at all: its rows in error are not the only ones to import again
+  const nothingImported = status === 'failed' ? [ _t('IMPORT_NOTHING_IMPORTED') ] : []
+
+  // Unknown until a worker has read the file, which a file rejected before geocoding never reports
   if (!totalRows) {
-    return ''
+    return nothingImported.join(' · ')
   }
 
   const parts = [
@@ -233,7 +236,7 @@ function _importProgressText({ status, type, startedAt, totalRows, processedRows
     }))
   }
 
-  return parts.concat(_itemsCancellationText(type, cancellation)).join(' · ')
+  return parts.concat(nothingImported, _itemsCancellationText(type, cancellation)).join(' · ')
 }
 
 function _itemsCancellationText(type, { itemsCancellation, itemsToCancel, cancelledItems, skippedItems }) {

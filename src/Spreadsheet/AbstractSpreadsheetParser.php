@@ -7,7 +7,7 @@ use AppBundle\Spreadsheet\Column\ColumnMapping;
 use League\Csv\Writer;
 use Oneup\UploaderBundle\Uploader\File\FlysystemFile;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
-use PhpOffice\PhpSpreadsheet\Reader\IReader;
+use PhpOffice\PhpSpreadsheet\Reader\BaseReader;
 use PhpOffice\PhpSpreadsheet\Reader\Ods;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -26,6 +26,11 @@ abstract class AbstractSpreadsheetParser
      * import when it's saved
      */
     const MAX_TEXT_LENGTH = 255;
+
+    /**
+     * How many rows countDataRows() loads at a time
+     */
+    const COUNT_CHUNK_ROWS = 500;
 
     const MIME_TYPE_ODS = [
         'application/vnd.oasis.opendocument.spreadsheet'
@@ -68,7 +73,7 @@ abstract class AbstractSpreadsheetParser
     /**
      * @param ?int $maxRows only read that many rows, the header row included
      */
-    protected function createReader($filename, ?int $maxRows = null): IReader
+    protected function createReader($filename, ?int $maxRows = null): BaseReader
     {
         $mimeType = mime_content_type($filename);
 
@@ -267,6 +272,71 @@ abstract class AbstractSpreadsheetParser
         }
 
         return new SpreadsheetPreview($header, $dataRows);
+    }
+
+    /**
+     * How many rows the file has, the header row included, without loading it.
+     *
+     * Every sheet counts: loadSpreadsheet() loads them all. Some formatting can make an xlsx
+     * file say it has more rows than it holds values in, never fewer.
+     *
+     * @throws \Exception
+     */
+    public function countRows(string $filename): int
+    {
+        $sheets = $this->createReader($filename)->listWorksheetInfo($filename);
+
+        return array_sum(array_map(fn (array $sheet) => $sheet['totalRows'], $sheets));
+    }
+
+    /**
+     * How many rows parse() would read: those of the first sheet that hold a value, the
+     * header row aside. countRows() can say thousands for a file of a few rows followed by
+     * empty ones, as exported spreadsheets often are.
+     *
+     * The file is gone through a chunk of rows at a time, and no further than needed to
+     * tell it has more than $max of them: reading a large file whole is what this avoids.
+     *
+     * @return int at most $max + 1
+     *
+     * @throws \Exception
+     */
+    public function countDataRows(string $filename, int $max): int
+    {
+        // Whatever the sheet, there's no row after that one
+        $lastRow = $this->countRows($filename);
+
+        $count = 0;
+
+        // The header row first
+        for ($firstRow = 2; $firstRow <= $lastRow && $count <= $max; $firstRow += self::COUNT_CHUNK_ROWS) {
+
+            $chunkLastRow = min($firstRow + self::COUNT_CHUNK_ROWS - 1, $lastRow);
+
+            $reader = $this->createReader($filename);
+            $reader->setReadDataOnly(true);
+            $reader->setReadFilter(new RowRangeReadFilter($firstRow, $chunkLastRow));
+
+            $spreadsheet = $reader->load($filename);
+            $sheet = $spreadsheet->getSheet($spreadsheet->getFirstSheetIndex());
+
+            $range = sprintf('A%d:%s%d', $firstRow, $sheet->getHighestDataColumn(), $chunkLastRow);
+
+            foreach ($sheet->rangeToArray($range, null, false, false) as $row) {
+                // The rows parse() leaves out
+                if (0 === count(array_filter($row, fn ($value) => '' !== trim((string) ($value ?? ''))))) {
+                    continue;
+                }
+
+                if (++$count > $max) {
+                    break;
+                }
+            }
+
+            $spreadsheet->disconnectWorksheets();
+        }
+
+        return $count;
     }
 
     /**

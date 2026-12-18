@@ -219,6 +219,9 @@ class TaskSpreadsheetParser extends AbstractSpreadsheetParser
                 // An unrecognised "type" quietly became a dropoff, which files imported
                 // through the API rely on: only the new path is strict about it
                 'strict_type_column' => false,
+                // Stop after the checks that don't need geocoding, and read no task.
+                // For the mapping screen, to reject a file before it is queued.
+                'check_only' => false,
                 'on_row' => null,
             ],
             $options
@@ -245,7 +248,7 @@ class TaskSpreadsheetParser extends AbstractSpreadsheetParser
         // a faulty row once the whole file is geocoded
         $this->preflight($data, $parseResult, $defaultDate, $options);
 
-        if ($parseResult->hasErrors()) {
+        if ($parseResult->hasErrors() || $options['check_only']) {
             return $parseResult;
         }
 

@@ -84,6 +84,20 @@ class TaskImportHandler implements ImportHandlerInterface
         return sprintf('tasks.imports.error.%s', $kind);
     }
 
+    public function validate(ImportQueue $queue, SpreadsheetParseResult $result): void
+    {
+        foreach ($result->getData() as $rowNumber => $row) {
+            foreach ($this->validator->validate($row['task']) as $violation) {
+                if ($violation->getInvalidValue() instanceof \Stringable) {
+                    $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
+                } else {
+                    $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
+                }
+                $result->addErrorToRow($rowNumber, $errorMessage);
+            }
+        }
+    }
+
     public function save(ImportQueue $queue, SpreadsheetParseResult $result, ?int &$rowNumber): array
     {
         $saved = [];
@@ -97,20 +111,6 @@ class TaskImportHandler implements ImportHandlerInterface
 
             /** @var Task $task */
             $task = $row['task'];
-
-            $violations = $this->validator->validate($task);
-            if (count($violations) > 0) {
-                foreach ($violations as $violation) {
-                    if ($violation->getInvalidValue() instanceof \Stringable) {
-                        $errorMessage = sprintf('%s %s: %s', $violation->getPropertyPath(), $violation->getMessage(), (string) $violation->getInvalidValue());
-                    } else {
-                        $errorMessage = sprintf('%s %s', $violation->getPropertyPath(), $violation->getMessage());
-                    }
-                    $result->addErrorToRow($rowNumber, $errorMessage);
-                }
-
-                continue;
-            }
 
             if (!is_null($row['groupName'])) {
                 $task->setGroup($this->getOrCreateGroup($row['groupName'], $groups));

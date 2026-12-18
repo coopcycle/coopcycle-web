@@ -29,7 +29,7 @@ final class ColumnDefinition
      * Whether the column has to be mapped for the file to be imported at all.
      *
      * Not whether the value may be empty: an address is required as a column, while a row
-     * without one is kept or rejected depending on create_task_if_address_not_geocoded.
+     * without one is kept with a placeholder or rejected depending on create_task_if_address_not_geocoded.
      */
     public function isRequired(): bool
     {

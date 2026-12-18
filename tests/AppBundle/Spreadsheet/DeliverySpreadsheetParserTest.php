@@ -97,7 +97,6 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->assertEquals($delivery->getPickup()->getAddress()->getStreetAddress(), 'INVALID ADDRESS');
         $this->assertEquals($delivery->getPickup()->getAddress()->getGeo()->getLatitude(), 48.8534);
         $this->assertEquals($delivery->getPickup()->getAddress()->getGeo()->getLongitude(), 2.3488);
-        $this->assertContains('review-needed', $delivery->getPickup()->getTags());
         $this->assertContains('my-task-tag', $delivery->getPickup()->getTags());
         $this->assertContains('my-other-task-tag', $delivery->getPickup()->getTags());
 
@@ -105,15 +104,46 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->assertEquals('street address', $delivery->getDropoff()->getAddress()->getStreetAddress());
     }
 
-    public function testWithAddressThatThrows()
+    /**
+     * Found out once the file is geocoded, hours into a large one: the row is kept for a
+     * dispatcher to fix its address from an incident, as with transporters, rather than
+     * failing the file or being left out of it
+     */
+    public function testAddressThatCantBeGeocodedIsKeptForReview()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_invalid_address.csv');
+        $parseResult = $this->parser->parse($filename);
+
+        $this->assertFalse($parseResult->hasErrors());
+
+        $data = $parseResult->getData();
+        $row = array_shift($data);
+
+        /** @var Delivery */
+        $delivery = $row['delivery'];
+        $this->assertEquals('INVALID ADDRESS', $delivery->getPickup()->getAddress()->getStreetAddress());
+        $this->assertEquals(48.8534, $delivery->getPickup()->getAddress()->getGeo()->getLatitude());
+        $this->assertNotContains('review-needed', $delivery->getPickup()->getTags());
+
+        $this->assertSame([[$delivery->getPickup(), 'THIS ADDRESS IS INVALID']], $row['addressReviews']);
+    }
+
+    public function testAddressThatThrowsIsKeptForReview()
     {
         $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_address_that_throws.csv');
         $parseResult = $this->parser->parse($filename);
-        $data = $parseResult->getErrors();
 
-        $error = array_shift($data);
+        $this->assertFalse($parseResult->hasErrors());
 
-        $this->assertEquals('dropoff.address: Impossible de géocoder l\'adresse THIS ADDRESS WILL THROW', $error[0]);
+        $data = $parseResult->getData();
+        $row = array_shift($data);
+
+        /** @var Delivery */
+        $delivery = $row['delivery'];
+        $this->assertEquals('INVALID ADDRESS', $delivery->getDropoff()->getAddress()->getStreetAddress());
+        $this->assertEquals('street address', $delivery->getPickup()->getAddress()->getStreetAddress());
+
+        $this->assertSame([[$delivery->getDropoff(), 'THIS ADDRESS WILL THROW']], $row['addressReviews']);
     }
 
     public function testWithAddressThatThrowsAndCreateDeliveryAnyway()
@@ -243,6 +273,56 @@ class DeliverySpreadsheetParserTest extends TestCase
         $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
     }
 
+    /**
+     * Run by the mapping screen when the mapping is confirmed, to reject a file before it is queued
+     */
+    public function testCheckOnlyRejectsTheSameRowsWithoutGeocoding()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_failing_preflight.csv');
+
+        $parseResult = $this->parser->parse($filename, ['check_only' => true]);
+
+        $this->assertEquals([2, 3, 4, 6, 7], array_keys($parseResult->getErrors()));
+        $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
+    }
+
+    /**
+     * The deliveries are read by the worker, once the file is queued
+     */
+    public function testCheckOnlyReadsNoDelivery()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_external_reference.csv');
+
+        $parseResult = $this->parser->parse($filename, ['check_only' => true]);
+
+        $this->assertFalse($parseResult->hasErrors());
+        $this->assertEmpty($parseResult->getData());
+        $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
+    }
+
+    public function testCountRowsCountsTheHeaderRow()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_with_external_reference.csv');
+
+        $this->assertSame(3, $this->parser->countRows($filename));
+    }
+
+    /**
+     * Every sheet is loaded, so every sheet counts
+     */
+    public function testCountRowsCountsEverySheet()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_two_sheets.xlsx');
+
+        $spreadsheet = $this->parser->loadSpreadsheet($filename);
+        $expected = array_sum(array_map(
+            fn ($sheet) => $sheet->getHighestDataRow(),
+            $spreadsheet->getAllSheets()
+        ));
+
+        $this->assertSame($expected, $this->parser->countRows($filename));
+    }
+
     public function testProgressIsReportedAfterEachRow()
     {
         $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_invalid_address.csv');
@@ -254,8 +334,8 @@ class DeliverySpreadsheetParserTest extends TestCase
             }
         ]);
 
-        // One row, which fails on its invalid pickup address
-        $this->assertEquals([[1, 1, 1]], $calls);
+        // One row, kept with its pickup address to review: not in error
+        $this->assertEquals([[1, 1, 0]], $calls);
     }
 
     public function testWhatTheProgressCallbackThrowsStopsTheParsing()
@@ -447,5 +527,53 @@ class DeliverySpreadsheetParserTest extends TestCase
         $exampleColumns = array_keys($this->parser->getExampleData()[0]);
 
         $this->assertEmpty(array_diff($exampleColumns, $this->parser->getColumnKeys()));
+    }
+
+    /**
+     * Exported spreadsheets often go on with empty rows, which the import leaves out
+     */
+    public function testCountDataRowsLeavesOutTheEmptyRows()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_empty_lines.csv');
+
+        // Nearly 200 lines, 3 of which hold a delivery
+        $this->assertGreaterThan(100, $this->parser->countRows($filename));
+        $this->assertSame(3, $this->parser->countDataRows($filename, 1000));
+
+        // No further than needed to tell there are too many
+        $this->assertSame(2, $this->parser->countDataRows($filename, 1));
+    }
+
+    public function testCountDataRowsGoesThroughTheFileAChunkAtATime()
+    {
+        $rows = DeliverySpreadsheetParser::COUNT_CHUNK_ROWS * 2 + 10;
+
+        $lines = ['pickup.address,dropoff.address'];
+        for ($i = 1; $i <= $rows; $i++) {
+            $lines[] = sprintf('"%d rue de Rivoli Paris","%d rue de la Paix Paris"', $i, $i);
+            // Empty rows in between, across the chunks
+            if (0 === $i % 300) {
+                $lines[] = ',';
+            }
+        }
+
+        $filename = tempnam(sys_get_temp_dir(), 'coopcycle_count_rows');
+        rename($filename, $filename .= '.csv');
+        file_put_contents($filename, implode("\n", $lines) . "\n");
+
+        try {
+            $this->assertSame($rows, $this->parser->countDataRows($filename, $rows));
+            $this->assertSame(DeliverySpreadsheetParser::COUNT_CHUNK_ROWS + 1, $this->parser->countDataRows($filename, DeliverySpreadsheetParser::COUNT_CHUNK_ROWS));
+        } finally {
+            unlink($filename);
+        }
+    }
+
+    public function testCountDataRowsCountsTheFirstSheetOnly()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/deliveries_two_sheets.xlsx');
+
+        // As parse() reads it
+        $this->assertSame(count($this->parser->parse($filename)->getData()), $this->parser->countDataRows($filename, 1000));
     }
 }

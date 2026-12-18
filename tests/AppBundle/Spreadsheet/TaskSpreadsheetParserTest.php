@@ -299,4 +299,19 @@ class TaskSpreadsheetParserTest extends TestCase
 
         $this->geocoder->geocode('Calle 181b #16-13, Bogotá, Colombia')->shouldHaveBeenCalled();
     }
+
+    /**
+     * Run by the mapping screen when the mapping is confirmed: the tasks are read by the
+     * worker, once the file is queued
+     */
+    public function testCheckOnlyReadsNoTask()
+    {
+        $filename = realpath(__DIR__ . '/../Resources/spreadsheet/tasks.csv');
+
+        $result = $this->parser->parse($filename, ['check_only' => true]);
+
+        $this->assertFalse($result->hasErrors());
+        $this->assertEmpty($result->getData());
+        $this->geocoder->geocode(Argument::any())->shouldNotHaveBeenCalled();
+    }
 }
