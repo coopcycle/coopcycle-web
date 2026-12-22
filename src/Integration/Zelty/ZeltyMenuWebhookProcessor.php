@@ -4,6 +4,7 @@ namespace AppBundle\Integration\Zelty;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\Sylius\ProductRepository;
 use AppBundle\Integration\Zelty\Dto\ZeltyMenuWebhookPayload;
@@ -17,6 +18,7 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
         private readonly ProductRepository $productRepository,
         private readonly EntityManagerInterface $em,
         private readonly ZeltyActivityRecorder $activityRecorder,
+        private readonly ZeltyRestaurantResolver $restaurantResolver,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Response
@@ -25,10 +27,18 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
             return new JsonResponse(['status' => 'success']);
         }
 
+        // Zelty broadcasts brand-wide: work out whether this event is even
+        // about one of our shops before touching anything.
+        $restaurant = $this->restaurantResolver->resolve($data->restaurantId);
+
+        if ($restaurant === null && !$this->restaurantResolver->mayFallBackToUnscopedLookup()) {
+            return new JsonResponse(['status' => 'ignored']);
+        }
+
         match ($data->eventName) {
-            'menu.update'              => $this->handleMenuUpdate($data->data['menus'] ?? []),
-            'menu.delete'              => $this->handleMenuDelete($data->data['menus'] ?? []),
-            'menu.availability_update' => $this->handleAvailabilityUpdate($data->data),
+            'menu.update'              => $this->handleMenuUpdate($data->data['menus'] ?? [], $restaurant),
+            'menu.delete'              => $this->handleMenuDelete($data->data['menus'] ?? [], $restaurant),
+            'menu.availability_update' => $this->handleAvailabilityUpdate($data->data, $restaurant),
             default                    => null,
         };
 
@@ -37,10 +47,10 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
         return new JsonResponse(['status' => 'success']);
     }
 
-    private function handleMenuUpdate(array $menus): void
+    private function handleMenuUpdate(array $menus, ?LocalBusiness $restaurant): void
     {
         foreach ($menus as $menu) {
-            $product = $this->productRepository->findByZeltyItemId((string) $menu['id']);
+            $product = $this->productRepository->findByZeltyItemId((string) $menu['id'], $restaurant);
             if ($product === null) {
                 continue;
             }
@@ -53,10 +63,10 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
         }
     }
 
-    private function handleMenuDelete(array $menus): void
+    private function handleMenuDelete(array $menus, ?LocalBusiness $restaurant): void
     {
         foreach ($menus as $menu) {
-            $product = $this->productRepository->findByZeltyItemId((string) $menu['id']);
+            $product = $this->productRepository->findByZeltyItemId((string) $menu['id'], $restaurant);
             if ($product === null) {
                 continue;
             }
@@ -65,13 +75,13 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
         }
     }
 
-    private function handleAvailabilityUpdate(array $data): void
+    private function handleAvailabilityUpdate(array $data, ?LocalBusiness $restaurant): void
     {
         if (!isset($data['id_menu'])) {
             return;
         }
 
-        $product = $this->productRepository->findByZeltyItemId((string) $data['id_menu']);
+        $product = $this->productRepository->findByZeltyItemId((string) $data['id_menu'], $restaurant);
         if ($product === null) {
             return;
         }

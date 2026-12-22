@@ -332,6 +332,18 @@ class LocalBusiness extends BaseLocalBusiness implements
 
     protected ?string $zeltyApiKey = null;
 
+    /**
+     * Which Zelty restaurant this shop is, as Zelty numbers them.
+     *
+     * Zelty broadcasts its webhooks brand-wide: a dish event fired at one
+     * location of a chain reaches every shop of that brand. This is what lets
+     * an incoming event be matched to the shop it is actually about. Filled in
+     * by ZeltyConnectService when the API key is saved, and by
+     * coopcycle:zelty:backfill-restaurant-ids for shops connected before it
+     * existed.
+     */
+    protected ?int $zeltyRestaurantId = null;
+
     protected ?int $zeltyDeliveryFeeDishId = null;
 
     /**
@@ -1334,6 +1346,16 @@ class LocalBusiness extends BaseLocalBusiness implements
     public function hasZeltyApiKey(): bool
     {
         return null !== $this->zeltyApiKey && '' !== $this->zeltyApiKey;
+    }
+
+    public function getZeltyRestaurantId(): ?int
+    {
+        return $this->zeltyRestaurantId;
+    }
+
+    public function setZeltyRestaurantId(?int $zeltyRestaurantId): void
+    {
+        $this->zeltyRestaurantId = $zeltyRestaurantId;
     }
 
     public function getZeltyDeliveryFeeDishId(): ?int

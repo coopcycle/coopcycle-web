@@ -47,6 +47,36 @@ class ZeltyConnectService
         $this->zeltyClient->upsertWebhooks($webhooks);
 
         $restaurant->setZeltyApiKey($apiKey);
+        $restaurant->setZeltyRestaurantId($this->resolveZeltyRestaurantId());
+    }
+
+    /**
+     * Which Zelty restaurant this key belongs to, so brand-wide webhooks can
+     * be matched to this shop.
+     *
+     * A shop-scoped key — what a restaurant is expected to paste in — sees
+     * exactly one restaurant. A brand-wide key sees several and cannot say
+     * which shop it stands for, so the id is left unset rather than guessed;
+     * the shop then keeps the old unscoped webhook behaviour.
+     *
+     * Never fatal: the key has already been validated and its webhooks
+     * registered by the time we get here, so failing the whole connect over
+     * this would leave the restaurant unable to save a perfectly good key.
+     * Worst case the id stays null and the backfill command picks it up.
+     */
+    private function resolveZeltyRestaurantId(): ?int
+    {
+        try {
+            $restaurants = $this->zeltyClient->getRestaurants();
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        if (count($restaurants) !== 1 || !isset($restaurants[0]['id'])) {
+            return null;
+        }
+
+        return (int) $restaurants[0]['id'];
     }
 
     private function webhookUrl(string $route, array $params = []): string

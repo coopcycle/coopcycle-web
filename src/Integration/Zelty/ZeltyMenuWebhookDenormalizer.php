@@ -11,6 +11,7 @@ class ZeltyMenuWebhookDenormalizer implements DenormalizerInterface
     {
         return new ZeltyMenuWebhookPayload(
             eventName: $data['event_name'] ?? '',
+            restaurantId: (int) ($data['restaurant_id'] ?? 0),
             data: $data['data'] ?? [],
         );
     }

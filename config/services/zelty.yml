@@ -25,6 +25,9 @@ services:
   AppBundle\Integration\Zelty\ZeltyClient: ~
   AppBundle\Integration\Zelty\ZeltyDeliveryFeeDish: ~
   AppBundle\Integration\Zelty\ZeltyActivityRecorder: ~
+  AppBundle\Integration\Zelty\ZeltyRestaurantResolver:
+    arguments:
+      $logger: '@logger'
   AppBundle\Integration\Zelty\ZeltyConnectService: ~
   AppBundle\Integration\Zelty\ZeltyCatalogPullService: ~
   AppBundle\Integration\Zelty\ZeltyImportService: ~
@@ -39,6 +42,7 @@ services:
   AppBundle\Integration\Zelty\ZeltyOrderStatusWebhookDenormalizer: ~
   AppBundle\Integration\Zelty\ZeltyOrderStatusWebhookProcessor: ~
   AppBundle\MessageHandler\Order\CloseZeltyOrder: ~
+  AppBundle\Command\BackfillZeltyRestaurantIdsCommand: ~
 
   AppBundle\Monolog\ZeltyApiLogHandler:
     arguments:

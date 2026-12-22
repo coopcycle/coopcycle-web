@@ -24,14 +24,28 @@ class ProductRepository extends BaseProductRepository
         return $this->findOneBy(['code' => 'CPCCL-ODDLVR']);
     }
 
-    public function findByZeltyItemId(string $id): ?Product
+    /**
+     * Find a Zelty-imported product by its Zelty id.
+     *
+     * $restaurant scopes the lookup to one shop. It is optional only because
+     * a webhook from a shop that has no zelty_restaurant_id yet cannot say
+     * which shop it is for (see ZeltyRestaurantResolver); without it the
+     * lookup spans the whole instance and, when two shops carry the same
+     * Zelty dish, returns an arbitrary one of them.
+     */
+    public function findByZeltyItemId(string $id, ?LocalBusiness $restaurant = null): ?Product
     {
-        return $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder('p')
             ->where('p.code = :id OR JSON_GET_FIELD_AS_TEXT(p.metadata, \'zelty_internal_id\') = :id')
             ->setParameter('id', $id)
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->setMaxResults(1);
+
+        if ($restaurant !== null) {
+            $qb->andWhere('p.restaurant = :restaurant')
+               ->setParameter('restaurant', $restaurant);
+        }
+
+        return $qb->getQuery()->getOneOrNullResult();
     }
 
     /**

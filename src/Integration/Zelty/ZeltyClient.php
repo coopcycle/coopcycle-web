@@ -249,6 +249,21 @@ class ZeltyClient
     }
 
     /**
+     * The restaurants the authenticated API key can see.
+     *
+     * A shop-scoped key returns exactly one — that is the Zelty restaurant the
+     * CoopCycle shop corresponds to, and what tells a brand-wide webhook apart
+     * from one of ours.
+     */
+    public function getRestaurants(): array
+    {
+        $response = $this->send('GET', 'restaurants');
+        $data = json_decode($response->getContent(), true);
+
+        return $data['restaurants'] ?? [];
+    }
+
+    /**
      * The payment methods configured on the till, used to record an order's payment.
      */
     public function getTransactionMethods(): array
