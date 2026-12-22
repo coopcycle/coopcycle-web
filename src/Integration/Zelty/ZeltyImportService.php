@@ -3,6 +3,7 @@
 namespace AppBundle\Integration\Zelty;
 
 use AppBundle\Entity\LocalBusiness;
+use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\Sylius\ProductRepository;
 use AppBundle\Entity\Sylius\Taxon;
 use AppBundle\Integration\Zelty\Dto\ZeltyCatalog;
@@ -83,6 +84,10 @@ class ZeltyImportService
         $stale = $this->productRepository->findZeltyProductsForRestaurantNotIn($restaurant, $catalog->id, $importedCodes);
 
         foreach ($stale as $product) {
+            // Record why, not just the result: without this a later
+            // dish.update carrying disable=false would put a product the
+            // catalog no longer contains back on sale.
+            $product->setZeltyBlocked(Product::ZELTY_STATE_DELETED, true);
             $product->setEnabled(false);
         }
 

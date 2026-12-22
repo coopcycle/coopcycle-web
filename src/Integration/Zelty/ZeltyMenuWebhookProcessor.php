@@ -54,8 +54,9 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
             if ($product === null) {
                 continue;
             }
-            $enabled = !($menu['disable'] ?? false);
-            $product->setEnabled($enabled);
+            $product->setZeltyBlocked(Product::ZELTY_STATE_DISABLED, (bool) ($menu['disable'] ?? false));
+            $product->setEnabled($product->isZeltyAvailable());
+            $enabled = $product->isEnabled();
             $this->recordProductEvent(
                 $enabled ? ZeltyActivityRecorder::PRODUCT_ENABLED : ZeltyActivityRecorder::PRODUCT_DISABLED,
                 $product
@@ -70,6 +71,7 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
             if ($product === null) {
                 continue;
             }
+            $product->setZeltyBlocked(Product::ZELTY_STATE_DELETED, true);
             $product->setEnabled(false);
             $this->recordProductEvent(ZeltyActivityRecorder::PRODUCT_DELETED, $product);
         }
@@ -87,7 +89,8 @@ class ZeltyMenuWebhookProcessor implements ProcessorInterface
         }
 
         $inStock = !($data['outofstock'] ?? false);
-        $product->setEnabled($inStock);
+        $product->setZeltyBlocked(Product::ZELTY_STATE_OUT_OF_STOCK, !$inStock);
+        $product->setEnabled($product->isZeltyAvailable());
         $this->recordProductEvent(
             $inStock ? ZeltyActivityRecorder::PRODUCT_IN_STOCK : ZeltyActivityRecorder::PRODUCT_OUT_OF_STOCK,
             $product

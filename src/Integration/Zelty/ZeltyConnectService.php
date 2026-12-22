@@ -39,6 +39,11 @@ class ZeltyConnectService
             'menu.availability_update'         => $this->webhookUrl('_api_/zelty/webhook/menu.availability_update_post'),
             'option.update'                    => $this->webhookUrl('_api_/zelty/webhook/option.update_post'),
             'option_value.availability_update' => $this->webhookUrl('_api_/zelty/webhook/option_value.availability_update_post'),
+            // Restaurant-level overrides. The catalog endpoint only ever
+            // returns brand-level items, so without these a dish switched off
+            // at this location alone never reaches us.
+            'dish_override.update'             => $this->webhookUrl('_api_/zelty/webhook/dish_override.update_post'),
+            'menu_override.update'             => $this->webhookUrl('_api_/zelty/webhook/menu_override.update_post'),
             'order.status.update'              => $this->webhookUrl('_api_/zelty/webhook/order.status.update_post'),
         ];
 

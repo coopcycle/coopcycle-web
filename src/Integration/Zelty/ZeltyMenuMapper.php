@@ -136,7 +136,7 @@ class ZeltyMenuMapper
         $product->setSlug($this->generateMenuSlug($menu));
         $product->setCurrentLocale($locale);
         $product->setFallbackLocale($locale);
-        $product->setEnabled(!$menu->disabled);
+        $product->setEnabled(!$menu->disabled && !$menu->isSoldOut);
 
         $this->em->persist($product);
 
@@ -166,7 +166,14 @@ class ZeltyMenuMapper
             $product->setDescription($menu->description);
         }
 
-        $product->setEnabled(!$menu->disabled);
+        // The catalog is authoritative for the brand-level states, and says
+        // nothing about this restaurant's own overrides, so those are left as
+        // the override webhooks last set them. A dish back in the catalog is
+        // by definition no longer deleted.
+        $product->setZeltyBlocked(Product::ZELTY_STATE_DELETED, false);
+        $product->setZeltyBlocked(Product::ZELTY_STATE_DISABLED, $menu->disabled);
+        $product->setZeltyBlocked(Product::ZELTY_STATE_OUT_OF_STOCK, $menu->isSoldOut);
+        $product->setEnabled($product->isZeltyAvailable());
         $product->setZeltyId($menu->id);
         $product->setZeltyInternalId($menu->internalId);
     }

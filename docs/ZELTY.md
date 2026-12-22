@@ -105,6 +105,42 @@ Triggers a complete import: taxes → options → dishes → menus → taxons/ca
 | `POST /api/zelty/webhook/option.update` | `option.update` | Update option value enabled state and price |
 | `POST /api/zelty/webhook/option_value.availability_update` | `option_value.availability_update` | Toggle option value by `outofstock` flag |
 
+### Restaurant-level overrides
+
+An override is how Zelty varies a brand-level item for one restaurant: the
+brand defines the dish once, and each location can reprice it or switch it off
+without touching the others. The catalog endpoint only ever returns the
+brand-level item, so these events are the only way an override reaches us.
+
+| Endpoint | Event | Action |
+|----------|-------|--------|
+| `POST /api/zelty/webhook/dish_override.update` | `dish_override.update` | Apply this restaurant's override of a dish |
+| `POST /api/zelty/webhook/menu_override.update` | `menu_override.update` | Apply this restaurant's override of a menu |
+
+Only `disable` is acted on. The payload also carries `price`, `price_togo` and
+`price_delivery`, but the catalog import prices every item from the
+brand-level price and ignores the per-restaurant overrides shipped alongside
+it, so honouring an override price here alone would mean the next catalog pull
+silently reset it.
+
+Both events send `restaurant_id: null` in the envelope when the subscription
+was created with a *brand* API key; the restaurant is then only in `data`. The
+denormalizer prefers `data`'s id for that reason.
+
+### Why `enabled` is derived, not assigned
+
+Zelty can withhold an item for four unrelated reasons, each on its own event:
+deleted, disabled brand-wide, sold out, and disabled at this restaurant only.
+They used to share a single `enabled` boolean with no memory of each other, so
+whichever event arrived last won — a restock would switch a deliberately
+disabled dish back on.
+
+Each reason is now stored separately under `metadata.zelty_state` and
+`enabled` is derived from all of them (`isZeltyAvailable()` in
+`HasZeltyMetadata`). Writers set their own reason and never read the others.
+A product carries no states until an import or a webhook writes one, so the
+rule only takes full effect for a shop once its catalog has been pulled again.
+
 ### Order status
 
 | Endpoint | Event | Action |
