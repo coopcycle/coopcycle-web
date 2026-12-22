@@ -228,7 +228,8 @@ Feature: Users
         "firstOrderedAt": "@string@.isDateTime()",
         "lastOrderedAt": "@string@.isDateTime()",
         "numberOfOrders": 3,
-        "favoriteRestaurant":"/api/restaurants/1"
+        "favoriteRestaurant":"/api/restaurants/1",
+        "loyaltyPointsBalance": @integer@
       }
       """
 
