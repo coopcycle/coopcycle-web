@@ -2,6 +2,7 @@
 
 namespace AppBundle\Integration\Zelty;
 
+use AppBundle\DataType\NumRange;
 use AppBundle\Entity\LocalBusiness;
 use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\Sylius\ProductOption;
@@ -11,6 +12,7 @@ use AppBundle\Entity\Sylius\ProductVariant;
 use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Integration\Zelty\Dto\ZeltyItem;
 use AppBundle\Integration\Zelty\Dto\ZeltyMenuPart;
+use AppBundle\Sylius\Product\ProductOptionInterface;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\PersistentCollection;
@@ -379,6 +381,7 @@ class ZeltyMenuMapper
 
             $part = $menuPartsMap[$partId];
             $option = $this->getOrCreateMenuPartOption($part, $partId, $existingOptions, $restaurant, $locale);
+            $this->applyPartChoiceRules($option, $part);
             $this->linkOptionToProduct($menuProduct, $option);
             $partOptionValues = $this->importPartOptionValues($option, $part, $menu, $productsMap, $locale);
 
@@ -478,6 +481,36 @@ class ZeltyMenuMapper
     }
 
     /**
+     * Carry the part's minimum_choices/maximum_choices onto the option.
+     *
+     * Without this a part is left on ProductOption's defaults — additional
+     * false, no valuesRange — and the plain radio-style code path is
+     * hardcoded to require exactly one selection regardless of valuesRange
+     * (see js/.../useProductOptions.js:isMandatory/isValid). Every part was
+     * therefore mandatory, including the "Un accompagnement ?" /
+     * "Nos boissons" kind that Zelty sends as minimum_choices 0.
+     *
+     * Mirrors ZeltyOptionMapper::resolveAdditional() for a dish option: only
+     * a genuinely mandatory single pick (min >= 1 and max <= 1) matches the
+     * radio path's semantics; anything else needs the "additional" path so
+     * the range is actually honored.
+     *
+     * Re-applied on every import, not just at creation, so a part already
+     * synced with the wrong range gets corrected — same reasoning as
+     * ZeltyOptionMapper::importOption().
+     */
+    private function applyPartChoiceRules(ProductOption $option, ZeltyMenuPart $part): void
+    {
+        $option->setValuesRange(
+            (new NumRange())
+                ->setLower($part->minChoices)
+                ->setUpper($part->maxChoices)
+        );
+
+        $option->setAdditional(!($part->minChoices >= 1 && $part->maxChoices <= 1));
+    }
+
+    /**
      * Create a new product option for a menu part.
      */
     private function createMenuPartOption(
@@ -557,6 +590,7 @@ class ZeltyMenuMapper
         foreach ($part->dishIds as $position => $dishId) {
             $valueCode = sprintf('%s_%s', $part->id, $dishId);
             $value = $this->getOrCreatePartOptionValue($valueCode, $dishId, $existingValues, $productsMap, $menu, $locale);
+            $this->applyPartOptionValueState($value, $option, $part, $menu, $dishId, $productsMap);
 
             if (!$option->getValues()->contains($value)) {
                 $option->addValue($value);
@@ -596,6 +630,48 @@ class ZeltyMenuMapper
         }
 
         return $this->createPartOptionValue($valueCode, $dishId, $productsMap, $menu, $locale);
+    }
+
+    /**
+     * Refresh the state a part option value takes from the catalog — applied
+     * on creation and on every re-import alike.
+     *
+     * `enabled` used to be derived from the *menu's* disabled flag, and only
+     * at creation time. That ignored the dish actually being offered, so a
+     * dish disabled in Zelty stayed selectable inside every menu listing it;
+     * and being create-only, nothing ever corrected a value once it existed.
+     *
+     * The dish's own state is read off the Product the dish mapper just
+     * imported — ZeltyProductMapper::updateProductDetails() sets enabled from
+     * the dish's `disabled` — so an availability webhook toggle is reflected
+     * here too. Dishes are imported before menus (see ZeltyImportService).
+     * A dish the catalog does not carry is left alone rather than hidden.
+     */
+    private function applyPartOptionValueState(
+        ProductOptionValue $value,
+        ProductOption $option,
+        ZeltyMenuPart $part,
+        ZeltyItem $menu,
+        string $dishId,
+        array $productsMap
+    ): void {
+        $dishProduct = $productsMap[$dishId] ?? null;
+        $dishEnabled = $dishProduct === null || $dishProduct->isEnabled();
+
+        $value->setEnabled(!$menu->disabled && !$part->disabled && $dishEnabled);
+
+        // Zelty prices a part's choices through the part's own supplement.
+        // A part without one leaves every choice free — which is what the
+        // whole catalog looked like while this field went unread.
+        $price = $part->price->price ?? 0;
+        $value->setPrice($price);
+
+        // Switched on only, never off: one free choice in the group must not
+        // drag the whole option back to a flat price — same rule as
+        // ZeltyOptionMapper::applyZeltyState().
+        if ($price > 0) {
+            $option->setStrategy(ProductOptionInterface::STRATEGY_OPTION_VALUE);
+        }
     }
 
     /**
@@ -647,8 +723,9 @@ class ZeltyMenuMapper
 
             [$dishName] = $this->extractDishInfo($dishId, $productsMap);
             $value->setValue($dishName ?? $dishId);
-            $value->setEnabled(!$menu->disabled);
 
+            // enabled/price are applied by applyPartOptionValueState(), which
+            // runs for new and existing values alike.
             $this->em->persist($value);
         }
 

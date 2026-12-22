@@ -78,6 +78,10 @@ class ZeltyCatalogParser
             internalId: $data['internal_id'] ?? null,
             name: $data['name'] ?? null,
             dishIds: $data['dish_ids'] ?? [],
+            minChoices: $data['minimum_choices'] ?? 1,
+            maxChoices: $data['maximum_choices'] ?? 1,
+            disabled: $data['disabled'] ?? false,
+            price: isset($data['price']) ? $this->parsePrice($data['price']) : null,
         );
     }
 
