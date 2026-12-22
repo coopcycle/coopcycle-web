@@ -1967,6 +1967,7 @@ customer.insights.average_order: Ticket medio
 customer.insights.first_order: Primer pedido
 customer.insights.last_order: Último pedido
 customer.insights.favourite_restaurant: Restaurante favorito
+customer.insights.loyalty_points: Puntos de fidelidad
 customer.order_history.title: Historial de pedidos
 customer.order_history.date: Fecha
 customer.order_history.order: "Pedido n.º"

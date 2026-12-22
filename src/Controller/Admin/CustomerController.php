@@ -7,6 +7,8 @@ use AppBundle\Entity\Sylius\Customer;
 use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Sylius\OrderRepository;
 use AppBundle\Entity\Sylius\Product;
+use AppBundle\Service\Loyalty\LoyaltyPointsManager;
+use AppBundle\Service\Loyalty\LoyaltyProgramStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +28,8 @@ class CustomerController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         PaginatorInterface $paginator,
+        LoyaltyProgramStatus $loyaltyProgramStatus,
+        LoyaltyPointsManager $loyaltyPointsManager,
         #[Autowire(service: 'recommender.client')] HttpClientInterface $recommenderClient,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
@@ -78,6 +82,13 @@ class CustomerController extends AbstractController
             $id, 'product', $recommenderClient, $em, Product::class
         );
 
+        // Null, not 0, while the program isn't enabled for this deployment:
+        // the template leaves the tile out entirely rather than showing an
+        // empty balance for a program that doesn't exist here.
+        $loyaltyPointsBalance = $loyaltyProgramStatus->isEnvEnabled()
+            ? $loyaltyPointsManager->getBalance($customer)
+            : null;
+
         return $this->render('admin/customer.html.twig', [
             'customer'                 => $customer,
             'orders'                   => $orders,
@@ -91,6 +102,7 @@ class CustomerController extends AbstractController
             'calendar_data'            => $calendarData,
             'calendar_from'            => $calendarFrom,
             'calendar_to'              => $calendarTo,
+            'loyalty_points_balance'   => $loyaltyPointsBalance,
         ]);
     }
 

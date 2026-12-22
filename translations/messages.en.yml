@@ -2209,6 +2209,7 @@ customer.insights.average_order: Avg. order value
 customer.insights.first_order: First order
 customer.insights.last_order: Last order
 customer.insights.favourite_restaurant: Favourite restaurant
+customer.insights.loyalty_points: Loyalty points
 customer.order_history.title: Order history
 customer.order_history.date: Date
 customer.order_history.order: "Order #"

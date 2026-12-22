@@ -1044,7 +1044,8 @@
             "NUMBER_OF_ORDERS": "Nombre de commandes : {{count}}",
             "FIRST_ORDER": "Première commande : {{date}}",
             "LAST_ORDER": "Dernière commande : {{date}}",
-            "FAVORITE_RESTAURANT": "Restaurant préféré : {{- name}}"
+            "FAVORITE_RESTAURANT": "Restaurant préféré : {{- name}}",
+            "LOYALTY_POINTS": "Points de fidélité : {{count}}"
         },
         "PROMOTION_COUPON_BASED": "Cette promotion est basée sur un code promo",
         "OWNER": "Propriétaire",

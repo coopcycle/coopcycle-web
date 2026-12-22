@@ -21,4 +21,12 @@ final class CustomerInsightsDto
 
     #[Groups(["customer"])]
     public ?LocalBusiness $favoriteRestaurant;
+
+    /**
+     * Null -- rather than 0 -- when the loyalty program isn't enabled for
+     * this deployment, so consumers can tell "no points" from "no program"
+     * and leave the whole thing out.
+     */
+    #[Groups(["customer"])]
+    public ?int $loyaltyPointsBalance = null;
 }

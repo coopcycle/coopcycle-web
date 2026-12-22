@@ -2056,6 +2056,7 @@ customer.insights.average_order: Panier moyen
 customer.insights.first_order: Première commande
 customer.insights.last_order: Dernière commande
 customer.insights.favourite_restaurant: Restaurant favori
+customer.insights.loyalty_points: Points de fidélité
 customer.order_history.title: Historique des commandes
 customer.order_history.date: Date
 customer.order_history.order: "Commande n°"

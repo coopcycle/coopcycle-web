@@ -6,8 +6,11 @@ use ApiPlatform\Doctrine\Orm\State\ItemProvider;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use AppBundle\Api\Dto\CustomerInsightsDto;
+use AppBundle\Entity\Sylius\Customer;
 use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Sylius\OrderRepository;
+use AppBundle\Service\Loyalty\LoyaltyPointsManager;
+use AppBundle\Service\Loyalty\LoyaltyProgramStatus;
 use AppBundle\Sylius\Customer\CustomerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -15,7 +18,9 @@ final class CustomerInsightsProvider implements ProviderInterface
 {
     public function __construct(
         private readonly ItemProvider $provider,
-        private readonly EntityManagerInterface $entityManager)
+        private readonly EntityManagerInterface $entityManager,
+        private readonly LoyaltyProgramStatus $loyaltyProgramStatus,
+        private readonly LoyaltyPointsManager $loyaltyPointsManager)
     {}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
@@ -33,6 +38,10 @@ final class CustomerInsightsProvider implements ProviderInterface
         $dto->lastOrderedAt      = $insights['lastOrderedAt'];
         $dto->numberOfOrders     = $insights['numberOfOrders'];
         $dto->favoriteRestaurant = $insights['favoriteRestaurant'];
+
+        if ($this->loyaltyProgramStatus->isEnvEnabled() && $customer instanceof Customer) {
+            $dto->loyaltyPointsBalance = $this->loyaltyPointsManager->getBalance($customer);
+        }
 
         return $dto;
     }

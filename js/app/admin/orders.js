@@ -150,6 +150,10 @@ const CustomerPopoverContent = ({ isLoading, customer, customerInsights, link })
         <li>{ t('CUSTOMER_INSIGHTS.LAST_ORDER', { date: dayjs().to(dayjs(customerInsights.lastOrderedAt)) }) }</li>) : null }
         { customerInsights.favoriteRestaurant ? (
         <li>{ t('CUSTOMER_INSIGHTS.FAVORITE_RESTAURANT', { name: customerInsights.favoriteRestaurant.name }) }</li>) : null }
+        {/* Null when the loyalty program isn't enabled for this deployment;
+            0 is a real balance and still worth showing. */}
+        { customerInsights.loyaltyPointsBalance !== null && customerInsights.loyaltyPointsBalance !== undefined ? (
+        <li>{ t('CUSTOMER_INSIGHTS.LOYALTY_POINTS', { count: customerInsights.loyaltyPointsBalance }) }</li>) : null }
       </ul>
       {link !== '#' ? (
         <div className="text-right">
