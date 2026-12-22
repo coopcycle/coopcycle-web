@@ -138,6 +138,34 @@ bin/console coopcycle:zelty:resubscribe-webhooks
 on every tenant with Zelty shops, or the endpoint stays live and Zelty never
 calls it. Safe to re-run.
 
+### Prices inside a menu
+
+Zelty does not price a menu's choices on the menu part. It prices them on the
+**dish**, as entries in that dish's own `price.overrides`, keyed by the part:
+
+```json
+"price": { "price": 390, "overrides": [
+  { "context": { "type": "menu_part", "value": "ZMP25364" }, "price": 450 } ] }
+```
+
+An override **replaces** the base price, it does not add to it — so a dish the
+menu price already covers appears with price `0`, not its a-la-carte price.
+
+`menuParts[].price` is `0` throughout the live catalogs because it is not
+where a supplement lives; it is kept only as a fallback. Reading it was what
+made every choice inside every menu free.
+
+The other contexts are **not** read yet:
+
+| `context.type` | Meaning | Status |
+|---|---|---|
+| `menu_part` | Price of this dish inside that part | **Honoured** |
+| `mode` | Price on one service channel | Not read — which mode is delivery is unconfirmed |
+| `tag` | Price under a category | Not read |
+
+Because the importer ignores `mode`, the override webhooks deliberately
+ignore their price fields too; see above.
+
 ### Why `enabled` is derived, not assigned
 
 Zelty can withhold an item for four unrelated reasons, each on its own event:

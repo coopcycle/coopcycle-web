@@ -7,6 +7,7 @@ use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\Sylius\ProductRepository;
 use AppBundle\Entity\Sylius\Taxon;
 use AppBundle\Integration\Zelty\Dto\ZeltyCatalog;
+use AppBundle\Integration\Zelty\Dto\ZeltyItem;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -173,12 +174,34 @@ class ZeltyImportService
             $locale,
             $taxCategoryMap,
             $this->taxesMapper->getDefaultTaxCategory(),
-            $this->taxesMapper->getOrderedTaxCategories()
+            $this->taxesMapper->getOrderedTaxCategories(),
+            $this->indexDishesById($catalog->getDishes())
         );
 
         $this->logInfo(sprintf('Imported %d menus', count($menusMap)));
 
         return $menusMap;
+    }
+
+    /**
+     * Index the catalog's dishes by id.
+     *
+     * A menu part's choices are priced from the dish's own price.overrides,
+     * not from the part, so the menu mapper needs the catalog items and not
+     * just the Products they were imported into.
+     *
+     * @param ZeltyItem[] $dishes
+     * @return array<string, ZeltyItem>
+     */
+    private function indexDishesById(array $dishes): array
+    {
+        $byId = [];
+
+        foreach ($dishes as $dish) {
+            $byId[$dish->id] = $dish;
+        }
+
+        return $byId;
     }
 
     /**

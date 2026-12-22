@@ -131,7 +131,11 @@ class ZeltyMenuPartOptionsTest extends TestCase
         $this->assertFalse($stale->isEnabled());
     }
 
-    public function testPartSupplementIsChargedOnItsChoices(): void
+    /**
+     * The part's own price is only a fallback now — Zelty prices a choice on
+     * the dish — but a part that does carry one must still be honoured.
+     */
+    public function testPartPriceIsUsedWhenTheDishCarriesNoOverride(): void
     {
         $part = new ZeltyMenuPart(
             id: 'ZMP_UPGRADE',
@@ -148,11 +152,7 @@ class ZeltyMenuPartOptionsTest extends TestCase
         $this->assertSame(ProductOptionInterface::STRATEGY_OPTION_VALUE, $option->getStrategy());
     }
 
-    /**
-     * The common case — every Bioburger part has a zero supplement — must stay
-     * free, and must not flip the option onto the per-value pricing strategy.
-     */
-    public function testPartWithoutASupplementLeavesItsChoicesFree(): void
+    public function testAPartAndDishWithNoPricingAtAllLeaveTheChoiceFree(): void
     {
         $part = new ZeltyMenuPart(id: 'ZMP_FREE', name: 'Part', dishIds: ['ZD1'], price: new ZeltyPrice(price: 0));
 
@@ -160,6 +160,103 @@ class ZeltyMenuPartOptionsTest extends TestCase
 
         $this->assertSame(0, $this->valueByCode($option, 'ZMP_FREE_ZD1')->getPrice());
         $this->assertSame(ProductOptionInterface::STRATEGY_FREE, $option->getStrategy());
+    }
+
+    /**
+     * Zelty prices a choice on the dish, not on the part: an entry in the
+     * dish's own price.overrides keyed by that menu part. menuParts[].price
+     * is 0 throughout the live catalog because it is not where a supplement
+     * lives, so reading it made every choice inside every menu free.
+     */
+    public function testAChoiceIsPricedFromTheDishOverrideForThatPart(): void
+    {
+        $part = new ZeltyMenuPart(id: 'ZMP_DRINKS', name: 'Nos boissons', dishIds: ['ZD1']);
+
+        $option = $this->importPartAndGetOption(
+            $part,
+            ['ZD1' => $this->dishProduct(true)],
+            [],
+            ['ZD1' => $this->dishItem('ZD1', base: 390, overrides: [['menu_part', 'ZMP_DRINKS', 450]])]
+        );
+
+        $this->assertSame(450, $this->valueByCode($option, 'ZMP_DRINKS_ZD1')->getPrice());
+        $this->assertSame(ProductOptionInterface::STRATEGY_OPTION_VALUE, $option->getStrategy());
+    }
+
+    /**
+     * An override replaces the base price, it is not added to it — so a dish
+     * the menu price already covers comes through free, not at its a la carte
+     * price.
+     */
+    public function testAZeroOverrideKeepsTheChoiceFree(): void
+    {
+        $part = new ZeltyMenuPart(id: 'ZMP_WRAP', name: 'WRAP', dishIds: ['ZD1']);
+
+        $option = $this->importPartAndGetOption(
+            $part,
+            ['ZD1' => $this->dishProduct(true)],
+            [],
+            ['ZD1' => $this->dishItem('ZD1', base: 850, overrides: [['menu_part', 'ZMP_WRAP', 0]])]
+        );
+
+        $this->assertSame(0, $this->valueByCode($option, 'ZMP_WRAP_ZD1')->getPrice());
+        $this->assertSame(ProductOptionInterface::STRATEGY_FREE, $option->getStrategy());
+    }
+
+    /**
+     * Inside a menu a dish can cost less than on its own, not only more.
+     */
+    public function testAnOverrideBelowTheBasePriceIsHonoured(): void
+    {
+        $part = new ZeltyMenuPart(id: 'ZMP_DRINKS', name: 'Nos boissons', dishIds: ['ZD1']);
+
+        $option = $this->importPartAndGetOption(
+            $part,
+            ['ZD1' => $this->dishProduct(true)],
+            [],
+            ['ZD1' => $this->dishItem('ZD1', base: 650, overrides: [['menu_part', 'ZMP_DRINKS', 550]])]
+        );
+
+        $this->assertSame(550, $this->valueByCode($option, 'ZMP_DRINKS_ZD1')->getPrice());
+    }
+
+    /**
+     * A dish sits in several parts and carries one override per part, plus
+     * mode and tag contexts that mean nothing here.
+     */
+    public function testOnlyTheOverrideForThisPartIsUsed(): void
+    {
+        $part = new ZeltyMenuPart(id: 'ZMP_DRINKS', name: 'Nos boissons', dishIds: ['ZD1']);
+
+        $option = $this->importPartAndGetOption(
+            $part,
+            ['ZD1' => $this->dishProduct(true)],
+            [],
+            ['ZD1' => $this->dishItem('ZD1', base: 390, overrides: [
+                ['menu_part', 'ZMP_KIDS', 0],
+                ['mode', '2', 360],
+                ['tag', 'ZT1', 410],
+                ['menu_part', 'ZMP_DRINKS', 450],
+            ])]
+        );
+
+        $this->assertSame(450, $this->valueByCode($option, 'ZMP_DRINKS_ZD1')->getPrice());
+    }
+
+    private function dishItem(string $id, int $base, array $overrides = []): ZeltyItem
+    {
+        return new ZeltyItem(
+            id: $id,
+            type: ZeltyItem::TYPE_DISH,
+            name: $id,
+            price: new ZeltyPrice(
+                price: $base,
+                overrides: array_map(
+                    fn (array $o): array => ['context' => ['type' => $o[0], 'value' => $o[1]], 'price' => $o[2]],
+                    $overrides
+                )
+            ),
+        );
     }
 
     /**
@@ -172,7 +269,8 @@ class ZeltyMenuPartOptionsTest extends TestCase
     private function importPartAndGetOption(
         ZeltyMenuPart $part,
         array $productsMap = [],
-        array $existingValues = []
+        array $existingValues = [],
+        array $dishItems = []
     ): ProductOption {
         if ([] === $productsMap) {
             $productsMap = array_fill_keys($part->dishIds, $this->dishProduct(true));
@@ -192,7 +290,11 @@ class ZeltyMenuPartOptionsTest extends TestCase
             $productsMap,
             [],
             new LocalBusiness(),
-            'fr'
+            'fr',
+            [],
+            null,
+            [],
+            $dishItems
         );
 
         foreach ($menuMap['ZM1']->getOptions() as $option) {

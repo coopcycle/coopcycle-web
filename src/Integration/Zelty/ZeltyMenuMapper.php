@@ -12,6 +12,7 @@ use AppBundle\Entity\Sylius\ProductVariant;
 use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Integration\Zelty\Dto\ZeltyItem;
 use AppBundle\Integration\Zelty\Dto\ZeltyMenuPart;
+use AppBundle\Integration\Zelty\Dto\ZeltyPrice;
 use AppBundle\Sylius\Product\ProductOptionInterface;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,12 @@ class ZeltyMenuMapper
      * @var array<string, ProductOptionValue>
      */
     private array $optionValuesByCode = [];
+
+    /**
+     * The catalog's dish items, by id. A part's choices are priced from the
+     * dish, not from the part — see resolvePartChoicePrice().
+     */
+    private array $dishItemsById = [];
 
     public function __construct(
         private ProductFactoryInterface $productFactory,
@@ -69,11 +76,14 @@ class ZeltyMenuMapper
         string $locale,
         array $taxesMap = [],
         ?TaxCategory $defaultTaxCategory = null,
-        array $orderedTaxCategories = []
+        array $orderedTaxCategories = [],
+        /** Dish id => the catalog item, for the per-part prices it carries. */
+        array $dishItemsMap = []
     ): array {
         $menuProductMap = [];
         $this->optionsByCode = [];
         $this->optionValuesByCode = [];
+        $this->dishItemsById = $dishItemsMap;
 
         foreach ($menus as $menu) {
             $menuProduct = $this->importMenu($menu, $menuPartsMap, $productsMap, $optionsMap, $restaurant, $locale, $taxesMap, $defaultTaxCategory, $orderedTaxCategories);
@@ -667,10 +677,7 @@ class ZeltyMenuMapper
 
         $value->setEnabled(!$menu->disabled && !$part->disabled && $dishEnabled);
 
-        // Zelty prices a part's choices through the part's own supplement.
-        // A part without one leaves every choice free — which is what the
-        // whole catalog looked like while this field went unread.
-        $price = $part->price->price ?? 0;
+        $price = $this->resolvePartChoicePrice($part, $dishId);
         $value->setPrice($price);
 
         // Switched on only, never off: one free choice in the group must not
@@ -679,6 +686,34 @@ class ZeltyMenuMapper
         if ($price > 0) {
             $option->setStrategy(ProductOptionInterface::STRATEGY_OPTION_VALUE);
         }
+    }
+
+    /**
+     * What a dish costs as a choice inside one menu part.
+     *
+     * Zelty does not price this on the part. It prices it on the dish, as an
+     * entry in its own price.overrides keyed by that part — "COLA 390 on its
+     * own, 450 inside Nos boissons" — and the override replaces the base
+     * price rather than adding to it. Bioburger's live catalog carries one
+     * for every dish of every part, 38 of them differing from the a la carte
+     * price.
+     *
+     * Reading the part's price instead, as this did, made every choice free:
+     * menuParts[].price is 0 throughout the catalog, because it is not where
+     * the supplement lives. It stays as the fallback for a part that somehow
+     * carries one.
+     */
+    private function resolvePartChoicePrice(ZeltyMenuPart $part, string $dishId): int
+    {
+        $dish = $this->dishItemsById[$dishId] ?? null;
+
+        $override = $dish?->price?->overrideFor(ZeltyPrice::CONTEXT_MENU_PART, $part->id);
+
+        if ($override !== null) {
+            return $override;
+        }
+
+        return $part->price->price ?? 0;
     }
 
     /**
