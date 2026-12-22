@@ -540,6 +540,7 @@ class ProfileController extends AbstractController
         Request $request,
         LoyaltyPointsManager $loyaltyPointsManager,
         LoyaltyProgramStatus $loyaltyProgramStatus,
+        EmailManager $emailManager,
         TranslatorInterface $translator)
     {
         if (!$loyaltyProgramStatus->isActive()) {
@@ -568,6 +569,16 @@ class ProfileController extends AbstractController
 
             return $this->redirectToRoute('profile_loyalty');
         }
+
+        // The flash message below is gone as soon as the customer leaves the
+        // page, so the code goes out by email too -- that's the copy they
+        // keep. Sent after the redemption has been committed, and failures
+        // are swallowed by EmailManager::send(), so a mail server problem
+        // can't cost the customer the points they just spent.
+        $emailManager->sendTo(
+            $emailManager->createLoyaltyRewardRedeemedMessage($entry),
+            $this->getUser()->getEmail()
+        );
 
         $this->addFlash('notice', $translator->trans('loyalty.redeem.success', [
             '%reward%' => $reward->getName(),

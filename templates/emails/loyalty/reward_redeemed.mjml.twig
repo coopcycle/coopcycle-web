@@ -1,0 +1,67 @@
+{% extends 'emails/layout.mjml.twig' %}
+
+{#
+  Sent the moment a customer spends their points at /profile/loyalty. Until
+  this existed the coupon code only ever appeared in a flash message, so
+  closing the tab lost the code the customer had just paid points for.
+
+  The reward is described from its type and value rather than from
+  LoyaltyReward::name, which is free text an admin typed in one language.
+  Same wording as the reward catalogue on the profile page, hence the
+  `messages` domain here -- those keys are already translated everywhere.
+#}
+{% set reward_description %}
+  {%- if reward.rewardType == 'delivery_percentage_discount' -%}
+    {{- 'referral.reward_type.free_delivery'|trans -}}
+  {%- elseif reward.rewardType == 'order_percentage_discount' -%}
+    {%- trans with { '%percent%': reward.rewardPercentage } -%}profile.referrals.levels.reward_percentage{%- endtrans -%}
+  {%- else -%}
+    {%- trans with { '%amount%': reward.rewardAmount|price_format } -%}profile.referrals.levels.reward_fixed{%- endtrans -%}
+  {%- endif -%}
+{% endset %}
+
+{% block content %}
+  <mj-text align="left" line-height="20px">
+    {% if customer_name %}
+      {{ 'loyalty.reward_redeemed.greeting'|trans({ '%name%': customer_name }, 'emails') }}
+    {% else %}
+      {{ 'loyalty.reward_redeemed.greeting_anonymous'|trans({}, 'emails') }}
+    {% endif %}
+  </mj-text>
+
+  <mj-text align="left" line-height="20px">
+    {% trans with { '%count%': reward.pointsCost } from 'emails' %}loyalty.reward_redeemed.body{% endtrans %}
+  </mj-text>
+
+  <mj-text align="center" font-size="20px" font-weight="700">
+    {{ reward_description|trim }}
+  </mj-text>
+
+  <mj-text align="center" font-size="22px" font-weight="700" letter-spacing="2px">
+    {{ coupon_code }}
+  </mj-text>
+
+  <mj-text align="left" line-height="20px">
+    {{ 'loyalty.reward_redeemed.how_to_use'|trans({}, 'emails')|raw }}
+  </mj-text>
+
+  {% if expires_at %}
+  <mj-text align="left" line-height="20px">
+    {#
+      The locale is passed explicitly: format_date otherwise falls back to
+      \Locale::getDefault(), which is only set from the request by Symfony's
+      LocaleListener -- a French email would carry an English date whenever
+      this is rendered outside a request.
+    #}
+    {{ 'loyalty.reward_redeemed.expires'|trans({ '%date%': expires_at|format_date('medium', '', null, 'gregorian', locale) }, 'emails') }}
+  </mj-text>
+  {% endif %}
+
+  <mj-text align="left" line-height="20px">
+    {{ 'loyalty.reward_redeemed.enjoy'|trans({}, 'emails') }}
+  </mj-text>
+
+  <mj-button href="{{ order_url }}" background-color="{{ coopcycle_theme_color('primary', '#10ac84') }}" color="{{ coopcycle_theme_color('primary-content', 'white') }}" font-family="Raleway, Arial, sans-serif">
+    {{ 'loyalty.reward_redeemed.cta'|trans({}, 'emails') }}
+  </mj-button>
+{% endblock %}

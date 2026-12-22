@@ -216,3 +216,13 @@ admin.import_failed.body: |
   Hello,
   <br>
   %count% file(s) from <strong>%source%</strong> couldn't be imported, the other files were imported:
+loyalty.reward_redeemed.subject: "Your loyalty reward is ready!"
+loyalty.reward_redeemed.greeting: "Hello %name%,"
+loyalty.reward_redeemed.greeting_anonymous: "Hello,"
+loyalty.reward_redeemed.body: "Your voucher has been created, thanks to the %count% loyalty point you just spent.|Your voucher has been created, thanks to the %count% loyalty points you just spent."
+loyalty.reward_redeemed.how_to_use: >-
+  To use it, copy and paste the code above into the <strong>Promo code</strong> field on your
+  next order.
+loyalty.reward_redeemed.expires: "This voucher is valid until %date%. Past that date it can no longer be used."
+loyalty.reward_redeemed.enjoy: "Enjoy!"
+loyalty.reward_redeemed.cta: Order now

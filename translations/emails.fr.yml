@@ -226,3 +226,13 @@ admin.import_failed.body: |
   Bonjour,
   <br>
   %count% fichier(s) de <strong>%source%</strong> n'ont pas pu être importés, les autres fichiers ont bien été importés :
+loyalty.reward_redeemed.subject: "Votre récompense de fidélité est prête !"
+loyalty.reward_redeemed.greeting: "Bonjour %name%,"
+loyalty.reward_redeemed.greeting_anonymous: "Bonjour,"
+loyalty.reward_redeemed.body: "Votre bon de réduction a bien été créé grâce au %count% point de fidélité que vous venez de dépenser.|Votre bon de réduction a bien été créé grâce aux %count% points de fidélité que vous venez de dépenser."
+loyalty.reward_redeemed.how_to_use: >-
+  Pour l'utiliser, copiez-collez le code ci-dessus dans le champ <strong>Code promo</strong>
+  lors de votre prochaine commande.
+loyalty.reward_redeemed.expires: "Ce bon est valable jusqu'au %date%. Une fois cette date passée, il ne sera plus utilisable."
+loyalty.reward_redeemed.enjoy: "Profitez-en vite !"
+loyalty.reward_redeemed.cta: Commander

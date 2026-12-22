@@ -8,6 +8,7 @@ use AppBundle\Entity\Delivery;
 use AppBundle\Entity\BusinessAccount;
 use AppBundle\Entity\Invitation;
 use AppBundle\Entity\LocalBusiness;
+use AppBundle\Entity\Loyalty\LoyaltyPointsEntry;
 use AppBundle\Entity\Referral\Referral;
 use AppBundle\Entity\Referral\ReferralLevel;
 use AppBundle\Entity\Restaurant\Pledge;
@@ -32,6 +33,7 @@ use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment as TwigEnvironment;
+use Webmozart\Assert\Assert;
 
 class EmailManager
 {
@@ -508,6 +510,43 @@ class EmailManager
             'gift_card' => $giftCard,
             'code' => GiftCardCodeGenerator::format($giftCard->getCode()),
             'legal_mention' => $legalMention,
+        ]));
+
+        return $this->createHtmlMessageWithReplyTo($subject, $body);
+    }
+
+    /**
+     * Sent as soon as a customer spends their points on a reward.
+     *
+     * The coupon code used to live only in the flash message on
+     * /profile/loyalty, which is gone as soon as the page is navigated away
+     * from -- the customer had no way back to a code they had already paid
+     * points for.
+     */
+    public function createLoyaltyRewardRedeemedMessage(LoyaltyPointsEntry $entry)
+    {
+        $reward = $entry->getReward();
+        $coupon = $entry->getCoupon();
+
+        Assert::notNull($reward);
+        Assert::notNull($coupon);
+
+        $subject = $this->translator->trans('loyalty.reward_redeemed.subject', [], 'emails');
+        $body = $this->mjml->render($this->templating->render('emails/loyalty/reward_redeemed.mjml.twig', [
+            'reward' => $reward,
+            'coupon_code' => $coupon->getCode(),
+            'expires_at' => $coupon->getExpiresAt(),
+            // getFullName() is an empty string for a customer who never filled
+            // in their name, which would render "Hello ,".
+            'customer_name' => $entry->getCustomer()->getFullName() ?: null,
+            'locale' => $this->currentLocale(),
+            // 'homepage' is /{_locale}/, and the generator has no request to
+            // take _locale from when this is rendered outside one, so pass it.
+            'order_url' => $this->urlGenerator->generate(
+                'homepage',
+                ['_locale' => $this->currentLocale()],
+                UrlGeneratorInterface::ABSOLUTE_URL
+            ),
         ]));
 
         return $this->createHtmlMessageWithReplyTo($subject, $body);
