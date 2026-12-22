@@ -119,7 +119,9 @@
 {% for customer in customers %}
   <tr>
     <td>
-      <span class="text-monospace">{% if is_demo %}✴✴✴{% else %}{{ customer.emailCanonical }}{% endif %}</span>
+      <a href="{{ path('admin_customer', { id: customer.id }) }}">
+        <span class="text-monospace">{% if is_demo %}✴✴✴{% else %}{{ customer.emailCanonical }}{% endif %}</span>
+      </a>
     </td>
     <td>
       {% if customer.fullName is not empty %}{{ customer.fullName }}{% endif %}
