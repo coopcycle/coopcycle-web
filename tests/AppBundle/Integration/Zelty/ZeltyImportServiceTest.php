@@ -8,6 +8,7 @@ use AppBundle\Entity\Sylius\Taxon;
 use AppBundle\Entity\Sylius\TaxCategory;
 use AppBundle\Integration\Zelty\Dto\ZeltyCatalog;
 use AppBundle\Integration\Zelty\ZeltyImportService;
+use AppBundle\Integration\Zelty\ZeltyMenuPricingGuard;
 use AppBundle\Integration\Zelty\ZeltyMenuMapper;
 use AppBundle\Integration\Zelty\ZeltyOptionMapper;
 use AppBundle\Integration\Zelty\ZeltyProductMapper;
@@ -237,6 +238,9 @@ class ZeltyImportServiceTest extends TestCase
             $localeProvider,
             $em,
             $productRepository,
+            // the real one: it has no dependencies, and an import that would
+            // double a menu price should fail here as it does in production
+            new ZeltyMenuPricingGuard(),
         );
     }
 }

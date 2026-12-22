@@ -155,6 +155,15 @@ menu price already covers appears with price `0`, not its a-la-carte price.
 where a supplement lives; it is kept only as a fallback. Reading it was what
 made every choice inside every menu free.
 
+A catalog whose supplements were never configured is **refused**, not
+imported. Zelty seeds a part choice with a copy of the item's own price, and
+the mandatory part with a copy of the menu price, until someone sets the real
+supplement; importing that as written charges the menu twice. A mandatory
+single-choice part whose override equals the menu's own price is a
+contradiction under any reading, so `ZeltyMenuPricingGuard` aborts the import
+and the reason lands in the shop's Zelty activity. Of 31 live catalogs across
+the four tenants, exactly one trips it.
+
 The other contexts are **not** read yet:
 
 | `context.type` | Meaning | Status |

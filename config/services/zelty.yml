@@ -39,6 +39,7 @@ services:
   AppBundle\Integration\Zelty\ZeltyMenuWebhookProcessor: ~
   AppBundle\Integration\Zelty\ZeltyOptionWebhookDenormalizer: ~
   AppBundle\Integration\Zelty\ZeltyOptionWebhookProcessor: ~
+  AppBundle\Integration\Zelty\ZeltyMenuPricingGuard: ~
   AppBundle\Integration\Zelty\ZeltyOverrideWebhookDenormalizer: ~
   AppBundle\Integration\Zelty\ZeltyOverrideWebhookProcessor: ~
   AppBundle\Integration\Zelty\ZeltyOrderStatusWebhookDenormalizer: ~

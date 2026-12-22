@@ -28,6 +28,7 @@ class ZeltyImportService
         private LocaleProviderInterface $localeProvider,
         private EntityManagerInterface $em,
         private ProductRepository $productRepository,
+        private ZeltyMenuPricingGuard $menuPricingGuard,
         private ?LoggerInterface $logger = null,
     ) {}
 
@@ -39,6 +40,12 @@ class ZeltyImportService
         if (!$restaurant->hasZeltyApiKey()) {
             throw new \Exception(sprintf('No Zelty key set for business: %s', $restaurant->getName()));
         }
+
+        // Before anything is written: a catalog whose mandatory menu choices
+        // repeat the menu price would double what customers pay, and no part
+        // of the import can repair that. The handler rolls the transaction
+        // back and records the reason in the shop's Zelty activity.
+        $this->menuPricingGuard->assertSupplementsAreConfigured($catalog);
 
         $this->logInfo(sprintf('Starting Zelty catalog import for restaurant %d', $restaurant->getId()));
 
