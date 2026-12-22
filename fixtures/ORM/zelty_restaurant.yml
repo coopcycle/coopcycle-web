@@ -39,6 +39,10 @@ AppBundle\Entity\LocalBusiness:
     contract: "@zelty_restaurant_contract"
     telephone: <identity(\libphonenumber\PhoneNumberUtil::getInstance()->parse('+33612345678'))>
     zeltyApiKey: 'test-zelty-api-key'
+    # Which Zelty restaurant this shop is. Inbound dish/menu/option events are
+    # brand-wide and are matched on this; without it the shop looks unmapped
+    # and every scenario silently runs the legacy unscoped path instead.
+    zeltyRestaurantId: 1
     edenredEnabled: false
     edenredSyncSent: false
     edenredTRCardEnabled: false

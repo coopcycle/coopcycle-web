@@ -99,32 +99,47 @@ class ZeltyOptionWebhookProcessor implements ProcessorInterface
     /**
      * Find the option value a webhook is about, within one shop.
      *
-     * ZeltyOptionMapper codes a value "{zeltyValueId}_{coopcycleRestaurantId}",
-     * where the Zelty id is the catalog's prefixed form ("ZOV1211700"). This
-     * used to be built as sprintf('%d_%d', $id, $zeltyRestaurantId): "%d" on a
-     * "ZOV…" string yields 0, and the suffix was Zelty's restaurant id rather
-     * than ours, so the lookup could never match and option webhooks had no
-     * effect at all.
+     * ZeltyOptionMapper codes a value "{zeltyValueId}_{coopcycleRestaurantId}"
+     * and stores the same id as metadata.zelty_id, where zeltyValueId is
+     * verbatim whatever the catalog sent. That is "ZOV1211700" in the live
+     * catalogs but a bare "9011" elsewhere, so neither form can be assumed.
      *
-     * The payload's id form is not something we can pin down from the logs —
-     * no option webhook has ever matched, so none was recorded — so accept
-     * both: the prefixed code, and the bare internal id kept in metadata.
-     * Scoped through the value's own option to the shop either way.
+     * This used to be built as sprintf('%d_%d', $id, $zeltyRestaurantId):
+     * "%d" on a "ZOV…" string yields 0, and the suffix was Zelty's restaurant
+     * id rather than ours, so the lookup could never match and option
+     * webhooks had no effect at all.
+     *
+     * Every id form is therefore tried — as sent, and with the ZOV prefix
+     * added or removed — against both the code and the stored zelty ids.
+     * Scoped through the value's own option to the shop in every case.
      */
     private function findOptionValue(string $zeltyValueId, LocalBusiness $restaurant): ?ProductOptionValue
     {
-        $hasPrefix  = str_starts_with($zeltyValueId, 'ZOV');
-        $prefixedId = $hasPrefix ? $zeltyValueId : 'ZOV' . $zeltyValueId;
-        $internalId = $hasPrefix ? substr($zeltyValueId, 3) : $zeltyValueId;
+        $ids = [$zeltyValueId];
+
+        if (str_starts_with($zeltyValueId, 'ZOV')) {
+            $ids[] = substr($zeltyValueId, 3);
+        } else {
+            $ids[] = 'ZOV' . $zeltyValueId;
+        }
+
+        $codes = array_map(
+            fn (string $id): string => sprintf('%s_%d', $id, $restaurant->getId()),
+            $ids
+        );
 
         return $this->em->getRepository(ProductOptionValue::class)
             ->createQueryBuilder('v')
             ->join('v.option', 'o')
             ->where('o.restaurant = :restaurant')
-            ->andWhere("v.code = :code OR JSON_GET_FIELD_AS_TEXT(v.metadata, 'zelty_internal_id') = :internalId")
+            ->andWhere(
+                'v.code IN (:codes)'
+                . " OR JSON_GET_FIELD_AS_TEXT(v.metadata, 'zelty_id') IN (:ids)"
+                . " OR JSON_GET_FIELD_AS_TEXT(v.metadata, 'zelty_internal_id') IN (:ids)"
+            )
             ->setParameter('restaurant', $restaurant)
-            ->setParameter('code', sprintf('%s_%d', $prefixedId, $restaurant->getId()))
-            ->setParameter('internalId', $internalId)
+            ->setParameter('codes', $codes)
+            ->setParameter('ids', $ids)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
