@@ -29,6 +29,43 @@ class ZeltyConnectService
         // Cheap authenticated GET to reject a bad key before registering webhooks.
         $this->zeltyClient->getTaxes();
 
+        $this->registerWebhooks($restaurant);
+
+        $restaurant->setZeltyApiKey($apiKey);
+        $restaurant->setZeltyRestaurantId($this->resolveZeltyRestaurantId());
+    }
+
+    /**
+     * Re-register the webhook list for a shop that is already connected.
+     *
+     * The subscription is only written when a key is saved, so a shop stays
+     * on whatever list existed when it was connected: adding an event to
+     * connect() does nothing for shops already using the integration. This is
+     * how they catch up, without touching their stored key.
+     *
+     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when the key is no longer valid or Zelty is unreachable
+     */
+    public function resubscribe(LocalBusiness $restaurant): void
+    {
+        $apiKey = $restaurant->getZeltyApiKey();
+
+        if ($apiKey === null || $apiKey === '') {
+            throw new \InvalidArgumentException(
+                sprintf('Restaurant #%d is not connected to Zelty', $restaurant->getId())
+            );
+        }
+
+        $this->zeltyClient->setAuth($apiKey);
+        $this->zeltyClient->setRestaurantId($restaurant->getId());
+
+        $this->registerWebhooks($restaurant);
+    }
+
+    /**
+     * @return string[] the events that were registered, keyed by event name
+     */
+    private function registerWebhooks(LocalBusiness $restaurant): array
+    {
         $webhooks = [
             'catalog.push'                     => $this->webhookUrl('_api_/zelty/webhook/catalog/{restaurantId}_post', ['restaurantId' => $restaurant->getId()]),
             'dish.update'                      => $this->webhookUrl('_api_/zelty/webhook/dish.update_post'),
@@ -51,8 +88,7 @@ class ZeltyConnectService
         // instance and is configured as ZELTY_WEBHOOK_SECRET.
         $this->zeltyClient->upsertWebhooks($webhooks);
 
-        $restaurant->setZeltyApiKey($apiKey);
-        $restaurant->setZeltyRestaurantId($this->resolveZeltyRestaurantId());
+        return $webhooks;
     }
 
     /**

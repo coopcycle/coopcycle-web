@@ -127,6 +127,17 @@ Both events send `restaurant_id: null` in the envelope when the subscription
 was created with a *brand* API key; the restaurant is then only in `data`. The
 denormalizer prefers `data`'s id for that reason.
 
+Subscriptions are written once, when a restaurant saves its API key, so adding
+an event to `ZeltyConnectService` does nothing for shops that are already
+connected. After deploying a new event, run:
+
+```
+bin/console coopcycle:zelty:resubscribe-webhooks
+```
+
+on every tenant with Zelty shops, or the endpoint stays live and Zelty never
+calls it. Safe to re-run.
+
 ### Why `enabled` is derived, not assigned
 
 Zelty can withhold an item for four unrelated reasons, each on its own event:

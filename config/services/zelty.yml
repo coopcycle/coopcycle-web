@@ -45,6 +45,7 @@ services:
   AppBundle\Integration\Zelty\ZeltyOrderStatusWebhookProcessor: ~
   AppBundle\MessageHandler\Order\CloseZeltyOrder: ~
   AppBundle\Command\BackfillZeltyRestaurantIdsCommand: ~
+  AppBundle\Command\ResubscribeZeltyWebhooksCommand: ~
 
   AppBundle\Monolog\ZeltyApiLogHandler:
     arguments:
