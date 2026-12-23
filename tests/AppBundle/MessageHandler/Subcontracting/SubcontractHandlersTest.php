@@ -195,7 +195,11 @@ class SubcontractHandlersTest extends TestCase
     {
         $client = new MockHttpClient(new MockResponse('', ['http_code' => $status]));
 
-        return $client->request('POST', 'https://b.coopcycle.org/api/subcontracting/requests');
+        $response = $client->request('POST', 'https://b.coopcycle.org/api/subcontracting/requests');
+        // Never read, it would throw when destroyed, in the middle of another test
+        $response->getStatusCode();
+
+        return $response;
     }
 
     private function createHistory(): SubcontractHistory
