@@ -11,6 +11,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\UnitOfWork;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -55,6 +56,29 @@ class SubcontractedTaskEditSubscriber
     }
 
     /**
+     * Completing a task puts the name of who signed on its address. That is
+     * no edit of the delivery, and the deliveries of a store share the address
+     * of its pickup: one of them being out must not block the others.
+     */
+    private function isSignatureOnly(Address $address, UnitOfWork $uow): bool
+    {
+        if (['contactName'] !== array_keys($uow->getEntityChangeSet($address))) {
+            return false;
+        }
+
+        foreach ($uow->getScheduledEntityUpdates() as $entity) {
+            if ($entity instanceof Task
+                && $entity->getAddress() === $address
+                && $entity->isCompleted()
+                && array_key_exists('status', $uow->getEntityChangeSet($entity))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return iterable<Task>
      */
     private function changedTasks(EntityManagerInterface $entityManager): iterable
@@ -67,7 +91,7 @@ class SubcontractedTaskEditSubscriber
             }
 
             // An address edited in place: the task still points at it
-            if ($entity instanceof Address && !is_null($entity->getId())) {
+            if ($entity instanceof Address && !is_null($entity->getId()) && !$this->isSignatureOnly($entity, $uow)) {
                 yield from $entityManager->getRepository(Task::class)->findBy(['address' => $entity]);
             }
         }

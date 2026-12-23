@@ -9,6 +9,7 @@ use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Task;
 use AppBundle\Service\RoutingInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Prophecy\Argument;
@@ -121,6 +122,37 @@ class SubcontractedTaskEditSubscriberTest extends KernelTestCase
 
         $this->entityManager->refresh($delivery->getDropoff());
         $this->assertSame('Ring twice', $delivery->getDropoff()->getComments());
+    }
+
+    public function testAPickupAtTheSameAddressCanBeSignedFor(): void
+    {
+        $sent = $this->createDelivery();
+        $this->send($sent);
+
+        // Another delivery of the same store
+        $ours = $this->createDelivery();
+        $ours->getPickup()->setAddress($sent->getPickup()->getAddress());
+        $this->entityManager->persist($ours);
+        $this->entityManager->flush();
+
+        $ours->getPickup()->setStatus(Task::STATUS_DONE);
+        $ours->getPickup()->getAddress()->setContactName('Jane');
+        $this->entityManager->flush();
+
+        $this->entityManager->refresh($ours->getPickup());
+        $this->assertSame(Task::STATUS_DONE, $ours->getPickup()->getStatus());
+    }
+
+    public function testTheContactOfASentDeliveryCantBeEdited(): void
+    {
+        $delivery = $this->createDelivery();
+        $this->send($delivery);
+
+        $delivery->getDropoff()->getAddress()->setContactName('Jane');
+
+        $this->expectException(ConflictHttpException::class);
+
+        $this->entityManager->flush();
     }
 
     private function createDelivery(): Delivery
