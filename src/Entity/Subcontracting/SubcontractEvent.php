@@ -23,6 +23,7 @@ class SubcontractEvent
     public const TASK_FAILED = 'task.failed';
     public const TASK_INCIDENT = 'task.incident';
     public const TASK_ETA = 'task.eta';
+    public const TASK_IMAGES = 'task.images';
 
     private ?\DateTimeInterface $appliedAt = null;
 

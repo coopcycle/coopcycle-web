@@ -36,18 +36,25 @@ class TaskImageLinks
     }
 
     /**
-     * @return string[]
+     * The id lets the contractor skip the images it already copied, the type
+     * tells the signature from the photos (null when the app didn't say).
+     *
+     * @return array<int,array{id:int,type:?string,url:string}>
      */
     public function forTask(Task $task, \DateTimeInterface $now): array
     {
         $expires = \DateTimeImmutable::createFromInterface($now)->modify(self::TTL)->getTimestamp();
 
         return array_values(array_map(
-            fn(TaskImage $image) => $this->uriSigner->sign($this->urlGenerator->generate(
-                self::ROUTE,
-                ['id' => $image->getId(), 'expires' => $expires],
-                UrlGeneratorInterface::ABSOLUTE_URL
-            )),
+            fn(TaskImage $image) => [
+                'id' => $image->getId(),
+                'type' => $image->getType()?->value,
+                'url' => $this->uriSigner->sign($this->urlGenerator->generate(
+                    self::ROUTE,
+                    ['id' => $image->getId(), 'expires' => $expires],
+                    UrlGeneratorInterface::ABSOLUTE_URL
+                )),
+            ],
             $task->getImages()->toArray()
         ));
     }

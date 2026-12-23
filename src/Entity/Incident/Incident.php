@@ -250,6 +250,15 @@ class Incident implements TaggableInterface {
         return $this->createdAt;
     }
 
+    /**
+     * For an incident we only hear about later; set to now when persisted otherwise
+     */
+    public function setCreatedAt(\DateTime $createdAt): self {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
     public function getUpdatedAt(): mixed {
         return $this->updatedAt;
     }

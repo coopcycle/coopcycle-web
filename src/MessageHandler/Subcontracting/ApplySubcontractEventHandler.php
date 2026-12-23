@@ -8,6 +8,7 @@ use AppBundle\Entity\Subcontracting\SubcontractEvent;
 use AppBundle\Message\Subcontracting\ApplySubcontractEvent;
 use AppBundle\Service\Subcontracting\SubcontractEventApplier;
 use Carbon\Carbon;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -16,6 +17,10 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  *
  * An event that comes too early (a task event before the acceptance, the
  * dropoff before the pickup) throws, so Messenger applies it again later.
+ *
+ * The events of a subcontract are applied one at a time: the photos of a task
+ * come in several events within seconds, and each one must see what the others
+ * already copied.
  */
 #[AsMessageHandler]
 class ApplySubcontractEventHandler
@@ -34,9 +39,27 @@ class ApplySubcontractEventHandler
             return;
         }
 
-        $this->applier->apply($event);
-        $event->applied(Carbon::now());
+        // Not wrapInTransaction(): it closes the entity manager when the event comes too early
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
 
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->refresh($event->getSubcontract(), LockMode::PESSIMISTIC_WRITE);
+            $this->entityManager->refresh($event);
+
+            // Applied while we waited for the lock
+            if (!$event->isApplied()) {
+                $this->applier->apply($event);
+                $event->applied(Carbon::now());
+
+                $this->entityManager->flush();
+            }
+
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
+        }
     }
 }

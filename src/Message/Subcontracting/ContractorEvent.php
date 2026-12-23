@@ -23,6 +23,7 @@ class ContractorEvent
     public const TASK_FAILED = 'task.failed';
     public const TASK_INCIDENT = 'task.incident';
     public const TASK_ETA = 'task.eta';
+    public const TASK_IMAGES = 'task.images';
 
     /**
      * @param int|null $taskId the task whose proof of delivery goes with the event,

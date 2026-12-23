@@ -18,8 +18,12 @@ use AppBundle\Api\State\RejectSubcontractRequestProcessor;
 use AppBundle\Api\State\ReleaseSubcontractRequestProcessor;
 use AppBundle\Api\State\SubcontractRequestProcessor;
 use AppBundle\Api\State\WithdrawSubcontractRequestProcessor;
+use AppBundle\Domain\Task\Event\TaskDone;
+use AppBundle\Domain\Task\Event\TaskFailed;
+use AppBundle\Domain\Task\Event\TaskStarted;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Task;
+use AppBundle\Entity\TaskEvent;
 use AppBundle\Enum\SubcontractRequestState;
 use Gedmo\Timestampable\Traits\Timestampable;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -357,10 +361,32 @@ class SubcontractRequest
     }
 
     /**
-     * The status of each task we created, keyed by the contractor's reference,
-     * so the contractor can catch up on events it missed.
+     * Who our courier says signed: the contact name, when it is no longer the
+     * one the contractor sent. Null otherwise, the contractor knows that one.
+     */
+    public function getSignatory(Task $task): ?string
+    {
+        $ref = $task->getMetadata()[self::TASK_REF_METADATA] ?? '';
+        $sent = null;
+        foreach ($this->getPayloadTasks() as $payloadTask) {
+            if (($payloadTask['ref'] ?? null) === $ref) {
+                $sent = $payloadTask['address']['contactName'] ?? null;
+            }
+        }
+
+        $contactName = $task->getAddress()?->getContactName();
+
+        return empty($contactName) || $contactName === $sent ? null : $contactName;
+    }
+
+    /**
+     * Where each task we created stands, by the contractor's reference, so the
+     * contractor can catch up on events it missed. The links to the images are
+     * added by SubcontractRequestNormalizer.
      *
-     * @return array<int,array{ref:string,status:string}>
+     * What is not known is left out.
+     *
+     * @return array<int,array{ref:string,status:string,at?:string,notes?:string,failureReasonCode?:string,contactName?:string}>
      */
     #[Groups(['subcontract_request'])]
     #[SerializedName('tasks')]
@@ -370,10 +396,34 @@ class SubcontractRequest
             return [];
         }
 
-        return array_values(array_map(fn(Task $task) => [
-            'ref' => $task->getMetadata()[self::TASK_REF_METADATA] ?? '',
-            'status' => $task->getStatus(),
-        ], $this->delivery->getTasks()));
+        return array_values(array_map(function (Task $task): array {
+            $event = $this->getStatusEvent($task);
+
+            return [
+                'ref' => $task->getMetadata()[self::TASK_REF_METADATA] ?? '',
+                'status' => $task->getStatus(),
+            ] + array_filter([
+                'at' => $event?->getCreatedAt()?->format(\DateTimeInterface::ATOM),
+                'notes' => $event?->getData('notes'),
+                'failureReasonCode' => $event?->getData('reason'),
+                'contactName' => $task->isDone() ? $this->getSignatory($task) : null,
+            ]);
+        }, $this->delivery->getTasks()));
+    }
+
+    /**
+     * The event that brought the task to its status, as recorded in its history
+     */
+    private function getStatusEvent(Task $task): ?TaskEvent
+    {
+        $name = match ($task->getStatus()) {
+            Task::STATUS_DOING => TaskStarted::messageName(),
+            Task::STATUS_DONE => TaskDone::messageName(),
+            Task::STATUS_FAILED => TaskFailed::messageName(),
+            default => null,
+        };
+
+        return is_null($name) ? null : $task->getLastEvent($name);
     }
 
     private function assertAcceptedAndNotPickedUp(): void

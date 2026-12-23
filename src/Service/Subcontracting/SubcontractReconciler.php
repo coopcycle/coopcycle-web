@@ -23,7 +23,8 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
  * applied like received ones, so an event that arrives later changes nothing.
  * Their ids are derived from what they say: asking twice adds nothing.
  *
- * Proofs of delivery are not part of the answer: a task done this way has none.
+ * The answer has the proofs, the notes and the time of what is done, so
+ * nothing but the ETAs is lost with a missed event.
  *
  * @see docs/subcontracting.md
  */
@@ -153,15 +154,16 @@ class SubcontractReconciler
                 continue;
             }
 
-            $event = match ($remoteTask['status'] ?? null) {
-                Task::STATUS_DOING => Task::STATUS_DOING === $status ? null : [SubcontractEvent::TASK_STARTED, ['ref' => $ref]],
-                Task::STATUS_DONE => [SubcontractEvent::TASK_DONE, ['ref' => $ref, 'notes' => '']],
-                Task::STATUS_FAILED => [SubcontractEvent::TASK_FAILED, ['ref' => $ref, 'failureReasonCode' => null, 'notes' => '']],
+            $type = match ($remoteTask['status'] ?? null) {
+                Task::STATUS_DOING => Task::STATUS_DOING === $status ? null : SubcontractEvent::TASK_STARTED,
+                Task::STATUS_DONE => SubcontractEvent::TASK_DONE,
+                Task::STATUS_FAILED => SubcontractEvent::TASK_FAILED,
                 default => null,
             };
 
-            if (!is_null($event)) {
-                $events[] = $event;
+            if (!is_null($type)) {
+                // The rest has the names it has in the events
+                $events[] = [$type, array_diff_key($remoteTask, ['status' => true])];
             }
         }
 
@@ -176,7 +178,7 @@ class SubcontractReconciler
             return null;
         }
 
-        if (isset($data['ref'])) {
+        if (isset($data['ref']) && !isset($data['at'])) {
             $data['at'] = \DateTimeImmutable::createFromInterface($now)->format(\DateTimeInterface::ATOM);
         }
 

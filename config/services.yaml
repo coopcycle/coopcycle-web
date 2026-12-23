@@ -1239,6 +1239,9 @@ services:
   AppBundle\Doctrine\EventSubscriber\TaskEtaSubscriber: ~
   AppBundle\Doctrine\EventSubscriber\ContractorEtaSubscriber: ~
 
+  # Tells the contractor about the photos added once its task is completed
+  AppBundle\Doctrine\EventSubscriber\ContractorImageSubscriber: ~
+
   AppBundle\Doctrine\EventSubscriber\OrganizationSubscriber: ~
 
   AppBundle\Doctrine\EventSubscriber\SearchDeliveriesSubscriber:

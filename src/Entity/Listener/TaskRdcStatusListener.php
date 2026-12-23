@@ -42,7 +42,7 @@ class TaskRdcStatusListener
             return;
         }
 
-        $actionTime = new \DateTimeImmutable();
+        $actionTime = \DateTimeImmutable::createFromInterface($task->getHappenedAt() ?? new \DateTimeImmutable());
 
         if ($task->isPickup()) {
             $this->messageBus->dispatch(

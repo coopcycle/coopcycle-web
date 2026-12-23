@@ -72,7 +72,7 @@ class TaskChangedNotifier {
             ));
             return;
         }
-        $ediMessage = EDIFACTMessage::createReport($importMessage, $subMessageType);
+        $ediMessage = EDIFACTMessage::createReport($importMessage, $subMessageType, $task->getHappenedAt());
 
         $task->addEdifactMessage($ediMessage);
         $this->em->persist($ediMessage);

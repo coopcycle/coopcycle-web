@@ -57,7 +57,7 @@ class ContractorNotifier
     {
         $this->dispatch(ContractorEvent::TASK_STARTED, $request, [
             'ref' => $this->getRef($task),
-            'at' => $this->now(),
+            'at' => $this->happenedAt($task),
         ]);
     }
 
@@ -65,8 +65,9 @@ class ContractorNotifier
     {
         $this->dispatch(ContractorEvent::TASK_DONE, $request, [
             'ref' => $this->getRef($task),
-            'at' => $this->now(),
+            'at' => $this->happenedAt($task),
             'notes' => $notes ?? '',
+            'contactName' => $request->getSignatory($task),
         ], $task);
     }
 
@@ -74,7 +75,7 @@ class ContractorNotifier
     {
         $this->dispatch(ContractorEvent::TASK_FAILED, $request, [
             'ref' => $this->getRef($task),
-            'at' => $this->now(),
+            'at' => $this->happenedAt($task),
             'failureReasonCode' => $failureReasonCode,
             'notes' => $notes ?? '',
         ], $task);
@@ -84,10 +85,22 @@ class ContractorNotifier
     {
         $this->dispatch(ContractorEvent::TASK_INCIDENT, $request, [
             'ref' => $this->getRef($task),
+            'at' => $this->happenedAt($task),
             'title' => $incident->getTitle(),
             'failureReasonCode' => $incident->getFailureReasonCode(),
             'description' => $incident->getDescription(),
         ]);
+    }
+
+    /**
+     * Photos added once the task was completed: the others go with task.done or task.failed.
+     */
+    public function taskImages(SubcontractRequest $request, Task $task): void
+    {
+        $this->dispatch(ContractorEvent::TASK_IMAGES, $request, [
+            'ref' => $this->getRef($task),
+            'at' => $this->happenedAt($task),
+        ], $task);
     }
 
     /**
@@ -116,6 +129,14 @@ class ContractorNotifier
     private function getRef(Task $task): string
     {
         return $task->getMetadata()[SubcontractRequest::TASK_REF_METADATA] ?? '';
+    }
+
+    /**
+     * Down a chain, our subcontractor did it before we heard about it.
+     */
+    private function happenedAt(Task $task): string
+    {
+        return $task->getHappenedAt()?->format(\DateTimeInterface::ATOM) ?? $this->now();
     }
 
     private function now(): string

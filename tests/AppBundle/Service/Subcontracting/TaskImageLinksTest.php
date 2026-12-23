@@ -6,6 +6,7 @@ namespace Tests\AppBundle\Service\Subcontracting;
 
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
+use AppBundle\Enum\TaskImageType;
 use AppBundle\Service\Subcontracting\TaskImageLinks;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,15 +35,25 @@ class TaskImageLinksTest extends TestCase
     {
         $links = $this->links->forTask($this->createTask(12, 13), new \DateTimeImmutable('2026-12-07 09:00:00'));
 
-        $this->assertCount(2, $links);
-        $this->assertStringStartsWith('https://b.coopcycle.org/subcontracting/images/12?', $links[0]);
-        $this->assertStringStartsWith('https://b.coopcycle.org/subcontracting/images/13?', $links[1]);
-        $this->assertStringContainsString('_hash=', $links[0]);
+        $this->assertSame([12, 13], array_column($links, 'id'));
+        $this->assertStringStartsWith('https://b.coopcycle.org/subcontracting/images/12?', $links[0]['url']);
+        $this->assertStringStartsWith('https://b.coopcycle.org/subcontracting/images/13?', $links[1]['url']);
+        $this->assertStringContainsString('_hash=', $links[0]['url']);
+    }
+
+    public function testTellsTheSignatureFromThePhotos(): void
+    {
+        $task = $this->createTask(12, 13);
+        $task->getImages()->first()->setType(TaskImageType::SIGNATURE);
+
+        $links = $this->links->forTask($task, new \DateTimeImmutable('2026-12-07 09:00:00'));
+
+        $this->assertSame(['signature', null], array_column($links, 'type'));
     }
 
     public function testALinkIsValidForADay(): void
     {
-        [$link] = $this->links->forTask($this->createTask(12), new \DateTimeImmutable('2026-12-07 09:00:00'));
+        [['url' => $link]] = $this->links->forTask($this->createTask(12), new \DateTimeImmutable('2026-12-07 09:00:00'));
 
         $this->assertTrue($this->links->isValid(Request::create($link), new \DateTimeImmutable('2026-12-08 08:59:00')));
         $this->assertFalse($this->links->isValid(Request::create($link), new \DateTimeImmutable('2026-12-08 09:00:00')));
@@ -50,7 +61,7 @@ class TaskImageLinksTest extends TestCase
 
     public function testATamperedLinkIsRefused(): void
     {
-        [$link] = $this->links->forTask($this->createTask(12), new \DateTimeImmutable('2026-12-07 09:00:00'));
+        [['url' => $link]] = $this->links->forTask($this->createTask(12), new \DateTimeImmutable('2026-12-07 09:00:00'));
 
         $otherImage = str_replace('/images/12?', '/images/13?', $link);
         $later = preg_replace('/expires=\d+/', 'expires=4102444800', $link);

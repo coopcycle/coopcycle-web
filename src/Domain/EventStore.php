@@ -67,7 +67,7 @@ class EventStore extends ArrayCollection
             $event::messageName(),
             $event->toPayload(),
             $this->getMetadata(),
-            new \DateTime()
+            \DateTime::createFromInterface($event->getTask()->getHappenedAt() ?? new \DateTime())
         );
     }
 

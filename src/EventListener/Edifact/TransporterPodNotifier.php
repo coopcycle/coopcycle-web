@@ -111,7 +111,7 @@ class TransporterPodNotifier {
         }
 
         foreach (array_chunk($pods, self::MAX_PODS) as $chunk) {
-            $ediMessage = EDIFACTMessage::createReport($importMessage, self::SUB_MESSAGE_TYPE);
+            $ediMessage = EDIFACTMessage::createReport($importMessage, self::SUB_MESSAGE_TYPE, $task->getHappenedAt());
             $ediMessage->setPods($chunk);
 
             $task->addEdifactMessage($ediMessage);

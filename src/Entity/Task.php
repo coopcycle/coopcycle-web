@@ -489,6 +489,8 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     #[Groups(['task'])]
     private $incidents;
 
+    private ?\DateTimeInterface $happenedAt = null;
+
     /**
      * CO2 emissions from the previous task/warehouse to accomplish this task
      */
@@ -909,6 +911,25 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     public function getCreatedAt()
     {
         return $this->createdAt;
+    }
+
+    /**
+     * When what we are recording on this task really happened, null for "now".
+     *
+     * Not stored: it is set while applying what a subcontractor tells us, some
+     * time after its courier did it, so our history and our reports to
+     * transporters and RDC carry the time of the delivery, not of the message.
+     */
+    public function getHappenedAt(): ?\DateTimeInterface
+    {
+        return $this->happenedAt;
+    }
+
+    public function setHappenedAt(?\DateTimeInterface $happenedAt): self
+    {
+        $this->happenedAt = $happenedAt;
+
+        return $this;
     }
 
     public function getCompletedAt()

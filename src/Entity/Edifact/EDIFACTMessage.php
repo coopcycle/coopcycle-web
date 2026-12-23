@@ -44,15 +44,23 @@ class EDIFACTMessage
 
     /**
      * An outbound REPORT about the shipment imported by $importMessage.
+     *
+     * @param ?\DateTimeInterface $happenedAt the date of the event in the report, null for now
      */
-    public static function createReport(EDIFACTMessage $importMessage, string $subMessageType): EDIFACTMessage
+    public static function createReport(EDIFACTMessage $importMessage, string $subMessageType, ?\DateTimeInterface $happenedAt = null): EDIFACTMessage
     {
-        return (new EDIFACTMessage())
+        $report = (new EDIFACTMessage())
             ->setMessageType(self::MESSAGE_TYPE_REPORT)
             ->setTransporter($importMessage->getTransporter())
             ->setDirection(self::DIRECTION_OUTBOUND)
             ->setReference($importMessage->getReference())
             ->setSubMessageType($subMessageType);
+
+        if (!is_null($happenedAt)) {
+            $report->setCreatedAt(\DateTime::createFromInterface($happenedAt));
+        }
+
+        return $report;
     }
 
     public function getId(): int

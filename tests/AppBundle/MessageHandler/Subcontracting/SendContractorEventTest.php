@@ -26,7 +26,7 @@ class SendContractorEventTest extends TestCase
     use ProphecyTrait;
 
     const TASK_DONE_BODY = <<<JSON
-    {"id":"6f1c2a9e-3c1b-4d2e-9f60-8a7b5c4d3e21","type":"task.done","subcontract":"0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01","occurredAt":"2026-12-07T11:42:00+01:00","data":{"ref":"a.coopcycle.org/tasks/2","at":"2026-12-07T11:42:00+01:00","notes":"Left with the concierge","images":["https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1765190520"]}}
+    {"id":"6f1c2a9e-3c1b-4d2e-9f60-8a7b5c4d3e21","type":"task.done","subcontract":"0b5c6bd0-7d5c-4c39-9d2b-6b3c1a0a8f01","occurredAt":"2026-12-07T11:42:00+01:00","data":{"ref":"a.coopcycle.org/tasks/2","at":"2026-12-07T11:42:00+01:00","notes":"Left with the concierge","images":[{"id":12,"type":"signature","url":"https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1765190520"}]}}
     JSON;
 
     public function testPostsASignedEventToTheContractor(): void
@@ -46,7 +46,7 @@ class SendContractorEventTest extends TestCase
 
         $taskImageLinks = $this->prophesize(TaskImageLinks::class);
         $taskImageLinks->forTask($task, Argument::any())
-            ->willReturn(['https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1765190520']);
+            ->willReturn([['id' => 12, 'type' => 'signature', 'url' => 'https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1765190520']]);
 
         // RECORD THE CALL
         $calls = [];

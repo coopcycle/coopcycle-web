@@ -138,6 +138,24 @@ class SubcontractReconcilerTest extends KernelTestCase
         $this->assertSame(Task::STATUS_DOING, $subcontract->getDelivery()->getDropoff()->getStatus());
     }
 
+    public function testWhatWeMissedKeepsItsTimeAndWhoSigned(): void
+    {
+        $subcontract = $this->createSubcontract(accepted: true);
+        $this->answers($subcontract, 'accepted', ['DONE', 'TODO'], extra: [
+            'at' => '2026-12-07T10:20:00+01:00',
+            'notes' => 'Left with the concierge',
+            'contactName' => 'Jane Doe',
+        ]);
+
+        $this->createReconciler()->reconcile($subcontract, new \DateTimeImmutable(self::NOW));
+        $this->applyDispatched();
+        $this->entityManager->flush();
+
+        $pickup = $this->reload($subcontract)->getDelivery()->getPickup();
+        $this->assertSame('Jane Doe', $pickup->getAddress()->getContactName());
+        $this->assertEquals(new \DateTime('2026-12-07T10:20:00+01:00'), $pickup->getCompletedAt());
+    }
+
     public function testAskingTwiceAddsNothing(): void
     {
         $subcontract = $this->createSubcontract(accepted: true);
@@ -207,8 +225,9 @@ class SubcontractReconcilerTest extends KernelTestCase
 
     /**
      * @param string[] $statuses of the pickup, then the dropoff
+     * @param array<string,mixed> $extra what the answer says of the tasks that are done
      */
-    private function answers(Subcontract $subcontract, string $state, array $statuses, ?string $reason = null): void
+    private function answers(Subcontract $subcontract, string $state, array $statuses, ?string $reason = null, array $extra = []): void
     {
         $builder = self::getContainer()->get(RequestPayloadBuilder::class);
         $tasks = [$subcontract->getDelivery()->getPickup(), $subcontract->getDelivery()->getDropoff()];
@@ -219,7 +238,7 @@ class SubcontractReconcilerTest extends KernelTestCase
             'state' => $state,
             'rejectionReason' => $reason,
             'tasks' => array_map(
-                fn(Task $task, string $status) => ['ref' => $builder->getRef($task), 'status' => $status],
+                fn(Task $task, string $status) => ['ref' => $builder->getRef($task), 'status' => $status] + ('DONE' === $status ? $extra : []),
                 array_slice($tasks, 0, count($statuses)),
                 $statuses,
             ),

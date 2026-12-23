@@ -21,6 +21,7 @@ use AppBundle\Service\Subcontracting\SubcontractEventApplier;
 use AppBundle\Service\Subcontracting\SubcontractHistory;
 use AppBundle\Service\Subcontracting\TaskImageCopier;
 use AppBundle\Service\TaskManager;
+use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use libphonenumber\PhoneNumberUtil;
@@ -51,8 +52,15 @@ class SubcontractEventApplierTest extends TestCase
      */
     private array $received = [];
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+    }
+
     protected function setUp(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-07T11:00:00+01:00'));
+
         $this->delivery = Delivery::create();
         $this->setId($this->delivery->getPickup(), 1);
         $this->setId($this->delivery->getDropoff(), 2);
@@ -209,14 +217,47 @@ class SubcontractEventApplierTest extends TestCase
     public function testCompletesTheTaskWithItsProofs(): void
     {
         $this->accept();
-        $images = ['https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1'];
+        $images = [['id' => 12, 'type' => 'signature', 'url' => 'https://b.coopcycle.org/subcontracting/images/12?_hash=abc&expires=1']];
 
-        $this->apply('task.done', ['ref' => self::PICKUP_REF, 'notes' => 'Left with the concierge', 'images' => $images]);
+        $this->apply('task.done', ['ref' => self::PICKUP_REF, 'notes' => 'Left with the concierge', 'contactName' => 'Jane Doe', 'images' => $images]);
 
         $pickup = $this->delivery->getPickup();
         $this->taskImageCopier->copy($pickup, $this->subcontract->getSubcontractor(), $images)->shouldHaveBeenCalledOnce();
-        $this->taskManager->markAsDone($pickup, 'Left with the concierge')->shouldHaveBeenCalledOnce();
+        $this->taskManager->markAsDone($pickup, 'Left with the concierge', 'Jane Doe')->shouldHaveBeenCalledOnce();
         $this->assertSame(SubcontractState::ACCEPTED, $this->subcontract->getState());
+    }
+
+    public function testCopiesThePhotosAddedOnceTheTaskIsDone(): void
+    {
+        $this->accept();
+        $this->apply('task.done', ['ref' => self::PICKUP_REF]);
+        $this->apply('task.done', ['ref' => self::DROPOFF_REF]);
+        $images = [['id' => 13, 'type' => 'photo', 'url' => 'https://b.coopcycle.org/subcontracting/images/13']];
+
+        $this->apply('task.images', ['ref' => self::DROPOFF_REF, 'images' => $images]);
+
+        $this->taskImageCopier->copy($this->delivery->getDropoff(), $this->subcontract->getSubcontractor(), $images)->shouldHaveBeenCalledOnce();
+    }
+
+    public function testWhatHappenedKeepsItsTime(): void
+    {
+        $this->accept();
+
+        // Told an hour later, by a coop in another timezone
+        $this->apply('task.done', ['ref' => self::PICKUP_REF, 'at' => '2026-12-07T08:30:00+00:00'], '2026-12-07T10:30:00+01:00');
+
+        $happenedAt = $this->delivery->getPickup()->getHappenedAt();
+        $this->assertEquals(new \DateTime('2026-12-07T09:30:00+01:00'), $happenedAt);
+        $this->assertSame(date_default_timezone_get(), $happenedAt->getTimezone()->getName());
+    }
+
+    public function testNothingHappensInTheFuture(): void
+    {
+        $this->accept();
+
+        $this->apply('task.done', ['ref' => self::PICKUP_REF, 'at' => '2026-12-07T23:00:00+01:00']);
+
+        $this->assertEquals(new \DateTime('2026-12-07T11:00:00+01:00'), $this->delivery->getPickup()->getHappenedAt());
     }
 
     public function testTheSubcontractIsCompletedWithItsLastTask(): void

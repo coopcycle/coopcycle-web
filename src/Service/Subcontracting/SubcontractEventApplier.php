@@ -16,6 +16,7 @@ use AppBundle\Message\Subcontracting\SubcontractReturned;
 use AppBundle\Service\LiveUpdates;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAcceptedException;
 use AppBundle\Service\TaskManager;
+use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -26,6 +27,8 @@ use Psr\Log\LoggerInterface;
  * our webhooks, our messages to the customer and our tracking page follow.
  * An event that no longer applies (the subcontract or the task already moved on)
  * is logged and ignored, so that an event received twice changes nothing.
+ * We may hear about it much later (retries, reconciliation): what we record and
+ * report has the time it happened at the subcontractor's, see Task::getHappenedAt().
  *
  * @see docs/subcontracting.md
  */
@@ -57,6 +60,7 @@ class SubcontractEventApplier
             SubcontractEvent::TASK_DONE,
             SubcontractEvent::TASK_FAILED,
             SubcontractEvent::TASK_INCIDENT,
+            SubcontractEvent::TASK_IMAGES,
             SubcontractEvent::TASK_ETA => $this->taskEvent($event),
             default => $this->ignore($event, 'Unknown event type'),
         };
@@ -148,11 +152,14 @@ class SubcontractEventApplier
             return;
         }
 
+        $task->setHappenedAt($this->getHappenedAt($event));
+
         match ($event->getType()) {
             SubcontractEvent::TASK_STARTED => $this->taskStarted($event, $task),
             SubcontractEvent::TASK_DONE => $this->taskDone($event, $task),
             SubcontractEvent::TASK_FAILED => $this->taskFailed($event, $task),
             SubcontractEvent::TASK_INCIDENT => $this->taskIncident($event, $task),
+            SubcontractEvent::TASK_IMAGES => $this->taskImages($event, $task),
             SubcontractEvent::TASK_ETA => $this->taskEta($event, $task),
             default => null,
         };
@@ -179,7 +186,11 @@ class SubcontractEventApplier
 
         try {
             // Throws PreviousTaskNotCompletedException when the pickup's event is not applied yet: retried
-            $this->taskManager->markAsDone($task, $this->nullIfEmpty($data['notes'] ?? null));
+            $this->taskManager->markAsDone(
+                $task,
+                $this->nullIfEmpty($data['notes'] ?? null),
+                $this->nullIfEmpty($data['contactName'] ?? null),
+            );
         } catch (TaskAlreadyCompletedException|TaskCancelledException $e) {
             $this->ignore($event, $e->getMessage(), $task);
 
@@ -226,6 +237,22 @@ class SubcontractEventApplier
         $this->logApplied($event, $task);
     }
 
+    /**
+     * Photos their courier added after completing the task. It may come before
+     * we applied that: the photos wait on the task.
+     */
+    private function taskImages(SubcontractEvent $event, Task $task): void
+    {
+        if ($task->isCancelled()) {
+            $this->ignore($event, 'Task cancelled', $task);
+
+            return;
+        }
+
+        $this->taskImageCopier->copy($task, $event->getSubcontract()->getSubcontractor(), $event->getData()['images'] ?? []);
+        $this->logApplied($event, $task);
+    }
+
     private function taskIncident(SubcontractEvent $event, Task $task): void
     {
         $data = $event->getData();
@@ -237,6 +264,8 @@ class SubcontractEventApplier
         if (!empty($data['description'])) {
             $incident->setDescription($data['description']);
         }
+
+        $incident->setCreatedAt($this->getHappenedAt($event));
 
         $this->createIncident->__invoke($incident, null);
         $this->logApplied($event, $task);
@@ -262,7 +291,7 @@ class SubcontractEventApplier
         }
 
         $eta = $event->getData()['eta'] ?? null;
-        $task->setEta(empty($eta) ? null : new \DateTime($eta));
+        $task->setEta(empty($eta) ? null : $this->inOurTimezone(new \DateTime($eta)));
 
         $this->logApplied($event, $task);
     }
@@ -294,6 +323,24 @@ class SubcontractEventApplier
         }
 
         return null;
+    }
+
+    /**
+     * Never in the future, whatever their clock says.
+     */
+    private function getHappenedAt(SubcontractEvent $event): \DateTime
+    {
+        $at = \DateTime::createFromFormat(\DateTimeInterface::ATOM, (string) ($event->getData()['at'] ?? ''));
+
+        return $this->inOurTimezone(min($at ?: $event->getOccurredAt(), Carbon::now()));
+    }
+
+    /**
+     * Dates are stored without their timezone: the subcontractor may have another one.
+     */
+    private function inOurTimezone(\DateTimeInterface $date): \DateTime
+    {
+        return \DateTime::createFromInterface($date)->setTimezone(new \DateTimeZone(date_default_timezone_get()));
     }
 
     private function nullIfEmpty(?string $value): ?string

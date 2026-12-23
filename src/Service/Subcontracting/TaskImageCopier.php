@@ -7,6 +7,7 @@ namespace AppBundle\Service\Subcontracting;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
+use AppBundle\Enum\TaskImageType;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -19,9 +20,17 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * The links expire, and our clients may ask for a proof weeks later:
  * we keep a copy instead of relying on the subcontractor.
  * Only links to the subcontractor's own instance are followed.
+ *
+ * Every event about a task links all of its images, so the ones we already
+ * have are skipped, and one we failed to copy gets another chance.
  */
 class TaskImageCopier
 {
+    /**
+     * The images already copied to the task, as "host/id"
+     */
+    public const COPIED_METADATA = 'subcontractor_images';
+
     public function __construct(
         private HttpClientInterface $client,
         private EntityManagerInterface $entityManager,
@@ -30,16 +39,30 @@ class TaskImageCopier
     }
 
     /**
-     * @param string[] $urls
+     * @param array<int,array<string,mixed>> $images as received, see TaskImageLinks::forTask()
      */
-    public function copy(Task $task, Subcontractor $subcontractor, array $urls): void
+    public function copy(Task $task, Subcontractor $subcontractor, array $images): void
     {
-        foreach ($urls as $url) {
-            $this->copyOne($task, $subcontractor, $url);
+        $copied = $task->getMetadata()[self::COPIED_METADATA] ?? [];
+
+        foreach ($images as $image) {
+            if (!isset($image['id'], $image['url'])) {
+                continue;
+            }
+
+            $key = sprintf('%s/%s', $subcontractor->getHost(), $image['id']);
+            if (in_array($key, $copied, true)) {
+                continue;
+            }
+
+            if ($this->copyOne($task, $subcontractor, $image['url'], TaskImageType::tryFrom($image['type'] ?? ''))) {
+                $copied[] = $key;
+                $task->setMetadata(self::COPIED_METADATA, $copied);
+            }
         }
     }
 
-    private function copyOne(Task $task, Subcontractor $subcontractor, string $url): void
+    private function copyOne(Task $task, Subcontractor $subcontractor, string $url, ?TaskImageType $type): bool
     {
         $logContext = [
             'subcontractor' => $subcontractor->getHost(),
@@ -50,7 +73,7 @@ class TaskImageCopier
         if (parse_url($url, PHP_URL_HOST) !== $subcontractor->getHost()) {
             $this->subcontractingLogger->warning('Image link not on the subcontractor\'s instance, not copied', $logContext);
 
-            return;
+            return false;
         }
 
         try {
@@ -61,7 +84,7 @@ class TaskImageCopier
             // The task is done all the same: a missing proof is not worth blocking it
             $this->subcontractingLogger->error(sprintf('Could not copy image: %s', $e->getMessage()), $logContext);
 
-            return;
+            return false;
         }
 
         $filename = sprintf('%s.%s', uniqid('subcontract_', true), $this->getExtension($contentType));
@@ -71,10 +94,13 @@ class TaskImageCopier
         // Vich only uploads an UploadedFile, so it has to be one (in test mode, as it was not posted)
         $image = new TaskImage();
         $image->setFile(new UploadedFile($path, $filename, $contentType, null, true));
+        $image->setType($type);
         $image->setTask($task);
 
         $this->entityManager->persist($image);
         $task->incrementImageCount();
+
+        return true;
     }
 
     private function getExtension(string $contentType): string
