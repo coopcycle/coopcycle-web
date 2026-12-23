@@ -879,6 +879,7 @@
         "ADMIN_DASHBOARD_SUBCONTRACT_REASON": "Raison : {{reason}}",
         "ADMIN_DASHBOARD_SEND_TO_SUBCONTRACTOR_ERROR": "La livraison n'a pas pu être envoyée. Réessayez dans un instant.",
         "ADMIN_DASHBOARD_GIVE_BACK_TO_CONTRACTOR_ERROR": "La livraison n'a pas pu être rendue. Réessayez dans un instant.",
+        "ADMIN_DASHBOARD_RETRY_FAILED_DELIVERY": "Refaire avec une nouvelle livraison",
         "ADMIN_DASHBOARD_FOR_CONTRACTOR": "Pour {{name}}",
         "ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR_LEFT": "{{count}} min",
         "ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR_LEFT_plural": "{{count}} min",

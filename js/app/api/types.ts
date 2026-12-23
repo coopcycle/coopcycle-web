@@ -649,6 +649,8 @@ export type TaskPayload = {
 
 export type PostDeliveryRequest = {
   store?: Uri;
+  // the delivery that failed at a partner coop, which this one does again
+  retryOf?: Uri;
   tasks: TaskPayload[];
   order?: OrderPayload;
   rrule?: string;

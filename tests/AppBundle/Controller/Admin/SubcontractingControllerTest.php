@@ -3,10 +3,13 @@
 namespace Tests\AppBundle\Controller\Admin;
 
 use AppBundle\Entity\ApiApp;
+use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Delivery\PricingRuleSet;
 use AppBundle\Entity\Store;
 use AppBundle\Entity\Subcontracting\Contractor;
+use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Task;
 use AppBundle\Fixtures\DatabasePurger;
 use AppBundle\Security\UserManager;
 use AppBundle\Service\Subcontracting\ConnectionCode;
@@ -241,5 +244,65 @@ class SubcontractingControllerTest extends WebTestCase
         $this->addContractor($client);
 
         $this->assertSelectorExists('.alert-warning');
+    }
+
+    public function testTheBoardOpensTheFormThatDoesAFailedDeliveryAgain(): void
+    {
+        $container = self::getContainer();
+
+        $fixtures = __DIR__.'/../../../../fixtures/ORM/';
+        $container->get('fidry_alice_data_fixtures.loader.doctrine')->load(
+            array_map(fn(string $file): string => $fixtures.$file, [
+                'settings_mandatory.yml',
+                'sylius_channels.yml',
+                'sylius_taxation.yml',
+                'payment_methods.yml',
+                'sylius_products.yml',
+                'store_basic.yml',
+                'package_delivery_order.yml',
+                'subcontractors.yml',
+            ]),
+            $_SERVER
+        );
+
+        // Loading the fixtures removes the users
+        $client = $this->loginAsAdmin();
+
+        $entityManager = $container->get(EntityManagerInterface::class);
+        $delivery = $entityManager->getRepository(Delivery::class)->findAll()[0];
+        [$pickup, $dropoff] = $delivery->getTasks();
+
+        // Nothing failed yet: the delivery is shown instead
+        $client->request('GET', sprintf('/admin/subcontracting/tasks/%d/retry', $dropoff->getId()));
+        self::assertResponseRedirects(sprintf('/admin/deliveries/%d', $delivery->getId()));
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $delivery = $entityManager->find(Delivery::class, $delivery->getId());
+        $subcontract = Subcontract::create(
+            $entityManager->getRepository(Subcontractor::class)->findOneBy(['name' => 'Coop B']),
+            $delivery,
+            $delivery->getTasks(),
+            800,
+            [],
+            new \DateTimeImmutable('+1 hour')
+        );
+        $subcontract->received(63);
+        $subcontract->accept(new \DateTimeImmutable());
+        $subcontract->fail();
+        $delivery->getPickup()->setStatus(Task::STATUS_DONE);
+        $delivery->getDropoff()->setStatus(Task::STATUS_FAILED);
+        $entityManager->persist($subcontract);
+        $entityManager->flush();
+
+        $client->request('GET', sprintf('/admin/subcontracting/tasks/%d/retry', $dropoff->getId()));
+        self::assertResponseRedirects();
+        $crawler = $client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $form = $crawler->filter('#delivery-form');
+        $this->assertSame(sprintf('/api/deliveries/%d', $delivery->getId()), $form->attr('data-retry-of'));
+        $tasks = json_decode($form->attr('data-form-data'), true)['tasks'];
+        $this->assertSame(['PICKUP', 'DROPOFF'], array_column($tasks, 'type'));
+        $this->assertStringContainsString($delivery->getOrder()->getNumber(), $crawler->filter('.alert-info, .alert-warning')->text());
     }
 }

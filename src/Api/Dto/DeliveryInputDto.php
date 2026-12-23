@@ -3,6 +3,7 @@
 namespace AppBundle\Api\Dto;
 
 use ApiPlatform\Metadata\ApiResource;
+use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Store;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -65,6 +66,13 @@ final class DeliveryInputDto
     // used only in a POST request, alongside `rrule`
     #[Groups(['delivery_create'])]
     public \DateTime|null $rruleEndDate = null;
+
+    /**
+     * Used only in a POST request, by a dispatcher: the delivery that failed
+     * at a subcontractor's, which this one does again.
+     */
+    #[Groups(['delivery_create'])]
+    public Delivery|null $retryOf = null;
 
     #[Groups(['delivery', 'delivery_create', 'pricing_deliveries'])]
     #[Assert\Valid]

@@ -1,4 +1,4 @@
-import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, SEND_TO_SUBCONTRACTOR, GIVE_BACK_TO_CONTRACTOR, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
+import { START_TASKS_MULTI, COMPLETE_TASKS_MULTI, ADD_TO_GROUP, ASSIGN_MULTI, ASSIGN_WITH_LINKED_TASKS_MULTI, CANCEL_MULTI, CREATE_DELIVERY, CREATE_GROUP, CREATE_TOUR, MOVE_TO_BOTTOM, MOVE_TO_ANOTHER_DAY_MULTI, MOVE_TO_TOP, REMOVE_FROM_GROUP, SEND_TO_WAREHOUSE, SEND_TO_SUBCONTRACTOR, GIVE_BACK_TO_CONTRACTOR, RETRY_FAILED_DELIVERY, UNASSIGN_MULTI, UNASSIGN_SINGLE, RESCHEDULE, REPORT_INCIDENT, TAG_MULTI, getAvailableActionsForTasks } from '../../components/context-menus/TasksContextMenu'
 
 
 describe('updateTask', () => {
@@ -191,6 +191,19 @@ describe('updateTask', () => {
             const actions = getAvailableActionsForTasks([accepted], [accepted], linkedTasksIds, false, true)
 
             expect(actions).toStrictEqual([CANCEL_MULTI])
+        })
+
+        it('should offer doing again a delivery that failed at a partner coop', () => {
+            const failed = {...dropoff, status: 'FAILED', subcontract: {state: 'failed', subcontractor: 'Coop B'}}
+
+            expect(getAvailableActionsForTasks([failed], [failed], linkedTasksIds, false, true)).toStrictEqual([RETRY_FAILED_DELIVERY])
+            expect(getAvailableActionsForTasks([failed], [failed], linkedTasksIds, false, false)).toStrictEqual([])
+        })
+
+        it('should leave a failed delivery we did for a contractor to it', () => {
+            const failed = {...dropoff, status: 'FAILED', metadata: {subcontract_ref: 'a.coopcycle.org/tasks/13'}, subcontract: {state: 'failed', subcontractor: 'Coop C'}}
+
+            expect(getAvailableActionsForTasks([failed], [failed], linkedTasksIds, false, true)).toStrictEqual([])
         })
 
         it('should offer nothing once a partner coop is done with a task', () => {

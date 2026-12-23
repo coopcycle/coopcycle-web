@@ -19,6 +19,8 @@ use AppBundle\Integration\Rdc\Enum\EventDomain;
 use AppBundle\Integration\Rdc\Enum\EventType;
 use AppBundle\Integration\Rdc\Enum\ExecutionStatus;
 use AppBundle\Integration\Rdc\Enum\ServiceStatus;
+use AppBundle\Integration\Rdc\RdcServiceIds;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -65,12 +67,21 @@ trait RdcStatusUpdateHandlerTrait
         }
 
         $delivery = $task->getDelivery();
-        $serviceId = sprintf('%s', $delivery->getId());
+
+        // The delivery that does it again took over its service
+        if (Task::STATUS_CANCELLED === $message->coopcycleStatus && !is_null(DeliveryRetrier::getRetryId($delivery))) {
+            $this->logger->info('Skipping RDC status update: the delivery is done again', [
+                'task_id' => $message->taskId,
+                'delivery_id' => $delivery->getId(),
+            ]);
+
+            return;
+        }
+
+        $serviceId = RdcServiceIds::getServiceId($delivery);
         $actionTime = $message->actionTime ?? new \DateTimeImmutable();
 
-        $activityId = $task->getType() === Task::TYPE_DROPOFF
-            ? $this->getActivityId(sprintf('%s', $delivery->getPickup()->getId()))
-            : $this->getActivityId(sprintf('%s', $message->taskId));
+        $activityId = RdcServiceIds::getActivityId($delivery);
 
         $address = $task->getAddress();
         $location = $this->buildLocationUpdate($address, $config['actionType'], $actionTime, $task);
@@ -375,11 +386,6 @@ trait RdcStatusUpdateHandlerTrait
             'documentType' => 'TRANSPORT',
             'documentSubtype' => $subtype,
         ];
-    }
-
-    private function getActivityId(string $taskId): string
-    {
-        return sprintf('%s.transport', $taskId);
     }
 
     private function buildLocationUpdate(Address $address, string $actionType, \DateTimeImmutable $actionTime, ?Task $task = null): array

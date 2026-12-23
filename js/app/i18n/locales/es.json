@@ -575,6 +575,7 @@
         "ADMIN_DASHBOARD_SUBCONTRACT_REASON": "Motivo: {{reason}}",
         "ADMIN_DASHBOARD_SEND_TO_SUBCONTRACTOR_ERROR": "No se pudo enviar la entrega. Inténtelo de nuevo en un momento.",
         "ADMIN_DASHBOARD_GIVE_BACK_TO_CONTRACTOR_ERROR": "No se pudo devolver la entrega. Inténtelo de nuevo en un momento.",
+        "ADMIN_DASHBOARD_RETRY_FAILED_DELIVERY": "Repetir con una nueva entrega",
         "ADMIN_DASHBOARD_FOR_CONTRACTOR": "Para {{name}}",
         "ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR_LEFT": "{{count}} min",
         "ADMIN_DASHBOARD_AWAITING_SUBCONTRACTOR_LEFT_plural": "{{count}} min",

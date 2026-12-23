@@ -41,6 +41,7 @@ type Props = {
   isReverseDeliveryEnabled: boolean;
   documentUploadEndpoint: string;
   shopifyOrder?: string;
+  retryOf?: Uri;
 };
 
 const Form = ({
@@ -58,6 +59,7 @@ const Form = ({
   isReverseDeliveryEnabled,
   documentUploadEndpoint,
   shopifyOrder,
+  retryOf,
 }: Props) => {
   const dispatch = useDispatch();
 
@@ -88,6 +90,7 @@ const Form = ({
             backUrl={backUrl}
             preLoadedFormData={formData ? JSON.parse(formData) : null}
             shopifyOrder={shopifyOrder ? JSON.parse(shopifyOrder) : null}
+            retryOf={retryOf}
           />
         </UploadContext.Provider>
       </FlagsContext.Provider>
@@ -122,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     container.dataset.isReverseDeliveryEnabled === 'true';
   const documentUploadEndpoint = container.dataset.documentUploadEndpoint;
   const shopifyOrder = container.dataset.shopifyOrder || undefined;
+  const retryOf = container.dataset.retryOf || undefined;
 
   const root = createRoot(container);
   root.render(
@@ -142,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
           isReverseDeliveryEnabled={isReverseDeliveryEnabled}
           documentUploadEndpoint={documentUploadEndpoint}
           shopifyOrder={shopifyOrder}
+          retryOf={retryOf}
         />
       </Provider>
     </AppRootWithDefaults>,

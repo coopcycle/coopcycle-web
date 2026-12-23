@@ -20,6 +20,8 @@ use AppBundle\Pricing\ManualSupplements;
 use AppBundle\Pricing\PricingManager;
 use AppBundle\Service\DeliveryOrderManager;
 use AppBundle\Service\OrderManager;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
+use AppBundle\Service\Subcontracting\Exception\DeliveryNotRetryableException;
 use AppBundle\Sylius\Order\OrderInterface;
 use AppBundle\Sylius\Payment\Context as PaymentContext;
 use Psr\Log\LoggerInterface;
@@ -29,9 +31,11 @@ use Sylius\Component\Order\Processor\OrderProcessorInterface;
 use Sylius\Component\Payment\Repository\PaymentMethodRepositoryInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
 {
@@ -49,6 +53,8 @@ class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
         private readonly PaymentMethodRepositoryInterface $paymentMethodRepository,
         private readonly PaymentContext $paymentContext,
         private readonly OrderProcessorInterface $orderPaymentProcessor,
+        private readonly DeliveryRetrier $deliveryRetrier,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -120,6 +126,19 @@ class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
             $store = $delivery->getStore();
             if (!is_null($store)) {
                 $store->addDelivery($delivery);
+            }
+        }
+
+        $retryOf = $isCreateOrderMode && $data instanceof DeliveryInputDto ? $data->retryOf : null;
+        if (!is_null($retryOf)) {
+            if (!$this->authorizationCheckerInterface->isGranted('ROLE_DISPATCHER')) {
+                throw new AccessDeniedHttpException('Only dispatchers can retry a delivery');
+            }
+
+            try {
+                $this->deliveryRetrier->takeOver($retryOf, $delivery);
+            } catch (DeliveryNotRetryableException $e) {
+                throw new ConflictHttpException($this->translator->trans($e->getTranslationKey()), $e);
             }
         }
 
@@ -332,6 +351,10 @@ class DeliveryCreateOrUpdateProcessor implements ProcessorInterface
         }
 
         $this->persistProcessor->process($delivery, $operation, $uriVariables, $context);
+
+        if (!is_null($retryOf)) {
+            $this->deliveryRetrier->close($retryOf, $delivery);
+        }
 
         // Let dispatchers know when a delivery has been modified by a store owner
         if (!$isCreateOrderMode && !$this->authorizationCheckerInterface->isGranted('ROLE_DISPATCHER')) {

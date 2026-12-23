@@ -7,6 +7,7 @@ use AppBundle\Entity\User;
 use AppBundle\Entity\TaskCollectionItem;
 use AppBundle\Entity\TaskList;
 use DateTime;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Utils\Barcode\Barcode;
 use AppBundle\Utils\Barcode\BarcodeUtils;
 use Doctrine\DBAL\ArrayParameterType;
@@ -130,19 +131,25 @@ class TaskRepository extends EntityRepository
         $barcode = BarcodeUtils::parse($barcode);
 
         if (BarcodeUtils::isOurs($barcode) && $barcode->getEntityType() === Barcode::TYPE_TASK) {
-            return $this->find($barcode->getEntityId());
+            $task = $this->find($barcode->getEntityId());
+
+            // The delivery that does it again carries this label too
+            $delivery = $task?->getDelivery();
+            if (is_null($delivery) || is_null(DeliveryRetrier::getRetryId($delivery))) {
+                return $task;
+            }
+
+            return $this->findByContractorBarcode($barcode) ?? $task;
         }
 
         // A label of the contractor coop, or of its carrier, on a task we do for it:
         // the id in another instance's label is not one of our tasks
-        $conn = $this->getEntityManager()->getConnection();
-        $id = $conn->executeQuery(
-            "SELECT id FROM task WHERE (metadata->'contractor_barcodes')::jsonb @> to_jsonb(CAST(:barcode AS text)) ORDER BY id DESC LIMIT 1",
-            ['barcode' => $barcode->getRawBarcode()]
-        )->fetchOne();
-        if ($id) {
-            return $this->find($id);
+        $task = $this->findByContractorBarcode($barcode);
+        if (!is_null($task)) {
+            return $task;
         }
+
+        $conn = $this->getEntityManager()->getConnection();
 
         /* TODO: I'm using raw sql here, but doctrine doesn't support json fields and i don't
                  want to install doctrine json functions just for this
@@ -155,6 +162,20 @@ class TaskRepository extends EntityRepository
             return $this->find($id);
         }
         return null;
+    }
+
+    /**
+     * The task whose parcels carry a label printed for another one: by the
+     * contractor coop, or for the delivery it does again.
+     */
+    private function findByContractorBarcode(Barcode $barcode): ?Task
+    {
+        $id = $this->getEntityManager()->getConnection()->executeQuery(
+            "SELECT id FROM task WHERE (metadata->'contractor_barcodes')::jsonb @> to_jsonb(CAST(:barcode AS text)) ORDER BY id DESC LIMIT 1",
+            ['barcode' => $barcode->getRawBarcode()]
+        )->fetchOne();
+
+        return $id ? $this->find($id) : null;
     }
 
     /**

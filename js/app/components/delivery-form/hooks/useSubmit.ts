@@ -22,6 +22,7 @@ import {
   Delivery,
   ManualSupplementValues,
   PostDeliveryRequest,
+  Uri,
 } from '../../../api/types';
 import { isTemporaryId } from '../idUtils';
 
@@ -156,6 +157,7 @@ export default function useSubmit(
   // nodeId: Delivery or RecurrenceRule node
   deliveryNodeId?: string,
   isDispatcher?: boolean,
+  retryOf?: Uri,
 ): UseSubmitReturn {
   const mode = useSelector(selectMode);
   const [error, setError] = useState<{
@@ -231,9 +233,10 @@ export default function useSubmit(
 
       let result;
       if (mode === Mode.DELIVERY_CREATE) {
-        result = await createDelivery(
-          convertValuesToDeliveryPayload(storeNodeId, values),
-        );
+        result = await createDelivery({
+          ...convertValuesToDeliveryPayload(storeNodeId, values),
+          ...(retryOf ? { retryOf } : {}),
+        });
       } else if (mode === Mode.DELIVERY_UPDATE) {
         result = await modifyDelivery({
           '@id': deliveryNodeId,
@@ -325,6 +328,7 @@ export default function useSubmit(
       storeNodeId,
       deliveryNodeId,
       isDispatcher,
+      retryOf,
       mode,
       createDelivery,
       modifyDelivery,

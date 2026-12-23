@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace AppBundle\Controller\Admin;
 
+use ApiPlatform\Api\IriConverterInterface;
 use AppBundle\Entity\Subcontracting\Contractor;
 use AppBundle\Entity\Subcontracting\Subcontractor;
+use AppBundle\Entity\Task;
 use AppBundle\Form\Subcontracting\ContractorType;
 use AppBundle\Form\Subcontracting\SubcontractorType;
 use AppBundle\Service\Subcontracting\ContractorConnection;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
+use AppBundle\Service\Subcontracting\Exception\DeliveryNotRetryableException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +35,8 @@ class SubcontractingController extends AbstractController
         private TranslatorInterface $translator,
         private RequestStack $requestStack,
         private ContractorConnection $contractorConnection,
+        private IriConverterInterface $iriConverter,
+        private DeliveryRetrier $deliveryRetrier,
     ) {}
 
     #[Route(path: '/admin/subcontracting', name: 'admin_subcontracting', methods: ['GET'])]
@@ -42,6 +48,40 @@ class SubcontractingController extends AbstractController
             'subcontractors' => $this->entityManager->getRepository(Subcontractor::class)->findBy([], ['name' => 'ASC']),
             'contractors' => $this->entityManager->getRepository(Contractor::class)->findBy([], ['id' => 'ASC']),
             'base_url' => $this->getBaseUrl(),
+        ]);
+    }
+
+    /**
+     * The dispatch board only knows the tasks: this finds the form that does
+     * their delivery again, or the delivery that already does.
+     */
+    #[Route(path: '/admin/subcontracting/tasks/{id}/retry', name: 'admin_subcontracting_retry', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function retryAction(int $id): Response
+    {
+        if (!$this->subcontractingEnabled) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->denyAccessUnlessGranted('ROLE_DISPATCHER');
+
+        $delivery = $this->entityManager->getRepository(Task::class)->find($id)?->getDelivery();
+        if (is_null($delivery) || is_null($delivery->getStore()) || is_null($delivery->getOrder())) {
+            throw $this->createNotFoundException();
+        }
+
+        $retryId = DeliveryRetrier::getRetryId($delivery);
+        try {
+            $this->deliveryRetrier->assertRetryable($delivery);
+        } catch (DeliveryNotRetryableException $e) {
+            $this->addFlash('notice', $this->translator->trans($e->getTranslationKey()));
+
+            return $this->redirectToRoute('admin_delivery', ['id' => $retryId ?? $delivery->getId()]);
+        }
+
+        return $this->redirectToRoute('admin_store_delivery_new', [
+            'id' => $delivery->getStore()->getId(),
+            'from' => $this->iriConverter->getIriFromResource($delivery),
+            'action' => 'retry',
         ]);
     }
 

@@ -62,6 +62,7 @@ export const CREATE_DELIVERY = 'CREATE_DELIVERY'
 export const SEND_TO_WAREHOUSE = 'SEND_TO_WAREHOUSE'
 export const SEND_TO_SUBCONTRACTOR = 'SEND_TO_SUBCONTRACTOR'
 export const GIVE_BACK_TO_CONTRACTOR = 'GIVE_BACK_TO_CONTRACTOR'
+export const RETRY_FAILED_DELIVERY = 'RETRY_FAILED_DELIVERY'
 export const CREATE_TOUR = 'CREATE_TOUR'
 export const REPORT_INCIDENT = 'REPORT_INCIDENT'
 export const TAG_MULTI = 'TAG_MULTI'
@@ -193,6 +194,11 @@ export function getAvailableActionsForTasks(selectedTasks, unassignedTasks, link
     // In a chain, we do it for a contractor: it is given back, which stops the subcontractor too
     if (selectedTasks.some(isForContractor)) {
       return isSubcontractingEnabled && canBeStopped && selectedTasks.length === 1 ? [GIVE_BACK_TO_CONTRACTOR] : []
+    }
+
+    // Failed there: it is done again with a new delivery
+    if (isSubcontractingEnabled && selectedTasks.length === 1 && selectedTasks[0].subcontract?.state === 'failed') {
+      return [RETRY_FAILED_DELIVERY]
     }
 
     return canBeStopped ? [CANCEL_MULTI] : []
@@ -531,6 +537,12 @@ const DynamicMenu = () => {
         onClick={ () => dispatch(openGiveBackToContractorModal()) }
       >
         { t('ADMIN_DASHBOARD_GIVE_BACK_TO_CONTRACTOR') }
+      </Item>
+      <Item
+        hidden={ !(actions.includes(RETRY_FAILED_DELIVERY) && selectedTask) }
+        onClick={ () => window.open(window.Routing.generate('admin_subcontracting_retry', { id: selectedTask.id }), '_blank') }
+      >
+        { t('ADMIN_DASHBOARD_RETRY_FAILED_DELIVERY') }
       </Item>
       <Item
         hidden={ !actions.includes(CREATE_TOUR) }

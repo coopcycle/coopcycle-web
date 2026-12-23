@@ -42,8 +42,8 @@ final class RdcTaskContextResolver
 
         return new RdcContext(
             client: $client,
-            serviceId: sprintf('%s', $delivery->getId()),
-            activityId: sprintf('%s.transport', $pickup->getId()),
+            serviceId: RdcServiceIds::getServiceId($delivery),
+            activityId: RdcServiceIds::getActivityId($delivery),
         );
     }
 }

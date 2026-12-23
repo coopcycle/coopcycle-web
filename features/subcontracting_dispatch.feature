@@ -107,3 +107,137 @@ Feature: Sending deliveries to a subcontractor
       }
       """
     Then the response status code should be 403
+
+  Scenario: A dispatcher does again a delivery that failed at a subcontractor's pickup
+    Given the fixtures files are loaded:
+      | sylius_taxation.yml |
+      | payment_methods.yml |
+      | sylius_products.yml |
+      | store_basic.yml |
+      | package_delivery_order.yml |
+      | subcontractors.yml |
+    And the user "bob" has role "ROLE_DISPATCHER"
+    And the user "bob" is authenticated
+    And the subcontractor "Coop B" failed the pickup of the delivery 1
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/deliveries" with body:
+      """
+      {
+        "store": "/api/stores/1",
+        "retryOf": "/api/deliveries/1",
+        "tasks": [
+          {
+            "type": "PICKUP",
+            "address": "24, Rue de la Paix",
+            "after": "tomorrow 10:00",
+            "before": "tomorrow 11:00"
+          },
+          {
+            "type": "DROPOFF",
+            "address": "48, Rue de Rivoli",
+            "after": "tomorrow 11:00",
+            "before": "tomorrow 13:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 201
+    And the delivery 1 should be done again by the delivery 2
+    And scanning the dropoff label of the delivery 1 finds the dropoff of the delivery 2
+    # Only once
+    And I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/deliveries" with body:
+      """
+      {
+        "store": "/api/stores/1",
+        "retryOf": "/api/deliveries/1",
+        "tasks": [
+          {
+            "type": "PICKUP",
+            "address": "24, Rue de la Paix",
+            "after": "tomorrow 10:00",
+            "before": "tomorrow 11:00"
+          },
+          {
+            "type": "DROPOFF",
+            "address": "48, Rue de Rivoli",
+            "after": "tomorrow 11:00",
+            "before": "tomorrow 13:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 409
+    And the JSON node "hydra:description" should be equal to "Cette livraison a déjà été refaite."
+
+  Scenario: A delivery that didn't fail can't be done again
+    Given the fixtures files are loaded:
+      | sylius_taxation.yml |
+      | payment_methods.yml |
+      | sylius_products.yml |
+      | store_basic.yml |
+      | package_delivery_order.yml |
+      | subcontractors.yml |
+    And the user "bob" has role "ROLE_DISPATCHER"
+    And the user "bob" is authenticated
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "bob" sends a "POST" request to "/api/deliveries" with body:
+      """
+      {
+        "store": "/api/stores/1",
+        "retryOf": "/api/deliveries/1",
+        "tasks": [
+          {
+            "type": "PICKUP",
+            "address": "24, Rue de la Paix",
+            "after": "tomorrow 10:00",
+            "before": "tomorrow 11:00"
+          },
+          {
+            "type": "DROPOFF",
+            "address": "48, Rue de Rivoli",
+            "after": "tomorrow 11:00",
+            "before": "tomorrow 13:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 409
+
+  Scenario: A store can't do again a failed delivery
+    Given the fixtures files are loaded:
+      | sylius_taxation.yml |
+      | payment_methods.yml |
+      | sylius_products.yml |
+      | store_basic.yml |
+      | package_delivery_order.yml |
+      | subcontractors.yml |
+    And the user "store_1" is authenticated
+    And the subcontractor "Coop B" failed the pickup of the delivery 1
+    When I add "Content-Type" header equal to "application/ld+json"
+    And I add "Accept" header equal to "application/ld+json"
+    And the user "store_1" sends a "POST" request to "/api/deliveries" with body:
+      """
+      {
+        "store": "/api/stores/1",
+        "retryOf": "/api/deliveries/1",
+        "tasks": [
+          {
+            "type": "PICKUP",
+            "address": "24, Rue de la Paix",
+            "after": "tomorrow 10:00",
+            "before": "tomorrow 11:00"
+          },
+          {
+            "type": "DROPOFF",
+            "address": "48, Rue de Rivoli",
+            "after": "tomorrow 11:00",
+            "before": "tomorrow 13:00"
+          }
+        ]
+      }
+      """
+    Then the response status code should be 403

@@ -391,11 +391,13 @@ class DeliveryRepository extends EntityRepository
         // New deliveries store provenance on the delivery metadata bag
         // (delivery.metadata->'rdc'->>'lo_uri'); deliveries imported before that
         // refactor kept it on the pickup task metadata (task.metadata->>'rdc_lo_uri').
+        // The last one: a delivery that failed may have been done again.
         $sql = "SELECT DISTINCT d.id FROM delivery d
             JOIN task_collection_item tci ON tci.parent_id = d.id
             JOIN task t ON tci.task_id = t.id
             WHERE d.metadata->'rdc'->>'lo_uri' = :loUri
-               OR t.metadata->>'rdc_lo_uri' = :loUri";
+               OR t.metadata->>'rdc_lo_uri' = :loUri
+            ORDER BY d.id DESC";
 
         $result = $conn->executeQuery($sql, ['loUri' => $loUri])->fetchOne();
 

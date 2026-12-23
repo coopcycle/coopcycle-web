@@ -20,8 +20,10 @@ use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
 use AppBundle\Enum\SubcontractState;
 use AppBundle\Fixtures\DatabasePurger;
+use AppBundle\Service\DeliveryOrderManager;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\RoutingInterface;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Service\Subcontracting\Exception\SubcontractPickedUpException;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
 use AppBundle\Service\Subcontracting\SubcontractEventApplier;
@@ -45,6 +47,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
  * - a delivered delivery finishes them with its proof of delivery;
  * - an incident is reported on them with its reason;
  * - all the same when a subcontractor does the delivery;
+ * - a delivery done again after failing there goes on with the same service;
  * - the goods become the packages the connection maps them to.
  *
  * Run on a collection: the courier picks goods up at a third party (with its
@@ -382,6 +385,57 @@ class RdcWorkflowTest extends WebTestCase
         }
     }
 
+    public function testARetriedDeliveryFinishesTheSameService(): void
+    {
+        $delivery = $this->receiveServiceRequest();
+        $serviceId = (string) $delivery->getId();
+        $activityId = sprintf('%d.transport', $delivery->getPickup()->getId());
+
+        $retry = $this->retryAfterFailedPickup($delivery);
+
+        // The dropoff left on the failed delivery was cancelled, without a word to the requestor
+        $this->assertSame(Task::STATUS_CANCELLED, $delivery->getDropoff()->getStatus());
+        $this->assertSame([], $this->bol->calls());
+
+        $this->assertSame(static::LABEL, $retry->getExternalReference());
+
+        // The retry can fail and be done again too
+        $retry = $this->retryAfterFailedPickup($retry);
+
+        $this->taskManager()->markAsDone($retry->getPickup());
+        $this->entityManager->flush();
+        $this->taskManager()->markAsDone($retry->getDropoff());
+        $this->entityManager->flush();
+
+        foreach ([sprintf('/services/%s', $serviceId), sprintf('/activities/%s', $activityId)] as $path) {
+            $statuses = array_column(array_column($this->bol->find('PATCH', $path), 'body'), 'executionStatus');
+            $this->assertSame(['STARTED', 'FINISHED'], array_values(array_unique($statuses)), $path);
+        }
+        foreach ($this->bol->calls() as $call) {
+            $this->assertMatchesRegularExpression(
+                sprintf('#/(services/%s|activities/%s)(/|\?|$)#', $serviceId, preg_quote($activityId, '#')),
+                $call['url']
+            );
+        }
+    }
+
+    public function testARequestorCancellationReachesTheRetry(): void
+    {
+        $delivery = $this->receiveServiceRequest();
+        $serviceId = (string) $delivery->getId();
+        $retry = $this->retryAfterFailedPickup($delivery);
+
+        $this->sendServiceRequestEvent('update', 2, 'CANCELLED');
+
+        $cancelled = $this->findDelivery();
+        $this->assertSame($retry->getId(), $cancelled->getId());
+        $this->assertSame(Task::STATUS_CANCELLED, $cancelled->getPickup()->getStatus());
+        $this->assertSame(
+            ['executionStatus' => 'CANCELLED'],
+            $this->bol->find('PATCH', sprintf('/services/%s', $serviceId))[0]['body']
+        );
+    }
+
     public function testOtherServiceRequestUpdatesAreIgnored(): void
     {
         $delivery = $this->receiveServiceRequest();
@@ -604,6 +658,29 @@ class RdcWorkflowTest extends WebTestCase
         $entityManager->flush();
 
         return $subcontract;
+    }
+
+    /**
+     * As saving the form does, and forgets the calls made until then
+     */
+    private function retryAfterFailedPickup(Delivery $delivery): Delivery
+    {
+        $container = static::getContainer();
+        $entityManager = $container->get(EntityManagerInterface::class);
+        $retrier = $container->get(DeliveryRetrier::class);
+
+        $this->applySubcontractEvent($this->subcontract($delivery), 'task.failed', $delivery->getPickup(), ['failureReasonCode' => 'WEATHER']);
+        $this->bol->forget();
+
+        $retry = $retrier->createDraft($delivery, new \DateTimeImmutable());
+        $retrier->takeOver($delivery, $retry);
+        $entityManager->persist($retry);
+        $entityManager->flush();
+        $container->get(DeliveryOrderManager::class)->createOrder($retry);
+        $entityManager->flush();
+        $retrier->close($delivery, $retry);
+
+        return $retry;
     }
 
     private function findSubcontract(Subcontract $subcontract): Subcontract

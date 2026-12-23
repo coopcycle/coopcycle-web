@@ -31,6 +31,8 @@ use AppBundle\Pricing\PricingManager;
 use AppBundle\Service\DeliveryManager;
 use AppBundle\Service\DeliveryOrderManager;
 use AppBundle\Service\InvitationManager;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
+use AppBundle\Service\Subcontracting\Exception\DeliveryNotRetryableException;
 use AppBundle\Sylius\Order\OrderInterface;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -338,7 +340,8 @@ trait StoreTrait
         EntityManagerInterface $entityManager,
         PricingManager $pricingManager,
         DeliveryMapper $deliveryMapper,
-        IriConverterInterface $iriConverter
+        IriConverterInterface $iriConverter,
+        DeliveryRetrier $deliveryRetrier
     ) {
         $store = $entityManager
             ->getRepository(Store::class)
@@ -355,6 +358,7 @@ trait StoreTrait
 
         // pre-fill fields with the data from a previous order
         $fromOrder = null;
+        $retryOf = null;
         if ($this->isGranted('ROLE_DISPATCHER') && $request->query->has('from') && $request->query->has('action')) {
             $fromOrder = $this->getFromOrder($iriConverter, $request->query->get('from'));
             if ('clone' === $request->query->get('action')) {
@@ -380,6 +384,20 @@ trait StoreTrait
                 } catch (DeliveryNotReversableException $e) {
                     $errors[] = 'form.delivery.errors.not_reversable';
                 }
+            } elseif ('retry' === $request->query->get('action')) {
+                try {
+                    $previousPrice = $fromOrder->getDeliveryPrice();
+                    $formData = $deliveryMapper->map(
+                        $deliveryRetrier->createDraft($fromOrder->getDelivery(), Carbon::now()),
+                        null,
+                        $previousPrice instanceof ArbitraryPrice ? $previousPrice : null,
+                        false,
+                        pricingRuleSet: $fromOrder->getPricingRuleSet()
+                    );
+                    $retryOf = $fromOrder->getDelivery();
+                } catch (DeliveryNotRetryableException $e) {
+                    $errors[] = $e->getTranslationKey();
+                }
             }
         }
 
@@ -397,6 +415,7 @@ trait StoreTrait
                 'debug_pricing' => $request->query->getBoolean('debug', false),
                 'from_order' => $fromOrder,
                 'from_action' => $request->query->get('action'),
+                'retry_of' => $retryOf,
                 'errors' => $errors,
         ]));
     }

@@ -176,6 +176,8 @@ type Props = {
   backUrl?: string;
   preLoadedFormData?: PutDeliveryRequest;
   shopifyOrder?: ShopifyOrder | null;
+  // the delivery that failed at a partner coop, which this one does again
+  retryOf?: Uri;
 };
 
 const DeliveryForm = ({
@@ -190,6 +192,7 @@ const DeliveryForm = ({
   backUrl,
   preLoadedFormData,
   shopifyOrder,
+  retryOf,
 }: Props) => {
   const { isDispatcher } = useContext(UserContext);
   const { isReverseDeliveryEnabled } = useContext(FlagsContext);
@@ -227,6 +230,7 @@ const DeliveryForm = ({
     storeNodeId,
     deliveryNodeId,
     isDispatcher,
+    retryOf,
   );
 
   const { t } = useTranslation();

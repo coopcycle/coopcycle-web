@@ -27,6 +27,8 @@ use AppBundle\Entity\Shopify\ShopifyOrder;
 use AppBundle\Entity\Shopify\ShopifyShop;
 use AppBundle\Entity\Subcontracting\AcceptanceRule;
 use AppBundle\Entity\Subcontracting\Contractor;
+use AppBundle\Entity\Subcontracting\Subcontract;
+use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractRequest;
 use AppBundle\Entity\Urbantz\Hub as UrbantzHub;
 use AppBundle\Fixtures\DatabasePurger;
@@ -38,6 +40,8 @@ use AppBundle\Entity\Sylius\Product;
 use AppBundle\Entity\User;
 use AppBundle\Entity\Zone;
 use AppBundle\Service\OrderManager;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
+use AppBundle\Utils\Barcode\BarcodeUtils;
 use AppBundle\Utils\OrderTimelineCalculator;
 use Behat\Behat\Context\Context;
 use Behat\Behat\Context\SnippetAcceptingContext;
@@ -2004,6 +2008,58 @@ class FeatureContext implements Context, SnippetAcceptingContext
         foreach ($request->getDelivery()->getTasks() as $task) {
             Assert::assertSame($status, $task->getStatus());
         }
+    }
+
+    #[Given('the subcontractor :name failed the pickup of the delivery :id')]
+    public function failDeliveryAtSubcontractor(string $name, int $id): void
+    {
+        $delivery = $this->entityManager->getRepository(Delivery::class)->find($id);
+
+        $subcontract = Subcontract::create(
+            $this->entityManager->getRepository(Subcontractor::class)->findOneBy(['name' => $name]),
+            $delivery,
+            array_values($delivery->getTasks()),
+            800,
+            ['a.coopcycle.org'],
+            new \DateTimeImmutable('+1 hour')
+        );
+        $subcontract->received(63);
+        $subcontract->accept(new \DateTimeImmutable());
+        $subcontract->fail();
+        $delivery->getPickup()->setStatus(Task::STATUS_FAILED);
+
+        $this->entityManager->persist($subcontract);
+        $this->entityManager->flush();
+    }
+
+    #[Then('the delivery :id should be done again by the delivery :retryId')]
+    public function assertDeliveryRetried(int $id, int $retryId): void
+    {
+        $this->entityManager->clear();
+
+        $repository = $this->entityManager->getRepository(Delivery::class);
+        $failed = $repository->find($id);
+        $retry = $repository->find($retryId);
+
+        Assert::assertSame($retryId, DeliveryRetrier::getRetryId($failed));
+        Assert::assertSame(Task::STATUS_FAILED, $failed->getPickup()->getStatus());
+        Assert::assertSame(Task::STATUS_CANCELLED, $failed->getDropoff()->getStatus());
+
+        Assert::assertSame($id, $retry->getMetadata()[DeliveryRetrier::RETRY_OF_METADATA]);
+        Assert::assertSame(Task::STATUS_TODO, $retry->getDropoff()->getStatus());
+        Assert::assertNotSame($failed->getOrder(), $retry->getOrder());
+    }
+
+    #[Then('scanning the dropoff label of the delivery :id finds the dropoff of the delivery :retryId')]
+    public function assertScanFindsDropoff(int $id, int $retryId): void
+    {
+        $this->entityManager->clear();
+
+        $repository = $this->entityManager->getRepository(Delivery::class);
+        $label = BarcodeUtils::getRawBarcodeFromTask($repository->find($id)->getDropoff());
+        $task = $this->entityManager->getRepository(Task::class)->findByBarcode($label);
+
+        Assert::assertSame($repository->find($retryId)->getDropoff()->getId(), $task->getId());
     }
 
     private function findContractor(string $storeName): Contractor
