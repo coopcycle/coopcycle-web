@@ -18,9 +18,11 @@ use AppBundle\Entity\Subcontracting\SubcontractEvent;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
+use AppBundle\Enum\SubcontractState;
 use AppBundle\Fixtures\DatabasePurger;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\RoutingInterface;
+use AppBundle\Service\Subcontracting\Exception\SubcontractPickedUpException;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
 use AppBundle\Service\Subcontracting\SubcontractEventApplier;
 use AppBundle\Service\Subcontracting\SubcontractorClient;
@@ -318,6 +320,45 @@ class RdcWorkflowTest extends WebTestCase
         }
     }
 
+    public function testARequestorCancellationStopsTheSubcontractor(): void
+    {
+        $subcontract = $this->subcontract($this->receiveServiceRequest());
+
+        $this->subcontractorClient->expects($this->once())->method('cancel');
+
+        $this->sendServiceRequestEvent('update', 2, 'CANCELLED');
+
+        $delivery = $this->findDelivery();
+        $this->assertSame('cancelled', $delivery->getOrder()->getState());
+        $this->assertSame(Task::STATUS_CANCELLED, $delivery->getPickup()->getStatus());
+        $this->assertSame(SubcontractState::CANCELLED, $this->findSubcontract($subcontract)->getState());
+    }
+
+    public function testARequestorCancellationTheSubcontractorRefusesIsLeftToADispatcher(): void
+    {
+        $subcontract = $this->subcontract($this->receiveServiceRequest());
+        $this->bol->forget();
+
+        $this->subcontractorClient->method('cancel')->willThrowException(new SubcontractPickedUpException());
+
+        $this->sendServiceRequestEvent('update', 2, 'CANCELLED');
+        // The requestor changes something else afterwards
+        $this->sendServiceRequestEvent('update', 3, 'CANCELLED');
+
+        $delivery = $this->findDelivery();
+        $this->assertNotSame('cancelled', $delivery->getOrder()->getState());
+        $this->assertNotSame(Task::STATUS_CANCELLED, $delivery->getPickup()->getStatus());
+        $this->assertSame(SubcontractState::ACCEPTED, $this->findSubcontract($subcontract)->getState());
+
+        // One incident for our dispatchers, that the requestor doesn't get
+        $incidents = static::getContainer()->get(EntityManagerInterface::class)
+            ->getRepository(Incident::class)->findBy(['task' => $delivery->getPickup()]);
+        $this->assertCount(1, $incidents);
+        $this->assertSame('CANCELLATION_REVIEW_NEEDED', $incidents[0]->getFailureReasonCode());
+        $this->assertStringContainsString('Coop B', (string) $incidents[0]->getDescription());
+        $this->assertSame([], $this->bol->calls());
+    }
+
     public function testAFailureAtTheSubcontractorIsReported(): void
     {
         $delivery = $this->receiveServiceRequest();
@@ -563,6 +604,11 @@ class RdcWorkflowTest extends WebTestCase
         $entityManager->flush();
 
         return $subcontract;
+    }
+
+    private function findSubcontract(Subcontract $subcontract): Subcontract
+    {
+        return static::getContainer()->get(EntityManagerInterface::class)->find(Subcontract::class, $subcontract->getId());
     }
 
     private function applySubcontractEvent(Subcontract $subcontract, string $type, Task $task, array $data = []): void

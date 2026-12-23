@@ -80,10 +80,12 @@ class Incident implements TaggableInterface {
 
     public const PRICE_REVIEW_NEEDED = 'PRICE_REVIEW_NEEDED';
     public const ADDRESS_REVIEW_NEEDED = 'ADDRESS_REVIEW_NEEDED';
+    public const CANCELLATION_REVIEW_NEEDED = 'CANCELLATION_REVIEW_NEEDED';
 
     private const INTERNAL_REVIEWS = [
         self::PRICE_REVIEW_NEEDED,
         self::ADDRESS_REVIEW_NEEDED,
+        self::CANCELLATION_REVIEW_NEEDED,
     ];
 
     #[Groups(['incident'])]

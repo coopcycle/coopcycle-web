@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\Integration\Rdc\Coopcycle;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\DeliveryRepository;
 use AppBundle\Entity\Store;
@@ -13,6 +14,7 @@ use AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestUpdater;
 use AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest;
 use AppBundle\Integration\Rdc\Enum\ServiceStatus;
 use AppBundle\Service\OrderManager;
+use AppBundle\Service\Subcontracting\SubcontractCanceller;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +22,7 @@ use Psr\Log\NullLogger;
 use Sylius\Component\Order\Model\OrderInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Translation\IdentityTranslator;
 
 class RdcServiceRequestUpdaterTest extends TestCase
 {
@@ -39,7 +42,14 @@ class RdcServiceRequestUpdaterTest extends TestCase
 
         $this->orderManager = $this->createMock(OrderManager::class);
 
-        $this->updater = new RdcServiceRequestUpdater($entityManager, $this->orderManager, new NullLogger());
+        $this->updater = new RdcServiceRequestUpdater(
+            $entityManager,
+            $this->orderManager,
+            $this->createMock(SubcontractCanceller::class),
+            $this->createMock(CreateIncident::class),
+            new IdentityTranslator(),
+            new NullLogger(),
+        );
     }
 
     public function testCancelsTheDeliveryOfACancelledServiceRequest(): void
