@@ -31,15 +31,28 @@ async function _handleUpdateAddressSubmit(
   );
 }
 
-// The address as sent by the transporter, when the incident was reported on import
-function _transporterAddress(incident: Incident): string | null {
-  const metadata = Array.isArray(incident.metadata)
-    ? incident.metadata
-    : [incident.metadata];
+// The address as sent by the transporter, or as written in an imported file,
+// when the incident was reported on import, with what to call it
+const _originalAddressKeys = [
+  ['transporter_address', 'INCIDENTS_TRANSPORTER_ADDRESS'],
+  ['imported_address', 'INCIDENTS_IMPORTED_ADDRESS'],
+] as const;
 
-  const item = metadata.find(m => m?.transporter_address);
+function _originalAddress(
+  incident: Incident,
+): { address: string; label: string } | null {
+  const metadata = (
+    Array.isArray(incident.metadata) ? incident.metadata : [incident.metadata]
+  ) as Array<Record<string, unknown> | null>;
 
-  return item?.transporter_address ?? null;
+  for (const [key, label] of _originalAddressKeys) {
+    const address = metadata.find(m => typeof m?.[key] === 'string')?.[key];
+    if (typeof address === 'string') {
+      return { address, label };
+    }
+  }
+
+  return null;
 }
 
 // Saved addresses are precise, the geocoder tells for the other ones
@@ -59,12 +72,12 @@ export default function ({
     storeUri ?? skipToken,
   );
 
-  const transporterAddress = _transporterAddress(incident);
+  const originalAddress = _originalAddress(incident);
 
   const [address, setAddress] = useState<Address | null>(null);
   // The field does not show an address picked on the map, so it is mounted again with it
   const [fieldAddress, setFieldAddress] = useState<Partial<Address>>({
-    streetAddress: transporterAddress ?? '',
+    streetAddress: originalAddress?.address ?? '',
   });
   const [fieldKey, setFieldKey] = useState(0);
   const { t } = useTranslation();
@@ -101,10 +114,10 @@ export default function ({
             {task.address?.streetAddress}
           </span>
         </Descriptions.Item>
-        {transporterAddress && (
-          <Descriptions.Item label={t('INCIDENTS_TRANSPORTER_ADDRESS')}>
+        {originalAddress && (
+          <Descriptions.Item label={t(originalAddress.label)}>
             <span data-testid="update-address-transporter">
-              {transporterAddress}
+              {originalAddress.address}
             </span>
           </Descriptions.Item>
         )}

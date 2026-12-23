@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\Import;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\ImportQueue;
+use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\TourRepository;
 use AppBundle\Exception\ImportRolledBackException;
 use AppBundle\Import\DeliveryImportHandler;
 use AppBundle\Import\ImportRegistry;
 use AppBundle\Import\ImportRunner;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\DeliveryCreatedNotifier;
 use AppBundle\Service\DeliveryManager;
 use AppBundle\Service\LiveUpdatesSuspension;
@@ -83,6 +86,8 @@ class ImportRunnerFunctionalTest extends KernelTestCase
             $this->prophesize(DeliveryManager::class)->reveal(),
             self::getContainer()->get(TourRepository::class),
             self::getContainer()->get(DeliveryCreatedNotifier::class),
+            self::getContainer()->get(CreateIncident::class),
+            self::getContainer()->get(TranslatorInterface::class),
         );
 
         $registry = new ImportRegistry(
@@ -98,6 +103,7 @@ class ImportRunnerFunctionalTest extends KernelTestCase
             self::getContainer()->get(TranslatorInterface::class),
             new NullLogger(),
             self::getContainer()->get('doctrine'),
+            self::getContainer()->get(TransactionalMessages::class),
         );
     }
 
@@ -110,6 +116,7 @@ class ImportRunnerFunctionalTest extends KernelTestCase
         ]);
 
         $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($result->getData()));
         $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
 
         return $parser->reveal();
@@ -141,6 +148,48 @@ class ImportRunnerFunctionalTest extends KernelTestCase
                 'errors' => [self::getContainer()->get(TranslatorInterface::class)->trans('deliveries.imports.error.rolled_back')],
             ]
         ], $queue->getErrors());
+    }
+
+    /**
+     * Saved with the deliveries, in the same transaction, for a dispatcher to fix the address from it
+     */
+    public function testAddressToReviewIsReportedAsAnIncident(): void
+    {
+        $delivery = $this->createDelivery('2026-10-01');
+
+        $result = new SpreadsheetParseResult();
+        $result->setData([
+            2 => [
+                'delivery' => $delivery,
+                'tourName' => null,
+                'addressReviews' => [[$delivery->getDropoff(), 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']],
+            ],
+        ]);
+
+        $parser = $this->prophesize(DeliverySpreadsheetParser::class);
+        $parser->countDataRows(Argument::cetera())->willReturn(count($result->getData()));
+        $parser->parse(Argument::type('string'), Argument::any())->willReturn($result);
+
+        $order = $this->prophesize(OrderInterface::class)->reveal();
+        $deliveryOrderManager = $this->prophesize(DeliveryOrderManager::class);
+        $deliveryOrderManager->createOrder(Argument::is($delivery), Argument::any())->willReturn($order);
+
+        $importer = $this->createImporter($parser->reveal(), $deliveryOrderManager->reveal());
+
+        $this->assertSame(1, $importer->run(self::FILENAME));
+
+        $this->entityManager->clear();
+
+        /** @var Incident[] $incidents */
+        $incidents = $this->entityManager->getRepository(Incident::class)->findAll();
+        $this->assertCount(1, $incidents);
+        $this->assertSame('ADDRESS_REVIEW_NEEDED', $incidents[0]->getFailureReasonCode());
+        $this->assertSame($delivery->getDropoff()->getId(), $incidents[0]->getTask()->getId());
+        $this->assertSame([['imported_address' => 'Xqzwv Kjhplm Rrrtgh 00000 Nowhereville']], $incidents[0]->getMetadata());
+
+        /** @var ImportQueue $queue */
+        $queue = $this->entityManager->getRepository(ImportQueue::class)->findOneBy(['filename' => self::FILENAME]);
+        $this->assertEquals(ImportQueue::STATUS_COMPLETED, $queue->getStatus());
     }
 
     public function testImportIsRolledBackWhenARowFails(): void

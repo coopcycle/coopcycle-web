@@ -7,6 +7,7 @@ namespace AppBundle\Import;
 use AppBundle\Entity\ImportQueue;
 use AppBundle\Exception\ImportCancelledException;
 use AppBundle\Exception\ImportRolledBackException;
+use AppBundle\Messenger\TransactionalMessages;
 use AppBundle\Service\ImportStatusManager;
 use AppBundle\Service\LiveUpdatesSuspension;
 use AppBundle\Service\RemotePushNotificationManager;
@@ -34,6 +35,15 @@ class ImportRunner
      */
     const PROGRESS_EVERY_ROWS = 10;
 
+    /**
+     * A file is saved in a single transaction, and nothing it saves is let go of before
+     * the end: in a worker, the orders only move from "cart" to "new" once the whole
+     * message is handled (see OnDemandHandler), and need to still be managed by then.
+     * Memory and time grow with each row: 1000 rows peak at about 180MB of the 256MB a
+     * worker has, 2000 rows go over it and take hours.
+     */
+    const MAX_ROWS = 1000;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ImportRegistry $registry,
@@ -43,6 +53,8 @@ class ImportRunner
         private LoggerInterface $logger,
         // To get a working entity manager back once a failed flush has closed it
         private ManagerRegistry $doctrine,
+        // The live updates, webhooks and notifications about what is saved, once it is committed
+        private TransactionalMessages $transactionalMessages,
         )
     {
     }
@@ -53,8 +65,8 @@ class ImportRunner
      * @param ?int $queueId the import to run, for the callers that know it. The messages
      *                      dispatched before it was carried only have the filename.
      *
-     * @return int how many things were saved. Rows that fail validation are left out, the
-     *             others are saved, and the import is marked as failed.
+     * @return int how many things were saved: all the rows of the file, or none of them,
+     *             the import then marked as failed with the errors of its rows
      *
      * @throws ImportRolledBackException saving them failed, and none of them was saved
      */
@@ -134,6 +146,18 @@ class ImportRunner
 
         $this->statusManager->started($queue);
 
+        // Checked on the mapping screen too, but not for a file sent through the API
+        if ($this->isTooLarge($importHandler, $tempnam)) {
+            $this->logger->info(
+                sprintf('Not importing %s, the file has more than %d rows', $filename, self::MAX_ROWS),
+                $context
+            );
+            $this->statusManager->failed($queue, ImportStatusManager::errorForWholeImport(
+                $this->translator->trans('imports.too_many_rows', ['%max%' => self::MAX_ROWS])
+            ));
+            return 0;
+        }
+
         try {
             $result = $importHandler->getParser()->parse($tempnam, array_merge(
                 $importHandler->defaultOptions($queue),
@@ -165,6 +189,26 @@ class ImportRunner
             return 0;
         }
 
+        // A row left out would be imported again with the others once fixed, and created twice:
+        // a file is imported whole, or not at all
+        if (!$result->hasErrors()) {
+            $importHandler->validate($queue, $result);
+        }
+
+        if ($result->hasErrors()) {
+            $this->logger->info(
+                sprintf('Not importing %s, %d rows are in error', $filename, count($result->getErrors())),
+                $context
+            );
+
+            if (!is_null($queue->getTotalRows())) {
+                $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
+            }
+            $this->statusManager->failed($queue, $result->getNormalizedErrors());
+
+            return 0;
+        }
+
         $importHandler->beforeSave($queue);
 
         // All the rows are saved in a single transaction, so that a failure (a deadlock, say)
@@ -181,12 +225,17 @@ class ImportRunner
         try {
             // A live update per task and per tour is a dozen calls to Centrifugo per line,
             // while the transaction is open: the board reloads once, when it's saved
-            // Not an arrow function, which would get a copy of $rowNumber
-            $saved = $this->liveUpdatesSuspension->during(function () use ($importHandler, $queue, $result, &$rowNumber) {
-                return $importHandler->save($queue, $result, $rowNumber);
-            });
+            // Not an arrow function, which would get a copy of $rowNumber.
+            // The messages about what is saved, the incidents above all, are held until it's committed.
+            $saved = $this->transactionalMessages->run(function () use ($importHandler, $queue, $result, &$rowNumber) {
+                $saved = $this->liveUpdatesSuspension->during(function () use ($importHandler, $queue, $result, &$rowNumber) {
+                    return $importHandler->save($queue, $result, $rowNumber);
+                });
 
-            $this->entityManager->commit();
+                $this->entityManager->commit();
+
+                return $saved;
+            });
         } catch (\Throwable $e) {
             $this->logger->error(
                 sprintf('Importing %s failed on row %s, nothing was imported: %s', $filename, $rowNumber ?? '?', $e->getMessage()),
@@ -202,25 +251,40 @@ class ImportRunner
             );
         }
 
-        $importHandler->afterSave($queue);
-
-        $dates = $importHandler->datesOf($saved);
-        if (!empty($dates)) {
-            $this->statusManager->saved($queue, $dates);
-        }
-
-        // Rows can still fail validation once read, count them too
-        if (!is_null($queue->getTotalRows())) {
-            $queue->setProgress($queue->getProcessedRows(), $queue->getTotalRows(), count($result->getErrors()));
-        }
-
-        if ($result->hasErrors()) {
-            $this->statusManager->failed($queue, $result->getNormalizedErrors());
-        } else {
+        // Committed: the import is over, whatever fails from now on
+        $this->afterCommit($queue, $context, 'marking the import as completed', function () use ($queue) {
             $this->statusManager->completed($queue);
-        }
+        });
+
+        $this->afterCommit($queue, $context, 'telling about what was saved', function () use ($importHandler, $queue, $saved) {
+            $importHandler->afterSave($queue);
+
+            $dates = $importHandler->datesOf($saved);
+            if (!empty($dates)) {
+                $this->statusManager->saved($queue, $dates);
+            }
+        });
 
         return count($saved);
+    }
+
+    /**
+     * Runs a step once what the file held is committed. An error is logged rather than
+     * thrown: failing the message would have it retried, and the import put back in line
+     * for it (see ImportFailureSubscriber), the whole file imported a second time.
+     *
+     * @param array<string,mixed> $context
+     */
+    private function afterCommit(ImportQueue $queue, array $context, string $step, callable $callback): void
+    {
+        try {
+            $callback();
+        } catch (\Throwable $e) {
+            $this->logger->error(
+                sprintf('%s is imported, but %s failed: %s', $queue->getFilename(), $step, $e->getMessage()),
+                $context
+            );
+        }
     }
 
     /**
@@ -267,6 +331,14 @@ class ImportRunner
         ]];
 
         $this->statusManager->failed($queue, $errors);
+    }
+
+    /**
+     * @throws \Exception the file can not be read
+     */
+    private function isTooLarge(ImportHandlerInterface $importHandler, string $filename): bool
+    {
+        return $importHandler->getParser()->countDataRows($filename, self::MAX_ROWS) > self::MAX_ROWS;
     }
 
     private function onRow(ImportQueue $queue, int $processedRows, int $totalRows, int $errorRows): void

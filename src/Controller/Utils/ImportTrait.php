@@ -6,9 +6,12 @@ use AppBundle\Entity\ImportQueue;
 use AppBundle\Entity\Store;
 use AppBundle\Form\ImportMappingType;
 use AppBundle\Import\ImportRegistry;
+use AppBundle\Import\ImportRunner;
 use AppBundle\Service\ImportStatusManager;
 use AppBundle\Spreadsheet\Column\ColumnDetector;
 use AppBundle\Spreadsheet\Column\ColumnMapping;
+use AppBundle\Spreadsheet\AbstractSpreadsheetParser;
+use AppBundle\Spreadsheet\SpreadsheetParseResult;
 use Cocur\Slugify\SlugifyInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Hashids\Hashids;
@@ -175,6 +178,9 @@ trait ImportTrait
             $tempnam = $this->toTempFile($filesystem, $queue);
 
             $preview = $parser->preview($tempnam);
+
+            // Before the columns are matched, for nobody to match those of a file that won't be imported
+            $isTooLarge = $parser->countDataRows($tempnam, ImportRunner::MAX_ROWS) > ImportRunner::MAX_ROWS;
         } catch (\Exception $e) {
             $logger->error('Could not read an import file to map its columns', [
                 'exception' => $e,
@@ -190,6 +196,16 @@ trait ImportTrait
             if (!is_null($tempnam) && file_exists($tempnam)) {
                 unlink($tempnam);
             }
+        }
+
+        if ($isTooLarge) {
+            $statusManager->cancel($queue);
+
+            $this->addFlash('error', $this->translator->trans('imports.too_many_rows', [
+                '%max%' => ImportRunner::MAX_ROWS,
+            ]));
+
+            return $this->redirectToRoute($routeTo, ['section' => 'imports']);
         }
 
         $columns = $parser->getColumns();
@@ -211,21 +227,29 @@ trait ImportTrait
 
             $mapping = ColumnMapping::fromArray($form->getData());
 
-            // A compare-and-set: submitted twice, the file is still handed over once
-            if ($statusManager->queued($queue, $mapping->toArray())) {
+            $checkResult = $this->checkBeforeQueueing($filesystem, $queue, $parser, $mapping, $logger);
 
-                $messageBus->dispatch(
-                    $importHandler->createMessage($queue),
-                    [ new DelayStamp(5000) ]
-                );
+            // Nothing is queued: the dispatcher fixes the mapping, or the file and imports it again
+            if (!is_null($checkResult) && $checkResult->hasErrors()) {
+                $checkErrors = $checkResult->getSortedErrors();
+            } else {
 
-                $this->addFlash(
-                    'notice',
-                    $this->translator->trans('imports.importing', ['%filename%' => $queue->getFilename()])
-                );
+                // A compare-and-set: submitted twice, the file is still handed over once
+                if ($statusManager->queued($queue, $mapping->toArray())) {
+
+                    $messageBus->dispatch(
+                        $importHandler->createMessage($queue),
+                        [ new DelayStamp(5000) ]
+                    );
+
+                    $this->addFlash(
+                        'notice',
+                        $this->translator->trans('imports.importing', ['%filename%' => $queue->getFilename()])
+                    );
+                }
+
+                return $this->redirectToRoute($routeTo, ['section' => 'imports']);
             }
-
-            return $this->redirectToRoute($routeTo, ['section' => 'imports']);
         }
 
         return $this->render('import/mapping.html.twig', [
@@ -233,9 +257,50 @@ trait ImportTrait
             'import_queue' => $queue,
             'form' => $form->createView(),
             'preview' => $preview,
+            'check_errors' => $checkErrors ?? [],
             'cancel_url' => $this->generateUrl($routeTo, ['section' => 'imports']),
             'cancel_token_id' => self::CANCEL_IMPORT_TOKEN_ID,
         ]);
+    }
+
+    /**
+     * The checks the worker makes before geocoding, made when the mapping is confirmed: the
+     * dispatcher sees the rows in error right away, while a wrong mapping can still be fixed,
+     * rather than in the list of imports once the worker has rejected the file.
+     *
+     * The worker still makes them, for the files it gets otherwise. It is left to it when the
+     * file can't be read here. A file too large to be read here is not imported at all, and
+     * was turned down before its columns were matched.
+     */
+    private function checkBeforeQueueing(
+        Filesystem $filesystem,
+        ImportQueue $queue,
+        AbstractSpreadsheetParser $parser,
+        ColumnMapping $mapping,
+        LoggerInterface $logger,
+    ): ?SpreadsheetParseResult
+    {
+        $tempnam = null;
+
+        try {
+            $tempnam = $this->toTempFile($filesystem, $queue);
+
+            return $parser->parse($tempnam, [
+                'column_mapping' => $mapping,
+                'check_only' => true,
+            ]);
+        } catch (\Exception $e) {
+            $logger->error('Could not check an import file before queueing it', [
+                'exception' => $e,
+                'filename' => $queue->getFilename(),
+            ]);
+
+            return null;
+        } finally {
+            if (!is_null($tempnam) && file_exists($tempnam)) {
+                unlink($tempnam);
+            }
+        }
     }
 
     /**

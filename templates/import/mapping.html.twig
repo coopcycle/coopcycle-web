@@ -18,6 +18,31 @@
       <div class="alert alert-danger">{{ form_errors(form) }}</div>
     {% endif %}
 
+    {# Found when the mapping was confirmed, by the checks the worker would have made:
+       nothing was queued, and the mapping can still be changed. #}
+    {% if check_errors is not empty %}
+      {% set shown_rows = 20 %}
+      <div class="alert alert-danger" data-column-mapping-check-errors>
+        <p>{{ 'import.mapping.check_failed'|trans }}</p>
+        <ul class="mb-0">
+          {% for row, errors in check_errors|slice(0, shown_rows, true) %}
+            <li>
+              {# Row 0 is the file as a whole. The header is row 1 of the file, so the first data row is row 2. #}
+              {% if row > 0 %}<strong>{{ 'import.mapping.row'|trans({ '%number%': row + 1 }) }}</strong>{% endif %}
+              <ul>
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% endfor %}
+        </ul>
+        {% if check_errors|length > shown_rows %}
+          <p class="mt-2 mb-0">{{ 'import.mapping.check_truncated'|trans({ '%count%': shown_rows }) }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
     {# The file as it is, one column per column, so the dispatcher reads the mapping
        against the values it applies to rather than against a sample of them. #}
     <div class="table-responsive" data-column-mapping-table>
