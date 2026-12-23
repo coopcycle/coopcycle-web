@@ -13,13 +13,21 @@ use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Package;
 use AppBundle\Entity\PackageSet;
 use AppBundle\Entity\Store;
+use AppBundle\Entity\Subcontracting\Subcontract;
+use AppBundle\Entity\Subcontracting\SubcontractEvent;
+use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Task;
 use AppBundle\Entity\TaskImage;
 use AppBundle\Fixtures\DatabasePurger;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\RoutingInterface;
+use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
+use AppBundle\Service\Subcontracting\SubcontractEventApplier;
+use AppBundle\Service\Subcontracting\SubcontractorClient;
 use AppBundle\Service\TaskManager;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\MockObject\MockObject;
+use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -34,6 +42,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
  *   requestor's service request;
  * - a delivered delivery finishes them with its proof of delivery;
  * - an incident is reported on them with its reason;
+ * - all the same when a subcontractor does the delivery;
  * - the goods become the packages the connection maps them to.
  *
  * Run on a collection: the courier picks goods up at a third party (with its
@@ -56,6 +65,7 @@ class RdcWorkflowTest extends WebTestCase
     private KernelBrowser $client;
     private EntityManagerInterface $entityManager;
     private FakeBol $bol;
+    private SubcontractorClient&MockObject $subcontractorClient;
     private Store $store;
     private Package $carton;
     private string $loUri;
@@ -104,6 +114,9 @@ class RdcWorkflowTest extends WebTestCase
         /** @var MockHttpClient $httpClient */
         $httpClient = $container->get('rdc_client_mock');
         $httpClient->setResponseFactory($this->bol);
+
+        $this->subcontractorClient = $this->createMock(SubcontractorClient::class);
+        $container->set(SubcontractorClient::class, $this->subcontractorClient);
 
         // No geocoding or routing service in the tests
         $geocoder = $this->createMock(Geocoder::class);
@@ -305,6 +318,29 @@ class RdcWorkflowTest extends WebTestCase
         }
     }
 
+    public function testAFailureAtTheSubcontractorIsReported(): void
+    {
+        $delivery = $this->receiveServiceRequest();
+        $serviceId = (string) $delivery->getId();
+        $activityId = sprintf('%d.transport', $delivery->getPickup()->getId());
+        $subcontract = $this->subcontract($delivery);
+
+        $this->applySubcontractEvent($subcontract, 'task.done', $delivery->getPickup());
+        $this->bol->forget();
+        $this->applySubcontractEvent($subcontract, 'task.failed', $delivery->getDropoff(), ['failureReasonCode' => 'WEATHER']);
+
+        $this->assertSame([
+            sprintf('POST /services/%s/events', $serviceId),
+            sprintf('POST /activities/%s/events', $activityId),
+        ], $this->bol->summary());
+
+        foreach ($this->bol->calls() as $call) {
+            $this->assertSame('ISSUE', $call['body']['domain']);
+            $this->assertSame('NOT_DELIVERED', $call['body']['code']);
+            $this->assertSame('WEATHER', $call['body']['reasonCode']);
+        }
+    }
+
     public function testOtherServiceRequestUpdatesAreIgnored(): void
     {
         $delivery = $this->receiveServiceRequest();
@@ -495,6 +531,52 @@ class RdcWorkflowTest extends WebTestCase
         $task->addImage($image);
         $this->entityManager->persist($image);
         $this->entityManager->flush();
+    }
+
+    /**
+     * Handed to another coop, which accepted it
+     */
+    private function subcontract(Delivery $delivery): Subcontract
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+
+        $subcontractor = (new Subcontractor())
+            ->setName('Coop B')
+            ->setBaseUrl('https://b.coopcycle.test')
+            ->setClientId('client')
+            ->setClientSecret('s3cr3t')
+            ->setSharePercent(80)
+            ->setEnabled(true);
+        $entityManager->persist($subcontractor);
+
+        $subcontract = Subcontract::create(
+            $subcontractor,
+            $delivery,
+            array_values($delivery->getTasks()),
+            800,
+            ['a.coopcycle.test'],
+            new \DateTimeImmutable('+1 hour'),
+        );
+        $subcontract->received(63);
+        $subcontract->accept(new \DateTimeImmutable());
+        $entityManager->persist($subcontract);
+        $entityManager->flush();
+
+        return $subcontract;
+    }
+
+    private function applySubcontractEvent(Subcontract $subcontract, string $type, Task $task, array $data = []): void
+    {
+        $container = static::getContainer();
+
+        $container->get(SubcontractEventApplier::class)->apply(new SubcontractEvent(
+            Uuid::uuid4()->toString(),
+            $subcontract,
+            $type,
+            new \DateTime(),
+            ['ref' => $container->get(RequestPayloadBuilder::class)->getRef($task)] + $data,
+        ));
+        $container->get(EntityManagerInterface::class)->flush();
     }
 
     /**

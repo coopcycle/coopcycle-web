@@ -22,15 +22,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 #[AsMessageHandler]
 final class IncidentRdcMessageHandler
 {
-    /**
-     * Incidents the back office opens for itself: they say nothing about the
-     * execution, so the requestor must not read them as a failed delivery.
-     */
-    private const INTERNAL_REASON_CODES = [
-        'PRICE_REVIEW_NEEDED',
-        'ADDRESS_REVIEW_NEEDED',
-    ];
-
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RdcTaskContextResolver $rdcTaskContextResolver,
@@ -55,7 +46,7 @@ final class IncidentRdcMessageHandler
             return;
         }
 
-        if (in_array($incident->getFailureReasonCode(), self::INTERNAL_REASON_CODES, true)) {
+        if ($incident->isInternalReview()) {
             $this->logger->info('Skipping RDC incident dispatch: internal review', [
                 'incident_id' => $incident->getId(),
                 'failure_reason_code' => $incident->getFailureReasonCode(),

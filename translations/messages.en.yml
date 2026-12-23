@@ -2698,6 +2698,7 @@ subcontracting.section.requests: Requests
 subcontracting.section.closings: Closing days
 subcontracting.section.closings.help: Requests for these days are refused automatically.
 subcontracting.incident.unpriced: "Not sent to %subcontractor%: the delivery has no price. Set its price, then send it again."
+subcontracting.incident.failed: "The pickup or the delivery failed"
 subcontracting.returned.rejected: "%subcontractor% refused delivery %delivery%: %reason%. Its tasks are unassigned again."
 subcontracting.returned.released: "%subcontractor% gave back delivery %delivery%: %reason%. Its tasks are unassigned again."
 subcontracting.returned.cancelled: "%subcontractor% cancelled delivery %delivery% as we asked, but our own cancel failed. Its tasks are unassigned again."

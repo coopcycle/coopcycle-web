@@ -31,6 +31,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Log\NullLogger;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
+use Symfony\Component\Translation\IdentityTranslator;
 
 class SubcontractEventApplierTest extends TestCase
 {
@@ -300,6 +301,59 @@ class SubcontractEventApplierTest extends TestCase
         $this->assertSame(SubcontractState::FAILED, $this->subcontract->getState());
     }
 
+    public function testAFailureOpensAnIncident(): void
+    {
+        $this->accept();
+
+        $this->apply('task.failed', ['ref' => self::DROPOFF_REF, 'failureReasonCode' => 'REFUSED', 'notes' => 'Wrong size']);
+
+        $this->createIncident->__invoke(Argument::that(fn (Incident $incident): bool =>
+            $this->delivery->getDropoff() === $incident->getTask()
+            && 'REFUSED' === $incident->getFailureReasonCode()
+            && 'Wrong size' === $incident->getDescription()
+            && new \DateTime('2026-12-07T09:10:00+01:00') == $incident->getCreatedAt()
+        ), null)->shouldHaveBeenCalledOnce();
+    }
+
+    public function testAFailureWithoutReasonOpensAnIncidentWithATitle(): void
+    {
+        $this->accept();
+
+        $this->apply('task.failed', ['ref' => self::DROPOFF_REF]);
+
+        $this->createIncident->__invoke(Argument::that(fn (Incident $incident): bool =>
+            'subcontracting.incident.failed' === $incident->getTitle()
+            && is_null($incident->getFailureReasonCode())
+        ), null)->shouldHaveBeenCalledOnce();
+    }
+
+    /**
+     * @dataProvider reportedFailureProvider
+     */
+    public function testAFailureAlreadyReportedOpensNoOtherIncident(string $reported, ?string $reason, bool $opens): void
+    {
+        $this->accept();
+        $incident = new Incident();
+        $incident->setFailureReasonCode($reported);
+        $this->delivery->getDropoff()->addIncident($incident);
+
+        $this->apply('task.failed', ['ref' => self::DROPOFF_REF, 'failureReasonCode' => $reason]);
+
+        $this->createIncident->__invoke(Argument::cetera())->shouldHaveBeenCalledTimes($opens ? 1 : 0);
+        $this->taskManager->markAsFailed(Argument::cetera())->shouldHaveBeenCalledOnce();
+    }
+
+    public static function reportedFailureProvider(): array
+    {
+        return [
+            'same reason' => ['NOT_AT_HOME', 'NOT_AT_HOME', false],
+            'no reason, the incident has it' => ['NOT_AT_HOME', null, false],
+            'another reason' => ['DAMAGED', 'NOT_AT_HOME', true],
+            'late, then failed' => ['LATE', null, true],
+            'an incident of the back office' => ['PRICE_REVIEW_NEEDED', null, true],
+        ];
+    }
+
     public function testOpensTheIncidentOnOurTask(): void
     {
         $this->accept();
@@ -378,6 +432,7 @@ class SubcontractEventApplierTest extends TestCase
             $this->history->reveal(),
             new NullLogger(),
             $entityManager->reveal(),
+            new IdentityTranslator(),
         );
 
         $applier->apply($event);

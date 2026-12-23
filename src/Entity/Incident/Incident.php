@@ -78,6 +78,14 @@ use Symfony\Component\Serializer\Annotation\Groups;
 class Incident implements TaggableInterface {
     use TaggableTrait;
 
+    public const PRICE_REVIEW_NEEDED = 'PRICE_REVIEW_NEEDED';
+    public const ADDRESS_REVIEW_NEEDED = 'ADDRESS_REVIEW_NEEDED';
+
+    private const INTERNAL_REVIEWS = [
+        self::PRICE_REVIEW_NEEDED,
+        self::ADDRESS_REVIEW_NEEDED,
+    ];
+
     #[Groups(['incident'])]
     protected $id;
 
@@ -198,6 +206,15 @@ class Incident implements TaggableInterface {
     public function setFailureReasonCode(?string $failureReasonCode): self {
         $this->failureReasonCode = $failureReasonCode;
         return $this;
+    }
+
+    /**
+     * Opened by the back office for itself: it says nothing about the
+     * execution, so our clients must not hear about it.
+     */
+    public function isInternalReview(): bool
+    {
+        return in_array($this->failureReasonCode, self::INTERNAL_REVIEWS, true);
     }
 
     public function getDescription(): ?string {

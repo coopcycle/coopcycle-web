@@ -19,6 +19,7 @@ use AppBundle\Service\TaskManager;
 use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Applies to our subcontract and its tasks what the subcontractor tells us.
@@ -43,6 +44,7 @@ class SubcontractEventApplier
         private SubcontractHistory $history,
         private LoggerInterface $subcontractingLogger,
         private EntityManagerInterface $entityManager,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -217,13 +219,16 @@ class SubcontractEventApplier
 
         $this->taskImageCopier->copy($task, $subcontract->getSubcontractor(), $data['images'] ?? []);
 
+        $notes = $this->nullIfEmpty($data['notes'] ?? null);
+        $reason = $this->nullIfEmpty($data['failureReasonCode'] ?? null);
+
+        // Before the failure, so that a contractor of ours gets them in that order too
+        if (!$this->isFailureReported($task, $reason)) {
+            $this->reportFailure($event, $task, $notes, $reason);
+        }
+
         try {
-            $this->taskManager->markAsFailed(
-                $task,
-                $this->nullIfEmpty($data['notes'] ?? null),
-                null,
-                $this->nullIfEmpty($data['failureReasonCode'] ?? null),
-            );
+            $this->taskManager->markAsFailed($task, $notes, null, $reason);
         } catch (TaskAlreadyCompletedException|TaskCancelledException $e) {
             $this->ignore($event, $e->getMessage(), $task);
 
@@ -235,6 +240,40 @@ class SubcontractEventApplier
         }
 
         $this->logApplied($event, $task);
+    }
+
+    /**
+     * Whether the subcontractor (or one of our dispatchers) already told why
+     * with an incident. Being late is not failing.
+     */
+    private function isFailureReported(Task $task, ?string $reason): bool
+    {
+        return $task->getIncidents()->exists(
+            fn(int $key, Incident $incident): bool => is_null($reason)
+                ? !$incident->isInternalReview() && 'LATE' !== $incident->getFailureReasonCode()
+                : $reason === $incident->getFailureReasonCode()
+        );
+    }
+
+    /**
+     * RDC and EDI clients only hear about a failure through an incident: RDC
+     * when it is opened, EDI when a dispatcher reports it from there.
+     */
+    private function reportFailure(SubcontractEvent $event, Task $task, ?string $notes, ?string $reason): void
+    {
+        $incident = new Incident();
+        $incident->setTask($task);
+        $incident->setFailureReasonCode($reason);
+        // Otherwise it is titled after its reason
+        if (is_null($reason)) {
+            $incident->setTitle($this->translator->trans('subcontracting.incident.failed'));
+        }
+        if (!is_null($notes)) {
+            $incident->setDescription($notes);
+        }
+        $incident->setCreatedAt($this->getHappenedAt($event));
+
+        $this->createIncident->__invoke($incident, null);
     }
 
     /**
