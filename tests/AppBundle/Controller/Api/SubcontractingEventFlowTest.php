@@ -12,9 +12,9 @@ use AppBundle\Entity\Subcontracting\Subcontract;
 use AppBundle\Entity\Subcontracting\SubcontractEvent;
 use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Task;
+use AppBundle\Entity\TaskEvent;
 use AppBundle\Enum\SubcontractState;
 use AppBundle\Message\Subcontracting\ApplySubcontractEvent;
-use AppBundle\MessageHandler\Subcontracting\ApplySubcontractEventHandler;
 use AppBundle\Service\RoutingInterface;
 use AppBundle\Service\Subcontracting\EventSignature;
 use AppBundle\Service\Subcontracting\RequestPayloadBuilder;
@@ -25,11 +25,12 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
 /**
  * An event goes from the endpoint to our tasks through the real Doctrine and
  * TaskManager, rolled back after each test. The message the endpoint queues
- * is handed to the handler directly, instead of going through Redis.
+ * goes through the bus as when a worker receives it, without Redis.
  */
 class SubcontractingEventFlowTest extends KernelTestCase
 {
@@ -88,6 +89,29 @@ class SubcontractingEventFlowTest extends KernelTestCase
         $this->assertCount(3, $this->entityManager->getRepository(SubcontractEvent::class)->findBy(['subcontract' => $subcontract->getId()]));
     }
 
+    /**
+     * A worker handles the events of the tasks after the message that caused
+     * them, once everything was saved.
+     */
+    public function testTheHistoryOfTheTasksIsKept(): void
+    {
+        $subcontract = $this->createAcceptedSubcontract();
+        $delivery = $subcontract->getDelivery();
+
+        $this->receive($subcontract, 'task.started', $delivery->getPickup());
+        $this->receive($subcontract, 'task.done', $delivery->getPickup());
+        $this->receive($subcontract, 'task.failed', $delivery->getDropoff(), ['notes' => 'Nobody home']);
+
+        $this->entityManager->clear();
+        $delivery = $this->entityManager->find(Subcontract::class, $subcontract->getId())->getDelivery();
+        $history = fn(Task $task): array => array_map(fn(TaskEvent $event): string => $event->getName(), $task->getEvents()->toArray());
+
+        $this->assertContains('task:started', $history($delivery->getPickup()));
+        $this->assertContains('task:done', $history($delivery->getPickup()));
+        $this->assertContains('task:incident-reported', $history($delivery->getDropoff()));
+        $this->assertContains('task:failed', $history($delivery->getDropoff()));
+    }
+
     public function testAnEventSentTwiceIsStoredOnce(): void
     {
         $subcontract = $this->createAcceptedSubcontract();
@@ -120,7 +144,7 @@ class SubcontractingEventFlowTest extends KernelTestCase
         $this->assertSame(202, $response->getStatusCode());
 
         foreach (array_slice($this->queued, $queued) as $message) {
-            $container->get(ApplySubcontractEventHandler::class)($message);
+            $container->get(MessageBusInterface::class)->dispatch(new Envelope($message, [new ReceivedStamp('async')]));
         }
     }
 

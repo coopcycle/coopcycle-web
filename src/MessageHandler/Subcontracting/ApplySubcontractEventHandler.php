@@ -6,11 +6,15 @@ namespace AppBundle\MessageHandler\Subcontracting;
 
 use AppBundle\Entity\Subcontracting\SubcontractEvent;
 use AppBundle\Message\Subcontracting\ApplySubcontractEvent;
+use AppBundle\Message\Subcontracting\SubcontractEventApplied;
 use AppBundle\Service\Subcontracting\SubcontractEventApplier;
 use Carbon\Carbon;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 
 /**
  * Applies an event the subcontractor sent us, once.
@@ -22,15 +26,16 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * come in several events within seconds, and each one must see what the others
  * already copied.
  */
-#[AsMessageHandler]
 class ApplySubcontractEventHandler
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
         private SubcontractEventApplier $applier,
+        private MessageBusInterface $eventBus,
     ) {
     }
 
+    #[AsMessageHandler]
     public function __invoke(ApplySubcontractEvent $message): void
     {
         /** @var ?SubcontractEvent $event */
@@ -61,5 +66,19 @@ class ApplySubcontractEventHandler
 
             throw $e;
         }
+
+        $this->eventBus->dispatch(
+            (new Envelope(new SubcontractEventApplied()))->with(new DispatchAfterCurrentBusStamp())
+        );
+    }
+
+    /**
+     * The events of the tasks and the orders are only handled after the message
+     * that caused them. They write the history, and nothing saves it after us.
+     */
+    #[AsMessageHandler]
+    public function saveHistory(SubcontractEventApplied $message): void
+    {
+        $this->entityManager->flush();
     }
 }
