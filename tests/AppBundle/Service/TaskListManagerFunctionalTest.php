@@ -43,6 +43,9 @@ class TaskListManagerFunctionalTest extends KernelTestCase
         $routing->getDistance(Argument::cetera())->willReturn(1000);
         $routing->getDuration(Argument::cetera())->willReturn(600);
         $routing->getPolyline(Argument::cetera())->willReturn('');
+        $routing->route(Argument::cetera())->will(fn(array $coordinates) => ['routes' => [[
+            'legs' => array_fill(0, count($coordinates) - 1, ['distance' => 1000, 'duration' => 600]),
+        ]]]);
         self::getContainer()->set('routing_service', $routing->reveal());
 
         // LOAD FROM CONTAINER & PURGE
