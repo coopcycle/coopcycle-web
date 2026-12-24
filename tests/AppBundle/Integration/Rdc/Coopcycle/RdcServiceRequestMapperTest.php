@@ -11,6 +11,7 @@ use AppBundle\Service\DeliveryManager;
 use AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\PackageMappingResolver;
+use AppBundle\Service\SettingsManager;
 use Carbon\Carbon;
 use libphonenumber\PhoneNumberFormat;
 use libphonenumber\PhoneNumberUtil;
@@ -829,6 +830,7 @@ class RdcServiceRequestMapperTest extends TestCase
             new NullLogger(),
             $this->prophesize(PackageMappingResolver::class)->reveal(),
             new IdentityTranslator(),
+            $this->settings(),
         );
 
         $delivery = $mapper->mapToDelivery($apiRequest, new Store());
@@ -892,6 +894,7 @@ class RdcServiceRequestMapperTest extends TestCase
             new NullLogger(),
             $this->prophesize(PackageMappingResolver::class)->reveal(),
             new IdentityTranslator(),
+            $this->settings(),
         );
 
         $delivery = $mapper->mapToDelivery($apiRequest, new \AppBundle\Entity\Store());
@@ -1026,6 +1029,14 @@ class RdcServiceRequestMapperTest extends TestCase
         $this->assertArrayNotHasKey('goods', $delivery->getMetadata()['rdc']);
     }
 
+    private function settings(): SettingsManager
+    {
+        $settingsManager = $this->prophesize(SettingsManager::class);
+        $settingsManager->get('latlng')->willReturn('48.857498,2.335402');
+
+        return $settingsManager->reveal();
+    }
+
     /**
      * @param array<string,Package> $packages What the connection's packageMapping resolves to
      */
@@ -1043,6 +1054,7 @@ class RdcServiceRequestMapperTest extends TestCase
             new NullLogger(),
             $resolver->reveal(),
             new IdentityTranslator(),
+            $this->settings(),
             [self::CONNECTION => ['packageMapping' => $mapping]],
         );
     }

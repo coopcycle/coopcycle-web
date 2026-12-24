@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\AppBundle\Integration\Rdc\Coopcycle;
 
+use AppBundle\Action\Incident\CreateIncident;
 use AppBundle\Entity\Address;
 use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Delivery;
@@ -21,6 +22,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Translation\IdentityTranslator;
 
 class RdcServiceRequestProcessorTest extends TestCase
 {
@@ -54,6 +56,8 @@ class RdcServiceRequestProcessorTest extends TestCase
             $this->mapper,
             $this->createMock(ZoneResolver::class),
             new NullLogger(),
+            $this->createMock(CreateIncident::class),
+            new IdentityTranslator(),
         );
     }
 
@@ -261,6 +265,22 @@ class RdcServiceRequestProcessorTest extends TestCase
         $this->assertNotNull($processor->process($this->apiRequest(), $this->store(), self::LO_URI, 1));
     }
 
+    public function testThePlaceholderOfAnAddressNotFoundIsNotInTheZone(): void
+    {
+        // The instance itself is in its zone, the address is in Paris
+        $delivery = $this->delivery('75019', '75020', [48.8638, 2.4483]);
+        $this->deliveryRepository->method('findByLoUri')->willReturn(null);
+        $this->mapper->method('mapToDelivery')->willReturn($delivery);
+        $this->mapper->method('isNotFound')->willReturn(true);
+        $this->deliveryOrderManager->expects($this->never())->method('createOrder');
+
+        $area = ['zones' => ['/api/zones/1'], 'postalCodes' => ['93100']];
+        $this->assertNull(
+            $this->processorWithArea($area, ['/api/zones/1' => $this->montreuil()])
+                ->process($this->apiRequest(), $this->store(), self::LO_URI, 1)
+        );
+    }
+
     public function testThePostalCodesAreTheFallbackWhenNoZoneExists(): void
     {
         $this->deliveryRepository->method('findByLoUri')->willReturn(null);
@@ -323,6 +343,8 @@ class RdcServiceRequestProcessorTest extends TestCase
             $this->mapper,
             $zoneResolver,
             new NullLogger(),
+            $this->createMock(CreateIncident::class),
+            new IdentityTranslator(),
             ['BOL.MEMBER.PROVIDER' => $area],
         );
     }

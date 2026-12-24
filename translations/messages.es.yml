@@ -2066,6 +2066,8 @@ subcontracting.untaken.unreachable: "%subcontractor% no pudo recibirla (%reason%
 subcontracting.untaken.cancelled: "%subcontractor% ya no la hace."
 task.dangerous_goods: "Mercancías peligrosas"
 incident.reason.SUBCONTRACTOR_NEEDED: "Se necesita una cooperativa"
+rdc.incident.address_review: 'Dirección a revisar: %address%'
+rdc.incident.address_not_found: 'Ningún resultado para la dirección «%address%» enviada por el cliente. La tarea está en la posición de la instancia mientras tanto: corrija la dirección.'
 rdc.incident.cancellation_refused: "Cancelada por el cliente, pero todavía en curso"
 subcontracting.returned.rejected: "%subcontractor% rechazó la entrega %delivery%: %reason%. Sus tareas vuelven a estar sin asignar."
 subcontracting.returned.released: "%subcontractor% devolvió la entrega %delivery%: %reason%. Sus tareas vuelven a estar sin asignar."

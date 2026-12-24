@@ -74,6 +74,7 @@ class RdcWorkflowTest extends WebTestCase
     private Store $store;
     private Package $carton;
     private string $loUri;
+    private bool $addressesAreFound = true;
 
     /** @var array<string, array{0: mixed, 1: mixed}> */
     private array $previousEnv = [];
@@ -126,6 +127,10 @@ class RdcWorkflowTest extends WebTestCase
         // No geocoding or routing service in the tests
         $geocoder = $this->createMock(Geocoder::class);
         $geocoder->method('geocode')->willReturnCallback(function (string $value) {
+            if (!$this->addressesAreFound) {
+                return null;
+            }
+
             $address = new Address();
             $address->setStreetAddress($value);
             $address->setGeo(new GeoCoordinates(45.764, 4.835));
@@ -249,6 +254,34 @@ class RdcWorkflowTest extends WebTestCase
         $operations = $this->operationsByPath($changeRequest['body']);
         $this->assertSame('APPROVED', $operations['/responseStatus']);
         $this->assertSame(['uri' => $serviceUri], $operations['/service']);
+    }
+
+    public function testAnAddressThatIsNotFoundIsLeftToADispatcher(): void
+    {
+        $this->addressesAreFound = false;
+
+        $delivery = $this->receiveServiceRequest();
+
+        // Answered as usual: the review is ours, the requestor doesn't get it
+        $this->assertCount(4, $this->bol->calls());
+
+        foreach ($delivery->getTasks() as $task) {
+            // Where the instance is, with the address as the requestor wrote it
+            $this->assertEqualsWithDelta(48.857498, $task->getAddress()->getGeo()->getLatitude(), 0.01);
+            $this->assertNotEmpty($task->getAddress()->getStreetAddress());
+
+            $incidents = static::getContainer()->get(EntityManagerInterface::class)
+                ->getRepository(Incident::class)->findBy(['task' => $task]);
+            $reviews = array_values(array_filter(
+                $incidents,
+                fn (Incident $incident) => Incident::ADDRESS_REVIEW_NEEDED === $incident->getFailureReasonCode()
+            ));
+            $this->assertCount(1, $reviews);
+            $this->assertSame(
+                $task->getAddress()->getStreetAddress(),
+                $reviews[0]->getMetadata()[0]['transporter_address']
+            );
+        }
     }
 
     public function testTheGoodsBecomePackagesOfTheDropoff(): void

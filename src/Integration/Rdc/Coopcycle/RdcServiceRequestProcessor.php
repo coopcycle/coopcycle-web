@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AppBundle\Integration\Rdc\Coopcycle;
 
+use AppBundle\Action\Incident\CreateIncident;
+use AppBundle\Entity\Address;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\DeliveryRepository;
+use AppBundle\Entity\Incident\Incident;
 use AppBundle\Entity\Store;
 use AppBundle\Entity\Sylius\CalculateUsingPricingRules;
 use AppBundle\Integration\Rdc\Api\RdcServiceFacade;
@@ -17,6 +20,7 @@ use AppBundle\Utils\AreaFilterTarget;
 use AppBundle\Utils\PostalCodeFilter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RdcServiceRequestProcessor
 {
@@ -27,6 +31,8 @@ class RdcServiceRequestProcessor
         private readonly RdcServiceRequestMapper $mapper,
         private readonly ZoneResolver $zoneResolver,
         private readonly LoggerInterface $logger,
+        private readonly CreateIncident $createIncident,
+        private readonly TranslatorInterface $translator,
         private readonly array $rdcConnections = [],
     ) {}
 
@@ -150,6 +156,14 @@ class RdcServiceRequestProcessor
     private function createDelivery(Delivery $delivery, RdcApiServiceRequest $apiRequest): void
     {
         $this->entityManager->persist($delivery);
+
+        // Saved with the delivery: automatic sending to a subcontractor starts
+        // as soon as it is, and an address to review prevents it
+        $addressReviews = $this->addressReviews($delivery);
+        foreach ($addressReviews as $incident) {
+            $this->entityManager->persist($incident);
+        }
+
         $this->deliveryOrderManager->createOrder($delivery, [
             'pricingStrategy' => new CalculateUsingPricingRules(),
             'persist' => true,
@@ -161,6 +175,40 @@ class RdcServiceRequestProcessor
             'order_number' => $delivery->getOrder()?->getNumber(),
             'lo_uri' => $apiRequest->getUri(),
         ]);
+
+        foreach ($addressReviews as $incident) {
+            ($this->createIncident)($incident, null);
+        }
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @return Incident[]
+     */
+    private function addressReviews(Delivery $delivery): array
+    {
+        $incidents = [];
+        foreach ($delivery->getTasks() as $task) {
+            $address = $task->getAddress();
+            if (is_null($address) || !$this->mapper->isNotFound($address)) {
+                continue;
+            }
+
+            $parameters = ['%address%' => $address->getStreetAddress()];
+
+            $incident = new Incident();
+            $incident->setTask($task);
+            $incident->setFailureReasonCode(Incident::ADDRESS_REVIEW_NEEDED);
+            $incident->setPriority(Incident::PRIORITY_HIGH);
+            $incident->setTitle($this->translator->trans('rdc.incident.address_review', $parameters));
+            $incident->setDescription($this->translator->trans('rdc.incident.address_not_found', $parameters));
+            // Read by the form that fixes the address, as for the EDI imports
+            $incident->setMetadata([['transporter_address' => $address->getStreetAddress()]]);
+
+            $incidents[] = $incident;
+        }
+
+        return $incidents;
     }
 
     // Several instances can receive the same service requests, each one only
@@ -206,8 +254,8 @@ class RdcServiceRequestProcessor
             return false;
         }
 
-        $pickup = $delivery->getPickup()->getAddress();
-        $dropoff = $delivery->getDropoff()->getAddress();
+        $pickup = $this->withKnownPosition($delivery->getPickup()->getAddress());
+        $dropoff = $this->withKnownPosition($delivery->getDropoff()->getAddress());
 
         $keeps = (new AreaFilter($postalCodeFilter, $zones, $target))->keeps($pickup, $dropoff);
 
@@ -232,5 +280,19 @@ class RdcServiceRequestProcessor
         }
 
         return $keeps;
+    }
+
+    // The placeholder coordinates of an address that wasn't found would put it
+    // in the zones of every instance: only its postal code counts
+    private function withKnownPosition(?Address $address): ?Address
+    {
+        if (is_null($address) || !$this->mapper->isNotFound($address)) {
+            return $address;
+        }
+
+        $withoutPosition = new Address();
+        $withoutPosition->setPostalCode($address->getPostalCode());
+
+        return $withoutPosition;
     }
 }

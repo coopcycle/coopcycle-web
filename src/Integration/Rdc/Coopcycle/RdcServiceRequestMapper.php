@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AppBundle\Integration\Rdc\Coopcycle;
 
 use AppBundle\Entity\Address;
+use AppBundle\Entity\Base\GeoCoordinates;
 use AppBundle\Entity\Delivery;
 use AppBundle\Entity\Store;
 use AppBundle\Entity\Task;
@@ -16,6 +17,7 @@ use AppBundle\Integration\Rdc\DTO\TimeSlot;
 use AppBundle\Service\DeliveryManager;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\PackageMappingResolver;
+use AppBundle\Service\SettingsManager;
 use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use libphonenumber\PhoneNumberUtil;
@@ -26,6 +28,9 @@ use DateTime;
 
 class RdcServiceRequestMapper
 {
+    // The addresses the geocoder couldn't find, left at the position of the instance
+    private \WeakMap $notFound;
+
     public function __construct(
         private DeliveryManager $deliveryManager,
         private Geocoder $geocoder,
@@ -33,8 +38,20 @@ class RdcServiceRequestMapper
         private LoggerInterface $logger,
         private PackageMappingResolver $packageMappingResolver,
         private TranslatorInterface $translator,
+        private SettingsManager $settingsManager,
         private array $rdcConnections = [],
-    ) {}
+    ) {
+        $this->notFound = new \WeakMap();
+    }
+
+    /**
+     * Whether the coordinates of the address are only a placeholder: a
+     * dispatcher has to review it.
+     */
+    public function isNotFound(Address $address): bool
+    {
+        return isset($this->notFound[$address]);
+    }
 
     public function mapToDelivery(
         RdcApiServiceRequest $apiRequest,
@@ -186,6 +203,11 @@ class RdcServiceRequestMapper
         $geocoded = $this->geocoder->geocode($streetAddress);
         if ($geocoded !== null && $geocoded->getGeo() !== null) {
             $entityAddress->setGeo($geocoded->getGeo());
+        } else {
+            // An address can't be saved, nor a route computed, without coordinates
+            [$latitude, $longitude] = explode(',', (string) $this->settingsManager->get('latlng'));
+            $entityAddress->setGeo(new GeoCoordinates($latitude, $longitude));
+            $this->notFound[$entityAddress] = true;
         }
 
         // Some providers send the address as one line, with no postal code apart
