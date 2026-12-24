@@ -16,8 +16,8 @@ use Doctrine\Common\Collections\Collection;
  * Sends a delivery to the subcontractor automatically when every criterion
  * that is set matches. An empty criterion matches everything.
  *
- * Zones and postal codes must match every dropoff, weekdays every day
- * a task starts or ends on, so a rule never sends a delivery that is
+ * Zones and postal codes must match every dropoff, pickup postal codes every
+ * pickup, weekdays every day a task starts or ends on, so a rule never sends a delivery that is
  * partly outside of what was agreed with the subcontractor.
  */
 class SubcontractorRule
@@ -40,6 +40,11 @@ class SubcontractorRule
      * @var string[]
      */
     private array $postalCodes = [];
+
+    /**
+     * @var string[]
+     */
+    private array $pickupPostalCodes = [];
 
     /**
      * ISO-8601 days of the week (1 = Monday) the rule applies on.
@@ -126,6 +131,24 @@ class SubcontractorRule
     }
 
     /**
+     * @return string[]
+     */
+    public function getPickupPostalCodes(): array
+    {
+        return $this->pickupPostalCodes;
+    }
+
+    /**
+     * @param string[] $pickupPostalCodes
+     */
+    public function setPickupPostalCodes(array $pickupPostalCodes): self
+    {
+        $this->pickupPostalCodes = $pickupPostalCodes;
+
+        return $this;
+    }
+
+    /**
      * @return int[]
      */
     public function getWeekdays(): array
@@ -146,6 +169,7 @@ class SubcontractorRule
     public function matches(Delivery $delivery): bool
     {
         return $this->matchesStore($delivery)
+            && $this->matchesPickups(...array_filter($delivery->getTasks(), fn(Task $task) => $task->isPickup()))
             && $this->matchesDropoffs(...array_filter($delivery->getTasks(), fn(Task $task) => $task->isDropoff()))
             && $this->matchesWeekdays(...$delivery->getTasks());
     }
@@ -157,6 +181,22 @@ class SubcontractorRule
         }
 
         return null !== $delivery->getStore() && $this->stores->contains($delivery->getStore());
+    }
+
+    private function matchesPickups(Task ...$pickups): bool
+    {
+        $postalCodes = new PostalCodeFilter($this->pickupPostalCodes);
+        if (!$postalCodes->isEnabled()) {
+            return true;
+        }
+
+        foreach ($pickups as $pickup) {
+            if (!$postalCodes->matches($pickup->getAddress()->getPostalCode())) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function matchesDropoffs(Task ...$dropoffs): bool

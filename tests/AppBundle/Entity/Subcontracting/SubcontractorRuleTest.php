@@ -48,6 +48,17 @@ class SubcontractorRuleTest extends TestCase
         $this->assertTrue($rule->matches($this->createDelivery(pickupPostalCode: '93100')));
     }
 
+    public function testThePickupMustHaveAPickupPostalCodeOfTheRule(): void
+    {
+        $rule = (new SubcontractorRule())->setPostalCodes(['75'])->setPickupPostalCodes(['75', '93100']);
+
+        $this->assertTrue($rule->matches($this->createDelivery(pickupPostalCode: '75010')));
+        $this->assertTrue($rule->matches($this->createDelivery(pickupPostalCode: '93100')));
+        $this->assertFalse($rule->matches($this->createDelivery(pickupPostalCode: '69003')));
+        // The dropoffs are still checked on their own
+        $this->assertFalse($rule->matches($this->createDelivery(dropoffs: [['93100', [48.86, 2.44]]])));
+    }
+
     public function testEveryDropoffMustBeInAZoneOfTheRule(): void
     {
         $zone = new Zone();

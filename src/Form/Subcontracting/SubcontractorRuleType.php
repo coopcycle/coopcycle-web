@@ -38,6 +38,10 @@ class SubcontractorRuleType extends AbstractType
             ->add('postalCodes', PostalCodesType::class, [
                 'label' => 'form.subcontracting.rule.postal_codes.label',
             ])
+            ->add('pickupPostalCodes', PostalCodesType::class, [
+                'label' => 'form.subcontracting.rule.pickup_postal_codes.label',
+                'help' => 'form.subcontracting.rule.pickup_postal_codes.help',
+            ])
             ->add('weekdays', WeekdaysType::class, [
                 'label' => 'form.subcontracting.rule.weekdays.label',
                 'help' => 'form.subcontracting.rule.weekdays.help',

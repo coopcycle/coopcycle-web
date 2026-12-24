@@ -2624,7 +2624,9 @@ form.subcontracting.subcontractor.rules.label: Envoi automatique
 form.subcontracting.subcontractor.rules.help: "Une livraison est confiée automatiquement à cette coopérative quand elle correspond à l'une de ces règles. Dans une règle, chaque critère rempli doit correspondre. Sans règle, les livraisons ne sont confiées qu'à la main, depuis le tableau de dispatch."
 form.subcontracting.rule.stores.label: Boutiques
 form.subcontracting.rule.zones.label: Zones
-form.subcontracting.rule.postal_codes.label: Codes postaux
+form.subcontracting.rule.postal_codes.label: "Codes postaux des livraisons"
+form.subcontracting.rule.pickup_postal_codes.label: "Codes postaux du retrait"
+form.subcontracting.rule.pickup_postal_codes.help: "Le code postal du retrait doit commencer par l'un de ceux-ci. Utile quand la coopérative ne peut pas aller chercher les colis loin de chez elle. Laissez vide si le retrait peut être n'importe où."
 form.subcontracting.rule.weekdays.label: Jours
 form.subcontracting.rule.stores.help: "Les livraisons commandées par l'une de ces boutiques. Maintenez Ctrl (Cmd sur Mac) pour en choisir plusieurs, ou pour en retirer une. Laissez vide pour toutes les boutiques."
 form.subcontracting.rule.zones.help: "Chaque livraison doit être dans l'une de ces zones. Maintenez Ctrl (Cmd sur Mac) pour en choisir plusieurs, ou pour en retirer une. Laissez vide pour partout."

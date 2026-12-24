@@ -2678,7 +2678,9 @@ form.subcontracting.subcontractor.rules.label: Automatic sending
 form.subcontracting.subcontractor.rules.help: "A delivery is sent to this coop automatically when it matches one of these rules. Within a rule, every criterion you fill in has to match. Without rules, deliveries are only sent by hand from the dispatch board."
 form.subcontracting.rule.stores.label: Stores
 form.subcontracting.rule.zones.label: Zones
-form.subcontracting.rule.postal_codes.label: Postal codes
+form.subcontracting.rule.postal_codes.label: "Postal codes of the dropoffs"
+form.subcontracting.rule.pickup_postal_codes.label: "Postal codes of the pickup"
+form.subcontracting.rule.pickup_postal_codes.help: "The pickup has to have a postal code starting with one of these. Useful when the coop can't collect parcels far from its city. Leave empty if the pickup can be anywhere."
 form.subcontracting.rule.weekdays.label: Days
 form.subcontracting.rule.stores.help: "Deliveries ordered by one of these stores. Hold Ctrl (Cmd on a Mac) to choose several, or to remove one. Leave empty for every store."
 form.subcontracting.rule.zones.help: "Every dropoff has to be in one of these zones. Hold Ctrl (Cmd on a Mac) to choose several, or to remove one. Leave empty for everywhere."

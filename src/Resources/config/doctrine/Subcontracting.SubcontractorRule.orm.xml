@@ -5,6 +5,7 @@
       <generator strategy="IDENTITY"/>
     </id>
     <field name="postalCodes" type="json" column="postal_codes"/>
+    <field name="pickupPostalCodes" type="json" column="pickup_postal_codes"/>
     <field name="weekdays" type="json" column="weekdays"/>
     <many-to-one field="subcontractor" target-entity="AppBundle\Entity\Subcontracting\Subcontractor" inversed-by="rules">
       <join-columns>
