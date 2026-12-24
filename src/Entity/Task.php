@@ -916,7 +916,7 @@ class Task implements TaggableInterface, OrganizationAwareInterface, PackagesAwa
     /**
      * When what we are recording on this task really happened, null for "now".
      *
-     * Not stored: it is set while applying what a subcontractor tells us, some
+     * Not stored: it is only set while applying what a subcontractor tells us, some
      * time after its courier did it, so our history and our reports to
      * transporters and RDC carry the time of the delivery, not of the message.
      */

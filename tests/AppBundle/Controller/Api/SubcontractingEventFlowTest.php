@@ -24,6 +24,7 @@ use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
@@ -130,6 +131,31 @@ class SubcontractingEventFlowTest extends KernelTestCase
         $this->assertCount(1, $reported);
         $this->assertSame($dropoff->getIncidents()->first()->getId(), $reported[0]->getData()['incident_id']);
         $this->assertTrue($dropoff->containsEventWithName('task:failed'));
+    }
+
+    public function testTheTimeOfTheSubcontractorIsOnlyForItsEvent(): void
+    {
+        $subcontract = $this->createAcceptedSubcontract();
+        $pickup = $subcontract->getDelivery()->getPickup();
+
+        $this->receive($subcontract, 'task.done', $pickup);
+
+        // The history is written after the event is applied: it still had the time
+        $this->assertEquals(new \DateTime('2026-12-07T11:42:00+01:00'), $pickup->getLastEvent('task:done')->getCreatedAt());
+        $this->assertNull($pickup->getHappenedAt());
+    }
+
+    public function testTheTimeOfAnEventThatComesTooEarlyIsForgotten(): void
+    {
+        $subcontract = $this->createAcceptedSubcontract();
+        $dropoff = $subcontract->getDelivery()->getDropoff();
+
+        try {
+            $this->receive($subcontract, 'task.done', $dropoff);
+            $this->fail('The pickup is not done yet');
+        } catch (HandlerFailedException) {
+            $this->assertNull($dropoff->getHappenedAt());
+        }
     }
 
     public function testAnEventSentTwiceIsStoredOnce(): void

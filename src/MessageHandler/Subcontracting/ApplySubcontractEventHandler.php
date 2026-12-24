@@ -63,22 +63,35 @@ class ApplySubcontractEventHandler
             $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();
+            $this->forgetTime($event);
 
             throw $e;
         }
 
         $this->eventBus->dispatch(
-            (new Envelope(new SubcontractEventApplied()))->with(new DispatchAfterCurrentBusStamp())
+            (new Envelope(new SubcontractEventApplied($event)))->with(new DispatchAfterCurrentBusStamp())
         );
     }
 
     /**
      * The events of the tasks and the orders are only handled after the message
-     * that caused them. They write the history, and nothing saves it after us.
+     * that caused them. They write the history, with the time it happened at the
+     * subcontractor's, and nothing saves it after us.
      */
     #[AsMessageHandler]
     public function saveHistory(SubcontractEventApplied $message): void
     {
         $this->entityManager->flush();
+        $this->forgetTime($message->getEvent());
+    }
+
+    /**
+     * What is recorded next on these tasks is not about this event.
+     */
+    private function forgetTime(SubcontractEvent $event): void
+    {
+        foreach ($event->getSubcontract()->getTasks() as $task) {
+            $task->setHappenedAt(null);
+        }
     }
 }
