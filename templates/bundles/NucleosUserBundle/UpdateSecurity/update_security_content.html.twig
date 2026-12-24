@@ -2,7 +2,7 @@
 
 {% form_theme form 'bootstrap_3_layout.html.twig' %}
 
-{{ form_start(form, { 'action': path('nucleos_user_change_password'), 'attr': { 'class': 'fos_user_change_password' } }) }}
+{{ form_start(form, { 'action': path('nucleos_user_update_security'), 'attr': { 'class': 'nucleos_user_update_security' } }) }}
   <div class="form-section">
     <div class="header rounded-top">
       <h5>{{ 'profile.password.change'|trans({}, 'messages') }}</h5>

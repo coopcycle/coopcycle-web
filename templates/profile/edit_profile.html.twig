@@ -8,7 +8,7 @@
       <div class="flex justify-between items-center">
         <h2 class="font-bold text-lg mb-4">{{ 'registration.step.personal'|trans }}</h2>
         <div>
-          <a class="btn btn-primary btn-link" href="{{ path('nucleos_user_change_password') }}">{% trans %}profile.password.change{% endtrans %}</a>
+          <a class="btn btn-primary btn-link" href="{{ path('nucleos_user_update_security') }}">{% trans %}profile.password.change{% endtrans %}</a>
           {% if form.loopeatDisconnect is defined %}
           {{ form_widget(form.loopeatDisconnect, { attr: { class: 'btn-primary btn-sm' } }) }}
           {% endif %}

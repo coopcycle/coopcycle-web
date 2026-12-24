@@ -10,7 +10,7 @@ use AppBundle\Service\Referral\ReferralManager;
 use AppBundle\Sylius\Customer\CustomerInterface;
 use Nucleos\ProfileBundle\Form\Type\RegistrationFormType;
 use Nucleos\ProfileBundle\Mailer\RegistrationMailer;
-use Nucleos\UserBundle\Model\UserManager as UserManagerInterface;
+use AppBundle\Security\UserManager as UserManagerInterface;
 use Nucleos\UserBundle\Util\TokenGenerator as TokenGeneratorInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\AuthenticationSuccessEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Events;
@@ -92,7 +92,7 @@ class Register
 
         $user = $form->getData();
 
-        $this->userManager->updateCanonicalFields($user);
+        $this->userManager->updateCustomerEmailCanonical($user);
 
         // A guest who previously ordered has a sylius_customer row but no user account.
         // Reuse it instead of inserting a duplicate that would violate the email unique constraint.
