@@ -95,7 +95,10 @@ class ImportFromPoint {
         $task = new Task();
         $task->setType($taskType);
         $task->setAddress($address);
-        $task->setComments($point->getComments());
+        $task->setComments(implode("\n", array_filter([
+            $this->dangerousGoodsWarning($point),
+            $point->getComments(),
+        ])));
         $task->setMetadata('imported_from', $imported_from);
         $task->setMetadata('barcode', $point->getId());
         if (!is_null($edi)) {
@@ -129,6 +132,34 @@ class ImportFromPoint {
         }
 
         return $task;
+    }
+
+    /**
+     * For the comments of the tasks: whoever carries the goods has to know, a
+     * coop we subcontract them to included.
+     */
+    public function dangerousGoodsWarning(Point $point): ?string
+    {
+        $lines = [];
+        foreach ($point->getGoods() as $goods) {
+            $dangerousGoods = $goods->getDangerousGoods();
+            if (is_null($dangerousGoods)) {
+                continue;
+            }
+
+            $unNumber = $dangerousGoods->getUnNumber();
+            $details = array_filter([
+                empty($unNumber) ? null : sprintf('UN %s', $unNumber),
+                $dangerousGoods->getOfficialName() ?? $goods->getDescription(),
+                $dangerousGoods->getClass(),
+                $dangerousGoods->getPackingGroup(),
+            ]);
+
+            $warning = sprintf('⚠️ %s', $this->translator->trans('task.dangerous_goods'));
+            $lines[] = empty($details) ? $warning : sprintf('%s: %s', $warning, implode(', ', $details));
+        }
+
+        return empty($lines) ? null : implode("\n", array_unique($lines));
     }
 
     public function buildScontr2PickupTask(

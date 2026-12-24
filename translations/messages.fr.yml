@@ -2647,6 +2647,7 @@ subcontracting.section.closings: Fermetures
 subcontracting.section.closings.help: Les demandes pour ces jours sont refusées automatiquement.
 subcontracting.incident.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Indiquez son prix, puis envoyez-la à nouveau."
 subcontracting.incident.failed: "Le retrait ou la livraison a échoué"
+task.dangerous_goods: "Marchandises dangereuses"
 rdc.incident.cancellation_refused: "Annulée par le client, mais toujours en cours de livraison"
 subcontracting.returned.rejected: "%subcontractor% a refusé la livraison %delivery% : %reason%. Ses tâches sont de nouveau à assigner."
 subcontracting.returned.released: "%subcontractor% a rendu la livraison %delivery% : %reason%. Ses tâches sont de nouveau à assigner."

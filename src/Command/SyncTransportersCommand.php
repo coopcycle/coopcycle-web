@@ -528,6 +528,7 @@ class SyncTransportersCommand extends Command {
         // PICKUP SETUP
         $pickup = $this->importFromPoint
             ->buildScontr2PickupTask($this->HQAddress->clone(), $edi);
+        $pickup->setComments($this->importFromPoint->dangerousGoodsWarning($point));
 
         // DROPOFF SETUP
         $dropoff = $this->importFromPoint->import($point, $edi);
@@ -621,6 +622,7 @@ class SyncTransportersCommand extends Command {
         // DROPOFF SETUP
         $dropoff = $this->importFromPoint
             ->buildPickup2DropoffTask($this->HQAddress->clone(), $edi);
+        $dropoff->setComments($this->importFromPoint->dangerousGoodsWarning($point));
 
         $pickup->setNext($dropoff);
         $dropoff->setPrevious($pickup);

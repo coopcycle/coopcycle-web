@@ -14,6 +14,8 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;
 use Symfony\Component\Translation\IdentityTranslator;
+use Transporter\DTO\DangerousGoods;
+use Transporter\DTO\Goods;
 use Transporter\DTO\Point;
 use Transporter\Enum\NameAndAddressType;
 use Transporter\Enum\TransporterName;
@@ -133,6 +135,25 @@ class ImportFromPointTest extends TestCase
             'transporter_address' => '7 RUE DES FONTAINES LORIENT 56100',
             'geocoded_address' => '7 Rue des Fontaines, 75019 Paris',
         ]], $incident->getMetadata());
+    }
+
+    public function testDangerousGoodsAreWrittenInTheComments(): void
+    {
+        $this->geocodeTo($this->address('7 Rue des Fontaines, 56100 Lorient', 47.75, -3.37));
+
+        $point = $this->point();
+        $this->assertNull($this->import->dangerousGoodsWarning($point));
+
+        $goods = new \ReflectionProperty($point, 'goods');
+        $goods->setValue($point, [
+            new Goods('DIVERS'),
+            new Goods('AEROSOLS', new DangerousGoods('ADR', '2.1', '1950', '2')),
+        ]);
+
+        $this->assertStringStartsWith(
+            '⚠️ task.dangerous_goods: UN 1950, AEROSOLS, 2.1, 2',
+            $this->import->import($point)->getComments()
+        );
     }
 
     public function testNoResultIsReportedAsIncident(): void

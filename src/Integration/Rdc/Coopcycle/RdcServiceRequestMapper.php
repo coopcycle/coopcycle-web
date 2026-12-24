@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use libphonenumber\PhoneNumberUtil;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use DateTimeInterface;
 use DateTime;
 
@@ -31,6 +32,7 @@ class RdcServiceRequestMapper
         private PhoneNumberUtil $phoneUtil,
         private LoggerInterface $logger,
         private PackageMappingResolver $packageMappingResolver,
+        private TranslatorInterface $translator,
         private array $rdcConnections = [],
     ) {}
 
@@ -94,10 +96,16 @@ class RdcServiceRequestMapper
 
         // The label number is printed on the parcel: riders look for it.
         $reference = is_null($externalRef) ? null : sprintf('🏷️ Reference: %s', $externalRef);
+        // Whoever carries it has to know, a coop we subcontract it to included:
+        // the comments are sent with the tasks.
+        $dangerousGoods = $apiRequest->isDangerous
+            ? sprintf('⚠️ %s', $this->translator->trans('task.dangerous_goods'))
+            : null;
         // The special characteristics describe the goods: both tasks need them.
         $characteristics = $this->buildCommentsFromSpecialCharacteristics($apiRequest->specialCharacteristics);
 
         $pickupComments = $this->joinComments([
+            $dangerousGoods,
             $reference,
             $characteristics,
             $this->buildCommentsFromSpecialInstructions($apiRequest->getPickupSpecialInstructions()),
@@ -108,6 +116,7 @@ class RdcServiceRequestMapper
 
         // Instructions on the service request itself apply to the dropoff
         $dropoffComments = $this->joinComments([
+            $dangerousGoods,
             $reference,
             $characteristics,
             $this->buildCommentsFromSpecialInstructions($apiRequest->specialInstructions),

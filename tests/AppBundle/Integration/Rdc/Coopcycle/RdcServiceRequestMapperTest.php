@@ -8,12 +8,14 @@ use AppBundle\Entity\Task;
 use AppBundle\Integration\Rdc\Coopcycle\RdcServiceRequestMapper;
 use AppBundle\Integration\Rdc\DTO\TimeSlot;
 use AppBundle\Service\DeliveryManager;
+use AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest;
 use AppBundle\Service\Geocoder;
 use AppBundle\Service\PackageMappingResolver;
 use Carbon\Carbon;
 use libphonenumber\PhoneNumberFormat;
 use libphonenumber\PhoneNumberUtil;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;
@@ -826,6 +828,7 @@ class RdcServiceRequestMapperTest extends TestCase
             $this->prophesize(PhoneNumberUtil::class)->reveal(),
             new NullLogger(),
             $this->prophesize(PackageMappingResolver::class)->reveal(),
+            new IdentityTranslator(),
         );
 
         $delivery = $mapper->mapToDelivery($apiRequest, new Store());
@@ -856,6 +859,20 @@ class RdcServiceRequestMapperTest extends TestCase
         $this->assertSame('Doe', $delivery->getDropoff()->getAddress()->getContactName());
     }
 
+    public function testMapToDeliveryWarnsAboutDangerousGoodsOnBothTasks(): void
+    {
+        $payload = json_decode(self::SHIPPER_SERVICE_REQUEST_SAMPLE, true, flags: JSON_THROW_ON_ERROR);
+        $safe = $this->mapperWithPackages([])->mapToDelivery(RdcApiServiceRequest::parse($payload), new Store());
+        $dangerous = $this->mapperWithPackages([])
+            ->mapToDelivery(RdcApiServiceRequest::parse(['isDangerous' => true] + $payload), new Store());
+
+        foreach ([$dangerous->getPickup(), $dangerous->getDropoff()] as $task) {
+            $this->assertStringStartsWith("⚠️ task.dangerous_goods\n", $task->getComments());
+        }
+        $this->assertStringNotContainsString('dangerous', $safe->getPickup()->getComments());
+        $this->assertStringNotContainsString('dangerous', $safe->getDropoff()->getComments());
+    }
+
     public function testMapToDeliveryMapsShipperPayload(): void
     {
         $apiRequest = \AppBundle\Integration\Rdc\DTO\RdcApiServiceRequest::parse(
@@ -874,6 +891,7 @@ class RdcServiceRequestMapperTest extends TestCase
             $phoneUtil,
             new NullLogger(),
             $this->prophesize(PackageMappingResolver::class)->reveal(),
+            new IdentityTranslator(),
         );
 
         $delivery = $mapper->mapToDelivery($apiRequest, new \AppBundle\Entity\Store());
@@ -1024,6 +1042,7 @@ class RdcServiceRequestMapperTest extends TestCase
             $this->prophesize(PhoneNumberUtil::class)->reveal(),
             new NullLogger(),
             $resolver->reveal(),
+            new IdentityTranslator(),
             [self::CONNECTION => ['packageMapping' => $mapping]],
         );
     }
