@@ -174,6 +174,14 @@ class DeliveryRetrier
     }
 
     /**
+     * Whether it does again a delivery that failed at a subcontractor's
+     */
+    public static function isRetry(Delivery $delivery): bool
+    {
+        return isset($delivery->getMetadata()[self::RETRY_OF_METADATA]);
+    }
+
+    /**
      * The id of the last delivery doing this one again, if any
      */
     public static function getRetryId(Delivery $delivery): ?int

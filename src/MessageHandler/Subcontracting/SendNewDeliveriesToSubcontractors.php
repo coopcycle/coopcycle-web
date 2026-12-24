@@ -9,6 +9,7 @@ use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractorRule;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
 use AppBundle\Service\Subcontracting\Exception\UnpricedDeliveryException;
 use AppBundle\Service\Subcontracting\SubcontractSender;
@@ -22,6 +23,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * matches them. Listening to the creation messages, like the Cyke handler,
  * covers every entry point: dispatch, store form and API, imports, recurrences,
  * and deliveries we accepted from a contractor, which then go further down the chain.
+ *
+ * A delivery done again after failing at a subcontractor's waits for a
+ * dispatcher to choose who does it.
  *
  * A delivery that can't be sent stays with us: it is logged, and an unpriced
  * delivery gets an incident from the sender.
@@ -70,6 +74,11 @@ class SendNewDeliveriesToSubcontractors
         $deliveries = $this->entityManager->getRepository(Delivery::class)->findBy(['id' => $deliveryIds]);
 
         foreach ($deliveries as $delivery) {
+            // Who is best placed depends on why it failed, and where the parcels are
+            if (DeliveryRetrier::isRetry($delivery)) {
+                continue;
+            }
+
             $subcontractor = $this->findSubcontractor($delivery, $subcontractors);
 
             if (null !== $subcontractor) {

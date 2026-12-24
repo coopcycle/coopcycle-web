@@ -25,8 +25,6 @@ final class RdcServiceIds
 
     private static function getInherited(Delivery $delivery, string $key): ?string
     {
-        $metadata = $delivery->getMetadata();
-
-        return isset($metadata[DeliveryRetrier::RETRY_OF_METADATA]) ? $metadata['rdc'][$key] ?? null : null;
+        return DeliveryRetrier::isRetry($delivery) ? $delivery->getMetadata()['rdc'][$key] ?? null : null;
     }
 }

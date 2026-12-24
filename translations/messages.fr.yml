@@ -2658,7 +2658,7 @@ subcontracting.send.error.already_handed_over: "Cette livraison est déjà envoy
 subcontracting.send.error.started: "Seule une livraison dont toutes les tâches sont non assignées et à faire peut être envoyée."
 subcontracting.send.error.address_review: "Cette livraison a une adresse à vérifier : corrigez-la et fermez l'incident d'abord, elle ne pourra plus être modifiée une fois envoyée."
 subcontracting.send.error.unpriced: "Non envoyée à %subcontractor% : la livraison n'a pas de prix. Un incident a été ouvert sur son retrait."
-form.delivery.retry_disclaimer: "Vous refaites la commande %number%, qui a échoué chez une coopérative partenaire. Vérifiez les dates, l'endroit où sont les colis, et le prix : la première commande reste facturée au client."
+form.delivery.retry_disclaimer: "Vous refaites la commande %number%, qui a échoué chez une coopérative partenaire. Vérifiez les dates, l'endroit où sont les colis, et le prix : la première commande reste facturée au client. La nouvelle livraison ne sera pas envoyée automatiquement à une coopérative partenaire : choisissez qui la fait depuis le tableau de dispatch."
 subcontracting.retry.error.already_retried: "Cette livraison a déjà été refaite."
 subcontracting.retry.error.done_for_contractor: "Cette livraison est faite pour une coopérative partenaire, qui sait qu'elle a échoué : c'est à elle de décider de la suite."
 subcontracting.retry.error.not_failed: "Seule une livraison qui a échoué chez une coopérative partenaire peut être refaite ainsi."

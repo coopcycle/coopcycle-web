@@ -12,6 +12,7 @@ use AppBundle\Entity\Subcontracting\SubcontractorRule;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
 use AppBundle\MessageHandler\Subcontracting\SendNewDeliveriesToSubcontractors;
+use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
 use AppBundle\Service\Subcontracting\Exception\UnpricedDeliveryException;
 use AppBundle\Service\Subcontracting\SubcontractSender;
@@ -83,6 +84,17 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
         $this->sender->send($delivery, $coopC, Argument::any())->shouldNotBeCalled();
 
         $this->createHandler([$coopB, $coopC], [$delivery])->onDeliveryCreated(new DeliveryCreated($delivery));
+    }
+
+    public function testLeavesADeliveryDoneAgainToADispatcher(): void
+    {
+        $subcontractor = $this->createSubcontractor('Coop B', $this->store);
+        $retry = $this->createDelivery(2, $this->store);
+        $retry->setMetadata(DeliveryRetrier::RETRY_OF_METADATA, 1);
+
+        $this->sender->send(Argument::cetera())->shouldNotBeCalled();
+
+        $this->createHandler([$subcontractor], [$retry])->onDeliveryCreated(new DeliveryCreated($retry));
     }
 
     public function testSkipsSubcontractorsWithoutRules(): void
