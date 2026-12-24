@@ -37,7 +37,7 @@ class MarkAsFailedHandler
             throw new PreviousTaskNotCompletedException('Previous task must be completed first');
         }
 
-        if (!is_null($command->getReason())) {
+        if (!is_null($command->getReason()) && !$command->isIncidentReported()) {
             $event = new Event\TaskIncidentReported($task, $command->getReason(), $command->getNotes());
             $this->eventBus->dispatch(
                 (new Envelope($event))->with(new DispatchAfterCurrentBusStamp())

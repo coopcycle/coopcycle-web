@@ -59,9 +59,9 @@ class TaskManager
         $this->commandBus->dispatch(new RemoveFromGroup($task));
     }
 
-    public function markAsFailed(Task $task, $notes = null, $contactName = null, $reason = null)
+    public function markAsFailed(Task $task, $notes = null, $contactName = null, $reason = null, bool $incidentReported = false)
     {
-        $this->commandBus->dispatch(new MarkAsFailed($task, $notes, $contactName, $reason));
+        $this->commandBus->dispatch(new MarkAsFailed($task, $notes, $contactName, $reason, $incidentReported));
     }
 
     public function start(Task $task)

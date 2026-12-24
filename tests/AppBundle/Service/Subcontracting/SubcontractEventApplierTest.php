@@ -297,7 +297,7 @@ class SubcontractEventApplierTest extends TestCase
 
         $this->apply('task.failed', ['ref' => self::DROPOFF_REF, 'failureReasonCode' => 'CUSTOMER_ABSENT', 'notes' => '']);
 
-        $this->taskManager->markAsFailed($this->delivery->getDropoff(), null, null, 'CUSTOMER_ABSENT')->shouldHaveBeenCalledOnce();
+        $this->taskManager->markAsFailed($this->delivery->getDropoff(), null, null, 'CUSTOMER_ABSENT', true)->shouldHaveBeenCalledOnce();
         $this->assertSame(SubcontractState::FAILED, $this->subcontract->getState());
     }
 

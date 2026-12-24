@@ -11,7 +11,10 @@ class MarkAsFailed
     private $reason;
     private $contactName;
 
-    public function __construct(Task $task, $notes = null, $contactName = null, $reason = null)
+    /**
+     * @param bool $incidentReported Whether an incident already tells why, so that it isn't reported again
+     */
+    public function __construct(Task $task, $notes = null, $contactName = null, $reason = null, private bool $incidentReported = false)
     {
         $this->task = $task;
         $this->notes = $notes;
@@ -37,6 +40,11 @@ class MarkAsFailed
     public function getReason(): mixed
     {
         return $this->reason;
+    }
+
+    public function isIncidentReported(): bool
+    {
+        return $this->incidentReported;
     }
 }
 

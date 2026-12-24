@@ -228,7 +228,7 @@ class SubcontractEventApplier
         }
 
         try {
-            $this->taskManager->markAsFailed($task, $notes, null, $reason);
+            $this->taskManager->markAsFailed($task, $notes, null, $reason, incidentReported: true);
         } catch (TaskAlreadyCompletedException|TaskCancelledException $e) {
             $this->ignore($event, $e->getMessage(), $task);
 

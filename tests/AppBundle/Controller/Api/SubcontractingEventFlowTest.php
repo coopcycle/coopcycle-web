@@ -112,6 +112,26 @@ class SubcontractingEventFlowTest extends KernelTestCase
         $this->assertContains('task:failed', $history($delivery->getDropoff()));
     }
 
+    public function testAFailureReportsItsIncidentOnce(): void
+    {
+        $subcontract = $this->createAcceptedSubcontract();
+        $delivery = $subcontract->getDelivery();
+
+        $this->receive($subcontract, 'task.done', $delivery->getPickup());
+        $this->receive($subcontract, 'task.failed', $delivery->getDropoff(), ['notes' => 'Storm', 'failureReasonCode' => 'WEATHER']);
+
+        $this->entityManager->clear();
+        $dropoff = $this->entityManager->find(Subcontract::class, $subcontract->getId())->getDelivery()->getDropoff();
+        $reported = array_values(array_filter(
+            $dropoff->getEvents()->toArray(),
+            fn(TaskEvent $event): bool => 'task:incident-reported' === $event->getName()
+        ));
+
+        $this->assertCount(1, $reported);
+        $this->assertSame($dropoff->getIncidents()->first()->getId(), $reported[0]->getData()['incident_id']);
+        $this->assertTrue($dropoff->containsEventWithName('task:failed'));
+    }
+
     public function testAnEventSentTwiceIsStoredOnce(): void
     {
         $subcontract = $this->createAcceptedSubcontract();
