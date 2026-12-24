@@ -119,7 +119,7 @@ class DeliveryRetrier
 
         $retry->setMetadata(self::RETRY_OF_METADATA, $failed->getId());
 
-        if (empty($retry->getExternalReference())) {
+        if (empty($retry->getExternalReference()) && !empty($failed->getExternalReference())) {
             $retry->setExternalReference($failed->getExternalReference());
         }
 

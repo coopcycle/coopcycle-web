@@ -89,6 +89,16 @@ class DeliveryRetrierTest extends TestCase
         $this->retrier->close($failed, $this->withId($retry, 2));
     }
 
+    public function testNoReferenceIsMadeUp(): void
+    {
+        $failed = $this->failedDelivery([Task::STATUS_DONE, Task::STATUS_FAILED]);
+
+        $retry = $this->retrier->createDraft($failed, new \DateTimeImmutable(self::NOW));
+        $this->retrier->takeOver($failed, $retry);
+
+        $this->assertArrayNotHasKey('external_reference', $retry->getMetadata());
+    }
+
     public function testTheRetryTakesOverWhatTheClientKnows(): void
     {
         $failed = $this->failedDelivery([Task::STATUS_DONE, Task::STATUS_FAILED]);
