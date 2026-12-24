@@ -72,6 +72,27 @@ class NotifyContractorTest extends TestCase
         $handler(new TaskIncidentReported($delivery->getDropoff(), 'NOBODY_HOME', 'Nobody home'));
     }
 
+    public function testWhatOurDispatchersHaveToReviewIsNotSent(): void
+    {
+        $delivery = Delivery::create();
+
+        $repository = $this->prophesize(EntityRepository::class);
+        $repository->findOneBy(['delivery' => $delivery])->willReturn($this->prophesize(SubcontractRequest::class)->reveal());
+
+        $entityManager = $this->prophesize(EntityManagerInterface::class);
+        $entityManager->getRepository(SubcontractRequest::class)->willReturn($repository->reveal());
+
+        $notifier = $this->prophesize(ContractorNotifier::class);
+        $notifier->taskIncident(Argument::cetera())->shouldNotBeCalled();
+
+        $handler = new NotifyContractor($entityManager->reveal(), $notifier->reveal());
+
+        $incident = new Incident();
+        $incident->setFailureReasonCode(Incident::PRICE_REVIEW_NEEDED);
+
+        $handler(new TaskIncidentReported($delivery->getPickup(), Incident::PRICE_REVIEW_NEEDED, null, [], $incident));
+    }
+
     public function testIgnoresOurOwnDeliveries(): void
     {
         $delivery = Delivery::create();

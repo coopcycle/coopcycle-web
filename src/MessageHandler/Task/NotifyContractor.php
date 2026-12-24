@@ -54,11 +54,14 @@ class NotifyContractor
     /**
      * Marking a task as failed with a reason also reports an incident, without
      * any Incident: the reason goes with task.failed instead.
+     *
+     * What our own dispatchers have to review (a price, an address) is not the
+     * contractor's business: it is about our order, not theirs.
      */
     private function notifyIncident(SubcontractRequest $request, TaskIncidentReported $event): void
     {
         $incident = $event->getIncident();
-        if (is_null($incident)) {
+        if (is_null($incident) || $incident->isInternalReview()) {
             return;
         }
 
