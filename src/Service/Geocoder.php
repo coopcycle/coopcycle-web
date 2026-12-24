@@ -47,7 +47,9 @@ class Geocoder
         private readonly RateLimiterStore $geocodeEarthRateLimiterStore,
         private readonly RateLimiterStore $addokRateLimiterStore,
         private readonly bool $autoconfigure = true,
-        private readonly LoggerInterface $logger = new NullLogger()
+        private readonly LoggerInterface $logger = new NullLogger(),
+        // Look everywhere in the country rather than around the instance's position
+        private readonly bool $wholeCountry = false,
     )
     {
     }
@@ -173,7 +175,14 @@ class Geocoder
         $query = GeocodeQuery::create($value);
 
         $latlng = $this->settingsManager->get('latlng');
-        if ($latlng) {
+        if ($this->wholeCountry) {
+            $query = $query
+                // For OpenCage
+                ->withData('countrycode', $this->country)
+                // For Google
+                ->withData('components', ['country' => strtoupper($this->country)])
+                ->withLocale($this->locale);
+        } elseif ($latlng) {
             // The value of the bounds parameter should be specified as two coordinate points
             // forming the south-west and north-east corners of a bounding box (min lon, min lat, max lon, max lat).
             // @see https://opencagedata.com/api#forward-opt

@@ -109,6 +109,42 @@ class GeocoderTest extends TestCase
         $this->assertEquals($expected, $address->getStreetAddress());
     }
 
+    public function testLooksAroundTheInstance(): void
+    {
+        $this->innerGeocoder
+            ->geocodeQuery(Argument::that(fn (GeocodeQuery $query) => null !== $query->getBounds()
+                && '48.856613,2.352222' === $query->getData('proximity')
+                && null === $query->getData('countrycode')))
+            ->shouldBeCalledOnce()
+            ->willReturn(new AddressCollection([]));
+
+        $this->assertNull($this->geocoder->geocode('1 Rue de la République, Lyon'));
+    }
+
+    public function testLooksInTheWholeCountryOnACentralNode(): void
+    {
+        $geocoder = new Geocoder(
+            $this->rateLimiterStore->reveal(),
+            $this->settingsManager->reveal(),
+            '', '',
+            'fr', 'fr',
+            1, $this->rateLimiterStore->reveal(),
+            $this->rateLimiterStore->reveal(),
+            wholeCountry: true,
+        );
+        $geocoder->setGeocoder($this->innerGeocoder->reveal());
+
+        $this->innerGeocoder
+            ->geocodeQuery(Argument::that(fn (GeocodeQuery $query) => null === $query->getBounds()
+                && null === $query->getData('proximity')
+                && 'fr' === $query->getData('countrycode')
+                && ['country' => 'FR'] === $query->getData('components')))
+            ->shouldBeCalledOnce()
+            ->willReturn(new AddressCollection([]));
+
+        $this->assertNull($geocoder->geocode('1 Rue de la République, Lyon'));
+    }
+
     public function blankValueProvider()
     {
         return [

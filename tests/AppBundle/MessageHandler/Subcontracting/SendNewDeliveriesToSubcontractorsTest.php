@@ -11,6 +11,7 @@ use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractorRule;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
+use AppBundle\Message\Subcontracting\CheckDeliveryTaken;
 use AppBundle\MessageHandler\Subcontracting\SendNewDeliveriesToSubcontractors;
 use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
@@ -23,6 +24,8 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Log\NullLogger;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 class SendNewDeliveriesToSubcontractorsTest extends TestCase
 {
@@ -32,6 +35,9 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
     private ObjectProphecy $sender;
 
     private Store $store;
+
+    /** @var CheckDeliveryTaken[] */
+    private array $checks = [];
 
     public function setUp(): void
     {
@@ -141,11 +147,57 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
             ->onDeliveriesCreated(new DeliveriesCreated([$unpriced, $started, $other]));
     }
 
+    public function testACentralNodeSignalsTheDeliveriesThatStay(): void
+    {
+        $subcontractor = $this->createSubcontractor('Coop B', $this->store);
+        $sent = $this->createDelivery(1, $this->store);
+        $noRule = $this->createDelivery(2, new Store());
+        $unpriced = $this->createDelivery(3, $this->store);
+        $toReview = $this->createDelivery(4, $this->store);
+        $retry = $this->createDelivery(5, $this->store);
+        $retry->setMetadata(DeliveryRetrier::RETRY_OF_METADATA, 1);
+
+        $this->sender->send($sent, Argument::cetera())->willReturn($this->prophesize(Subcontract::class)->reveal());
+        $this->sender->send($unpriced, Argument::cetera())->willThrow(new UnpricedDeliveryException('no price'));
+        $this->sender->send($toReview, Argument::cetera())
+            ->willThrow(new SubcontractNotAllowedException(SubcontractNotAllowedException::ADDRESS_REVIEW, 'to review'));
+
+        $deliveries = [$sent, $noRule, $unpriced, $toReview, $retry];
+        $this->createHandler([$subcontractor], $deliveries, centralNode: true)
+            ->onDeliveriesCreated(new DeliveriesCreated($deliveries));
+
+        $this->assertEquals([
+            new CheckDeliveryTaken(2, 'subcontracting.untaken.no_rule'),
+            new CheckDeliveryTaken(3, 'subcontracting.incident.unpriced', ['%subcontractor%' => 'Coop B']),
+            new CheckDeliveryTaken(4, 'subcontracting.send.error.address_review', ['%subcontractor%' => 'Coop B']),
+            new CheckDeliveryTaken(5, 'subcontracting.untaken.retry'),
+        ], $this->checks);
+    }
+
+    public function testACentralNodeWithoutSubcontractorsSignalsEveryDelivery(): void
+    {
+        $delivery = $this->createDelivery(1, $this->store);
+
+        $this->createHandler([], [$delivery], centralNode: true)->onDeliveryCreated(new DeliveryCreated($delivery));
+
+        $this->assertEquals([new CheckDeliveryTaken(1, 'subcontracting.untaken.no_rule')], $this->checks);
+    }
+
+    public function testTheOtherInstancesDoNotSignalTheirOwnDeliveries(): void
+    {
+        $delivery = $this->createDelivery(1, new Store());
+
+        $this->createHandler([$this->createSubcontractor('Coop B', $this->store)], [$delivery])
+            ->onDeliveryCreated(new DeliveryCreated($delivery));
+
+        $this->assertEmpty($this->checks);
+    }
+
     /**
      * @param Subcontractor[] $subcontractors enabled ones, sorted by name
      * @param Delivery[] $deliveries
      */
-    private function createHandler(array $subcontractors, array $deliveries, bool $enabled = true): SendNewDeliveriesToSubcontractors
+    private function createHandler(array $subcontractors, array $deliveries, bool $enabled = true, bool $centralNode = false): SendNewDeliveriesToSubcontractors
     {
         $subcontractorRepository = $this->prophesize(EntityRepository::class);
         $subcontractorRepository->findBy(['enabled' => true], ['name' => 'ASC'])->willReturn($subcontractors);
@@ -160,11 +212,20 @@ class SendNewDeliveriesToSubcontractorsTest extends TestCase
         $entityManager->getRepository(Subcontractor::class)->willReturn($subcontractorRepository->reveal());
         $entityManager->getRepository(Delivery::class)->willReturn($deliveryRepository->reveal());
 
+        $bus = $this->createMock(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(function (object $message): Envelope {
+            $this->checks[] = $message;
+
+            return new Envelope($message);
+        });
+
         return new SendNewDeliveriesToSubcontractors(
             $entityManager->reveal(),
             $this->sender->reveal(),
             new NullLogger(),
+            $bus,
             $enabled,
+            $centralNode,
         );
     }
 

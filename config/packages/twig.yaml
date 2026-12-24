@@ -52,6 +52,7 @@ twig:
         marketing_automation_enabled: '%env(bool:MARKETING_AUTOMATION_ENABLED)%'
         gift_cards_enabled: '%env(bool:GIFT_CARDS_ENABLED)%'
         subcontracting_enabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+        central_node_enabled: '%env(bool:CENTRAL_NODE_ENABLED)%'
         precog_enabled: '%env(bool:PRECOG_ENABLED)%'
         invitation_link_provider: '@AppBundle\Service\InvitationLinkProviderService'
         paygreen_environment: '%env(PAYGREEN_ENVIRONMENT)%'

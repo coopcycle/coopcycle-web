@@ -788,6 +788,7 @@
         "REPORT": "Report",
         "ADMIN_DASHBOARD_REPORT_INCIDENT": "Report an incident",
         "SHOW_CLOSED_INCIDENTS": "Show closed incidents",
+        "INCIDENT_PRESET_SUBCONTRACTOR_NEEDED": "No coop",
         "INCIDENT_PRESET_PRICE_REVIEW_NEEDED": "Price needs review",
         "INCIDENT_PRESET_REFUND_NEEDED": "Refund needed",
         "INCIDENT_PRESET_ADDRESS_REVIEW_NEEDED": "Address needs review",

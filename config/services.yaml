@@ -14,6 +14,8 @@ parameters:
   shift_planning_enabled: '%env(bool:SHIFT_PLANNING_ENABLED)%'
   referral_program_enabled: '%env(bool:REFERRAL_PROGRAM_ENABLED)%'
   apns_default_is_production_env: true
+  # Off unless set: only the instance that dispatches to the other coops turns it on
+  env(CENTRAL_NODE_ENABLED): '0'
   env(COOPCYCLE_PUBLIC_KEY_FILE): "%kernel.project_dir%/var/jwt/public.pem"
   env(COOPCYCLE_PRIVATE_KEY_FILE): "%kernel.project_dir%/var/jwt/private.pem"
   env(APP_PUBLIC_DIR): "%kernel.project_dir%/web"
@@ -423,6 +425,11 @@ services:
   AppBundle\MessageHandler\Subcontracting\SendNewDeliveriesToSubcontractors:
     arguments:
       $subcontractingEnabled: '%env(bool:SUBCONTRACTING_ENABLED)%'
+      $centralNodeEnabled: '%env(bool:CENTRAL_NODE_ENABLED)%'
+
+  AppBundle\MessageHandler\Subcontracting\WatchUntakenDeliveries:
+    arguments:
+      $centralNodeEnabled: '%env(bool:CENTRAL_NODE_ENABLED)%'
 
   AppBundle\Command\ReconcileSubcontractsCommand:
     arguments:
@@ -1193,6 +1200,7 @@ services:
       $autoconfigure: "%env(bool:COOPCYCLE_GEOCODER_AUTOCONF_ENABLED)%"
       $geocodeEarthRateLimiterStore : "@geocode_earth.rate_limiter_store"
       $addokRateLimiterStore: "@addok.rate_limiter_store"
+      $wholeCountry: "%env(bool:CENTRAL_NODE_ENABLED)%"
 
   # needs to be run before TaskSubscriber as it reflects Tour.tasks changes into task.assignedTo attribute
   AppBundle\Doctrine\EventSubscriber\TourSubscriber:
@@ -1306,7 +1314,9 @@ services:
     arguments:
       $shiftPlanningEnabled: '%shift_planning_enabled%'
 
-  AppBundle\Transporter\ImportFromPoint: ~
+  AppBundle\Transporter\ImportFromPoint:
+    arguments:
+      $wholeCountry: '%env(bool:CENTRAL_NODE_ENABLED)%'
   AppBundle\Transporter\ReportFromCC: ~
   AppBundle\Transporter\ImportFailureNotifier: ~
   AppBundle\Transporter\EdifactMessageParser:

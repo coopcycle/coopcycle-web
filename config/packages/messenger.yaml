@@ -138,3 +138,4 @@ framework:
             'AppBundle\Message\Subcontracting\SendSubcontract': async
             'AppBundle\Message\Subcontracting\ExpireSubcontract': async
             'AppBundle\Message\Subcontracting\ApplySubcontractEvent': async
+            'AppBundle\Message\Subcontracting\CheckDeliveryTaken': async

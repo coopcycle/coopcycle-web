@@ -52,6 +52,13 @@ const INCIDENT_PRESETS = [
   },
 ];
 
+// Only a central node opens these incidents
+const CENTRAL_NODE_PRESET = {
+  key: 'subcontractor_needed',
+  label: 'INCIDENT_PRESET_SUBCONTRACTOR_NEEDED',
+  failureReasonCode: ['SUBCONTRACTOR_NEEDED'],
+};
+
 function _showPriority(priority: number) {
   switch (priority) {
     case 1:
@@ -89,8 +96,15 @@ function _statusCtx({
   }
 }
 
-function List() {
+function List({ isCentralNode = false }: { isCentralNode?: boolean }) {
   const { t } = useTranslation();
+  const presets = useMemo(
+    () =>
+      isCentralNode
+        ? [CENTRAL_NODE_PRESET, ...INCIDENT_PRESETS]
+        : INCIDENT_PRESETS,
+    [isCentralNode],
+  );
   const [pageSize, setPageSize] = useState(10);
 
   const { data: filtersData } = useGetIncidentFiltersQuery();
@@ -117,11 +131,11 @@ function List() {
   const [activePreset, setActivePreset] = useState<string | null>(null);
 
   const presetParams = useMemo(() => {
-    const preset = INCIDENT_PRESETS.find(p => p.key === activePreset);
+    const preset = presets.find(p => p.key === activePreset);
     return preset
       ? buildSearchParams({ 'failureReasonCode[]': preset.failureReasonCode })
       : '';
-  }, [activePreset]);
+  }, [activePreset, presets]);
 
   const params = [searchParams, presetParams].filter(Boolean);
 
@@ -305,7 +319,7 @@ function List() {
   return (
     <>
       <Space wrap style={{ marginBottom: 16 }}>
-        {INCIDENT_PRESETS.map(preset => (
+        {presets.map(preset => (
           <Button
             key={preset.key}
             type={activePreset === preset.key ? 'primary' : 'dashed'}

@@ -9,6 +9,7 @@ use AppBundle\Entity\Subcontracting\Subcontractor;
 use AppBundle\Entity\Subcontracting\SubcontractorRule;
 use AppBundle\Message\DeliveriesCreated;
 use AppBundle\Message\DeliveryCreated;
+use AppBundle\Message\Subcontracting\CheckDeliveryTaken;
 use AppBundle\Service\Subcontracting\DeliveryRetrier;
 use AppBundle\Service\Subcontracting\Exception\SubcontractNotAllowedException;
 use AppBundle\Service\Subcontracting\Exception\UnpricedDeliveryException;
@@ -17,6 +18,7 @@ use Carbon\Carbon;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Sends new deliveries to the first subcontractor, by name, with a rule that
@@ -28,7 +30,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * dispatcher to choose who does it.
  *
  * A delivery that can't be sent stays with us: it is logged, and an unpriced
- * delivery gets an incident from the sender.
+ * delivery gets an incident from the sender. On a central node, which has no
+ * couriers to do it, every delivery that stays gets one.
  *
  * @see docs/subcontracting.md
  */
@@ -38,7 +41,9 @@ class SendNewDeliveriesToSubcontractors
         private EntityManagerInterface $entityManager,
         private SubcontractSender $sender,
         private LoggerInterface $subcontractingLogger,
+        private MessageBusInterface $eventBus,
         private bool $subcontractingEnabled = false,
+        private bool $centralNodeEnabled = false,
     ) {
     }
 
@@ -67,7 +72,7 @@ class SendNewDeliveriesToSubcontractors
             ->findBy(['enabled' => true], ['name' => 'ASC']);
 
         $subcontractors = array_filter($subcontractors, fn(Subcontractor $subcontractor) => !$subcontractor->getRules()->isEmpty());
-        if (empty($subcontractors)) {
+        if (empty($subcontractors) && !$this->centralNodeEnabled) {
             return;
         }
 
@@ -76,14 +81,18 @@ class SendNewDeliveriesToSubcontractors
         foreach ($deliveries as $delivery) {
             // Who is best placed depends on why it failed, and where the parcels are
             if (DeliveryRetrier::isRetry($delivery)) {
+                $this->staysWithUs($delivery, 'subcontracting.untaken.retry');
                 continue;
             }
 
             $subcontractor = $this->findSubcontractor($delivery, $subcontractors);
 
-            if (null !== $subcontractor) {
-                $this->send($delivery, $subcontractor);
+            if (null === $subcontractor) {
+                $this->staysWithUs($delivery, 'subcontracting.untaken.no_rule');
+                continue;
             }
+
+            $this->send($delivery, $subcontractor);
         }
     }
 
@@ -113,6 +122,24 @@ class SendNewDeliveriesToSubcontractors
                 'delivery_id' => $delivery->getId(),
                 'reason' => $e->getMessage(),
             ]);
+
+            $this->staysWithUs(
+                $delivery,
+                $e instanceof SubcontractNotAllowedException
+                    ? sprintf('subcontracting.send.error.%s', $e->getReason())
+                    : 'subcontracting.incident.unpriced',
+                ['%subcontractor%' => $subcontractor->getName()]
+            );
+        }
+    }
+
+    /**
+     * @param array<string, string|null> $parameters
+     */
+    private function staysWithUs(Delivery $delivery, string $reason, array $parameters = []): void
+    {
+        if ($this->centralNodeEnabled) {
+            $this->eventBus->dispatch(new CheckDeliveryTaken($delivery->getId(), $reason, $parameters));
         }
     }
 }

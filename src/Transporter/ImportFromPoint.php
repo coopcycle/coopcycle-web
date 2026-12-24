@@ -51,7 +51,9 @@ class ImportFromPoint {
         private PhoneNumberUtil $phoneUtil,
         private LoggerInterface $transporterLogger,
         private CreateIncident $createIncident,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        // Addresses far from the default coordinates are expected
+        private bool $wholeCountry = false
     ) {
         $this->defaultCoordinates = new GeoCoordinates(0,0);
         $this->addressIssues = new \WeakMap();
@@ -298,7 +300,7 @@ class ImportFromPoint {
             $address->setGeo($this->defaultCoordinates);
             $address->setStreetAddress('INVALID ADDRESS');
             $this->notGeocoded[$address] = true;
-        } elseif (!$this->isInRange($this->defaultCoordinates, $address->getGeo())) {
+        } elseif (!$this->wholeCountry && !$this->isInRange($this->defaultCoordinates, $address->getGeo())) {
             // Kept: it may be right, the dispatcher checks it from the incident
             $this->transporterLogger->warning(sprintf(
                 'Address %s is not in default range',

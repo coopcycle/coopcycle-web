@@ -19,7 +19,7 @@
 
 {% block content %}
 {% include 'admin/_partials/incidents_nav.html.twig' %}
-<div {{ react_component('Incident/List') }}></div>
+<div {{ react_component('Incident/List', { isCentralNode: central_node_enabled }) }}></div>
 {% endblock %}
 
 {% block styles %}

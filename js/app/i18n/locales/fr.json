@@ -582,6 +582,7 @@
         "REPORT": "Signaler",
         "ADMIN_DASHBOARD_REPORT_INCIDENT": "Signaler un incident",
         "SHOW_CLOSED_INCIDENTS": "Afficher les incidents fermés",
+        "INCIDENT_PRESET_SUBCONTRACTOR_NEEDED": "Sans coopérative",
         "INCIDENT_PRESET_PRICE_REVIEW_NEEDED": "Prix à vérifier",
         "INCIDENT_PRESET_REFUND_NEEDED": "Remboursement nécessaire",
         "INCIDENT_PRESET_ADDRESS_REVIEW_NEEDED": "Adresse à vérifier",

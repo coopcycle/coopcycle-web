@@ -137,6 +137,24 @@ class ImportFromPointTest extends TestCase
         ]], $incident->getMetadata());
     }
 
+    public function testAnyPlaceOfTheCountryIsInRangeOnACentralNode(): void
+    {
+        $import = new ImportFromPoint(
+            $this->geocoder->reveal(),
+            PhoneNumberUtil::getInstance(),
+            new NullLogger(),
+            $this->createIncident->reveal(),
+            new IdentityTranslator(),
+            wholeCountry: true
+        );
+        $import->setDefaultCoordinates(new GeoCoordinates(47.75, -3.37));
+
+        $this->geocodeTo($this->address('7 Rue des Fontaines, 75019 Paris', 48.88, 2.38));
+        $this->createIncident->__invoke(Argument::cetera())->shouldNotBeCalled();
+
+        $import->reportAddressIssue($import->import($this->point()));
+    }
+
     public function testDangerousGoodsAreWrittenInTheComments(): void
     {
         $this->geocodeTo($this->address('7 Rue des Fontaines, 56100 Lorient', 47.75, -3.37));
