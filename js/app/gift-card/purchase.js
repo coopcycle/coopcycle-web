@@ -99,7 +99,7 @@ if (form) {
               }
 
               const confirmBody = new FormData()
-              confirmBody.append('giftCardId', data.giftCardId)
+              confirmBody.append('purchaseToken', data.purchaseToken)
 
               return post(form.dataset.confirmUrl, confirmBody).then(({ ok, data }) => {
                 if (!ok) {

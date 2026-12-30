@@ -9,7 +9,6 @@ use AppBundle\Service\GiftCard\GiftCardIssuer;
 use AppBundle\Service\GiftCard\GiftCardPurchaseManager;
 use AppBundle\Service\GiftCard\GiftCardStatus;
 use AppBundle\Service\SettingsManager;
-use Hashids\Hashids;
 use Stripe;
 use Sylius\Component\Currency\Context\CurrencyContextInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,7 +34,6 @@ class GiftCardController extends AbstractController
         private readonly GiftCardPurchaseManager $purchaseManager,
         private readonly GiftCardIssuer $giftCardIssuer,
         private readonly SettingsManager $settingsManager,
-        private readonly Hashids $hashids12,
     ) {
     }
 
@@ -115,13 +113,20 @@ class GiftCardController extends AbstractController
 
     /**
      * Step two, only reached when the bank asked the customer to confirm.
+     *
+     * The card is found by its purchase token, never by its id. The id is
+     * sequential, so trusting one here would let anyone walk the table,
+     * confirm other people's paid cards and be handed their confirmation
+     * URLs -- every code on the instance, for free.
      */
     #[Route('/gift-cards/purchase/confirm', name: 'gift_card_purchase_confirm', methods: ['POST'])]
     public function confirmAction(Request $request, TranslatorInterface $translator): JsonResponse
     {
         $this->denyUnlessActive();
 
-        $giftCard = $this->giftCardRepository->find((int) $request->request->get('giftCardId'));
+        $giftCard = $this->giftCardRepository->findOneByPurchaseToken(
+            (string) $request->request->get('purchaseToken')
+        );
 
         if (null === $giftCard) {
             throw $this->createNotFoundException();
@@ -136,12 +141,25 @@ class GiftCardController extends AbstractController
         return $this->intentResponse($giftCard, $intent, $translator);
     }
 
-    #[Route('/gift-cards/confirmation/{hashId}', name: 'gift_card_confirmation', methods: ['GET'])]
-    public function confirmationAction(string $hashId): Response
+    /**
+     * The page that shows the code, so it is reachable only with the token
+     * the buyer's browser was given.
+     */
+    #[Route(
+        '/gift-cards/confirmation/{purchaseToken}',
+        name: 'gift_card_confirmation',
+        requirements: ['purchaseToken' => '[0-9a-f]{64}'],
+        methods: ['GET']
+    )]
+    public function confirmationAction(string $purchaseToken): Response
     {
         $this->denyUnlessActive();
 
-        $giftCard = $this->resolveByHashId($hashId);
+        $giftCard = $this->giftCardRepository->findOneByPurchaseToken($purchaseToken);
+
+        if (null === $giftCard) {
+            throw $this->createNotFoundException();
+        }
 
         // Never tell someone their card is ready while it is still waiting
         // on a payment. A pending card has no balance and its code buys
@@ -165,7 +183,7 @@ class GiftCardController extends AbstractController
             return new JsonResponse([
                 'requiresAction' => true,
                 'clientSecret' => $intent->client_secret,
-                'giftCardId' => $giftCard->getId(),
+                'purchaseToken' => $giftCard->getPurchaseToken(),
             ]);
         }
 
@@ -177,26 +195,9 @@ class GiftCardController extends AbstractController
 
         return new JsonResponse([
             'redirectUrl' => $this->generateUrl('gift_card_confirmation', [
-                'hashId' => $this->hashids12->encode($giftCard->getId()),
+                'purchaseToken' => $giftCard->getPurchaseToken(),
             ]),
         ]);
-    }
-
-    private function resolveByHashId(string $hashId): GiftCard
-    {
-        $decoded = $this->hashids12->decode($hashId);
-
-        if (count($decoded) !== 1) {
-            throw $this->createNotFoundException();
-        }
-
-        $giftCard = $this->giftCardRepository->find($decoded[0]);
-
-        if (null === $giftCard) {
-            throw $this->createNotFoundException();
-        }
-
-        return $giftCard;
     }
 
     private function firstError($form): ?string

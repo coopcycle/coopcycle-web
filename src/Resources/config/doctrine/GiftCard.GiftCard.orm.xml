@@ -6,6 +6,8 @@
       <!-- One card per purchase charge, so a replayed webhook cannot mint a second one. -->
       <unique-constraint name="uniq_gift_card_purchase_charge" columns="purchase_charge_id"/>
       <unique-constraint name="uniq_gift_card_purchase_intent" columns="purchase_payment_intent_id"/>
+      <!-- One token per purchase. NULLs don't collide in Postgres, so granted cards are unaffected. -->
+      <unique-constraint name="uniq_gift_card_purchase_token" columns="purchase_token"/>
     </unique-constraints>
     <indexes>
       <!-- Covers the expiry sweep. -->
@@ -40,6 +42,7 @@
     <field name="recipientEmail" type="string" column="recipient_email" length="255" nullable="true"/>
     <field name="recipientName" type="string" column="recipient_name" length="255" nullable="true"/>
     <field name="message" type="text" column="message" nullable="true"/>
+    <field name="purchaseToken" type="string" column="purchase_token" length="64" nullable="true"/>
     <field name="purchasePaymentIntentId" type="string" column="purchase_payment_intent_id" length="255" nullable="true"/>
     <field name="purchaseChargeId" type="string" column="purchase_charge_id" length="255" nullable="true"/>
     <field name="expiresAt" type="datetime" column="expires_at" nullable="true"/>

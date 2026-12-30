@@ -88,6 +88,22 @@ class GiftCardRepository extends EntityRepository
             ->orderBy('g.expiresAt', 'ASC');
     }
 
+    /**
+     * The card someone is proving they bought.
+     *
+     * An empty token never matches anything: cards an admin granted have a
+     * null token, and without this guard an empty submission would be asking
+     * the database for "any card with no token at all".
+     */
+    public function findOneByPurchaseToken(string $purchaseToken): ?GiftCard
+    {
+        if ('' === $purchaseToken) {
+            return null;
+        }
+
+        return $this->findOneBy(['purchaseToken' => $purchaseToken]);
+    }
+
     public function findOneByPurchasePaymentIntentId(string $paymentIntentId): ?GiftCard
     {
         return $this->findOneBy(['purchasePaymentIntentId' => $paymentIntentId]);

@@ -97,6 +97,18 @@ class GiftCard
      */
     protected ?LocalBusiness $restaurant = null;
 
+    /**
+     * Proof that the holder is the person who started this purchase.
+     *
+     * Minted before the charge, known only to the buyer's browser, and the
+     * only thing that lets anyone finish the purchase or see the code. The
+     * id must never stand in for it: ids are sequential, so an endpoint that
+     * trusts one lets a stranger walk the table and collect every code on
+     * the instance. Null on cards an admin granted, which were never bought
+     * and have no confirmation page.
+     */
+    protected ?string $purchaseToken = null;
+
     protected ?string $purchasePaymentIntentId = null;
 
     protected ?string $purchaseChargeId = null;
@@ -258,6 +270,16 @@ class GiftCard
     public function isPlatformWide(): bool
     {
         return null === $this->restaurant;
+    }
+
+    public function getPurchaseToken(): ?string
+    {
+        return $this->purchaseToken;
+    }
+
+    public function setPurchaseToken(?string $purchaseToken): void
+    {
+        $this->purchaseToken = $purchaseToken;
     }
 
     public function getPurchasePaymentIntentId(): ?string

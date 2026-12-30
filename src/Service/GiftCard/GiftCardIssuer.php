@@ -45,6 +45,12 @@ class GiftCardIssuer
      * It exists first so its id can be the idempotency key on the Stripe
      * call: a double-submitted form then cannot produce two charges, because
      * both submissions carry the same key.
+     *
+     * It is also where the purchase token is minted. The id is fine as an
+     * idempotency key -- Stripe is the only one who sees it -- but it is
+     * worthless as proof of purchase, because it is sequential. The token is
+     * what the buyer's browser carries back to finish the purchase and to
+     * read the code.
      */
     public function createPending(
         int $amount,
@@ -58,6 +64,7 @@ class GiftCardIssuer
     ): GiftCard {
         $giftCard = new GiftCard();
         $giftCard->setCode($this->codeGenerator->generate());
+        $giftCard->setPurchaseToken(self::generatePurchaseToken());
         $giftCard->setCurrencyCode(strtoupper($currencyCode));
         $giftCard->setLivemode($this->settingsManager->isStripeLivemode());
         $giftCard->setInitialAmount($amount);
@@ -75,6 +82,15 @@ class GiftCardIssuer
         $this->entityManager->flush();
 
         return $giftCard;
+    }
+
+    /**
+     * 32 bytes from the CSPRNG, hex-encoded. Long enough that guessing one
+     * is not a strategy, and hex so it can sit in a URL untouched.
+     */
+    public static function generatePurchaseToken(): string
+    {
+        return bin2hex(random_bytes(32));
     }
 
     /**

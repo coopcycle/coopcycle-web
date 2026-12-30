@@ -70,6 +70,29 @@ class GiftCardIssuerIntegrationTest extends KernelTestCase
         $this->assertMatchesRegularExpression('/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{12}$/', $giftCard->getCode());
     }
 
+    public function testEveryPurchaseGetsItsOwnUnguessableToken()
+    {
+        $first = $this->track($this->giftCardIssuer->createPending(
+            5000, 'EUR', null, 'buyer@coopcycle.org'
+        ));
+        $second = $this->track($this->giftCardIssuer->createPending(
+            5000, 'EUR', null, 'buyer@coopcycle.org'
+        ));
+
+        // 32 random bytes, hex-encoded. This is the only proof of purchase
+        // the confirm endpoint and the confirmation page accept, so it must
+        // not be derivable from anything the buyer's neighbour can see.
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $first->getPurchaseToken());
+        $this->assertNotSame($first->getPurchaseToken(), $second->getPurchaseToken());
+
+        $repository = $this->entityManager->getRepository(GiftCard::class);
+
+        $this->assertSame($first->getId(), $repository->findOneByPurchaseToken($first->getPurchaseToken())->getId());
+        // An empty submission must not match the granted cards, which have
+        // no token at all.
+        $this->assertNull($repository->findOneByPurchaseToken(''));
+    }
+
     public function testIssuingWritesTheLedgerAndTheBackingCharge()
     {
         $giftCard = $this->track($this->giftCardIssuer->createPending(
