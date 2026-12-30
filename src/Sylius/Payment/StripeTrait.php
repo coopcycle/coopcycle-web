@@ -74,8 +74,23 @@ trait StripeTrait
             'payment_intent' => $intent->id,
             'payment_intent_client_secret' => $intent->client_secret,
             'payment_intent_status' => $status,
+            'payment_intent_amount' => isset($intent->amount) ? (int) $intent->amount : null,
             'payment_intent_next_action' => $intent->next_action ? $intent->next_action->type : null
         ]);
+    }
+
+    /**
+     * The amount Stripe was asked to authorize, in cents.
+     *
+     * The cart may have changed after the Payment Intent was created: the
+     * payment's own amount is then the new total, while this stays what the
+     * customer's card actually guarantees.
+     *
+     * Null for payments created before this was recorded.
+     */
+    public function getPaymentIntentAmount(): ?int
+    {
+        return $this->details['payment_intent_amount'] ?? null;
     }
 
     public function setPaymentDataToSaveAndReuse($paymentMethodToSave)

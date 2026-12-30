@@ -15,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Argument;
 use Psr\Log\NullLogger;
+use SM\Factory\FactoryInterface as StateMachineFactoryInterface;
+use SM\StateMachine\StateMachineInterface;
+use Sylius\Component\Payment\PaymentTransitions;
 use Sylius\Component\Payment\Model\PaymentInterface;
 use Stripe;
 
@@ -37,8 +40,11 @@ class CapturePaymentTest extends TestCase
             ['stripe' => $this->stripeGateway]
         );
 
+        $this->stateMachineFactory = $this->prophesize(StateMachineFactoryInterface::class);
+
         $this->capturePayment = new CapturePayment(
             $this->gateway,
+            $this->stateMachineFactory->reveal(),
             new NullLogger()
         );
     }
@@ -109,6 +115,49 @@ class CapturePaymentTest extends TestCase
             ->shouldBeCalled();
 
         call_user_func_array($this->capturePayment, [ new OrderFulfilled($order->reveal()) ]);
+    }
+
+    public function testFailsPaymentWhenCaptureIsRefused()
+    {
+        $payment = new Payment();
+        $payment->setAmount(17600);
+        $payment->setCurrencyCode('EUR');
+        $payment->setState(PaymentInterface::STATE_AUTHORIZED);
+
+        $order = $this->prophesize(OrderInterface::class);
+
+        $order->hasVendor()->willReturn(true);
+        $order->isEmpty()->willReturn(false);
+        $order->getId()->willReturn(1);
+        $order->getItemsTotal()->willReturn(17600);
+        $order->getTotal()->willReturn(17600);
+        $order->getPayments()->willReturn(new ArrayCollection([$payment]));
+        $order->getNumber()->willReturn('ABC123');
+
+        $payment->setOrder($order->reveal());
+
+        // Stripe refuses to capture more than was authorized
+        $this->stripeManager
+            ->capture($payment)
+            ->willThrow(new \Exception('amount_too_large'));
+
+        $stateMachine = $this->prophesize(StateMachineInterface::class);
+        $stateMachine
+            ->can(PaymentTransitions::TRANSITION_FAIL)
+            ->willReturn(true);
+
+        // The payment must not go on to be completed by UpdateState
+        $stateMachine
+            ->apply(PaymentTransitions::TRANSITION_FAIL)
+            ->shouldBeCalled();
+
+        $this->stateMachineFactory
+            ->get($payment, PaymentTransitions::GRAPH)
+            ->willReturn($stateMachine->reveal());
+
+        call_user_func_array($this->capturePayment, [ new OrderFulfilled($order->reveal()) ]);
+
+        $this->assertEquals('amount_too_large', $payment->getLastError());
     }
 
     public function testDoesNothingForCancelledOrders()

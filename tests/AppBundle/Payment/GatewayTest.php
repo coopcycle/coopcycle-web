@@ -7,6 +7,7 @@ use AppBundle\Entity\Sylius\Order;
 use AppBundle\Entity\Sylius\Payment;
 use AppBundle\Payment\Gateway;
 use AppBundle\Payment\GatewayResolver;
+use AppBundle\Service\PaygreenManager;
 use AppBundle\Service\StripeManager;
 use Doctrine\Common\Collections\Collection;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +30,10 @@ class GatewayTest extends TestCase
         $this->gatewayResolver = $this->prophesize(GatewayResolver::class);
         $this->edenred = $this->prophesize(EdenredClient::class);
 
+        $this->paygreenManager = $this->prophesize(PaygreenManager::class);
+
         $this->stripeGateway = new Gateway\Stripe($this->stripeManager->reveal());
+        $this->paygreenGateway = new Gateway\Paygreen($this->paygreenManager->reveal());
         $this->edenredGateway = new Gateway\Edenred($this->edenred->reveal());
 
         $this->gateway = new Gateway(
@@ -37,6 +41,7 @@ class GatewayTest extends TestCase
             [
                 'stripe' => $this->stripeGateway,
                 'edenred' => $this->edenredGateway,
+                'paygreen' => $this->paygreenGateway,
             ]
         );
     }
@@ -93,6 +98,142 @@ class GatewayTest extends TestCase
             ->shouldNotBeCalled();
 
         $this->gateway->authorize($payment, ['token' => 'pi_98765432']);
+    }
+
+    public function testAuthorizeWithCartRaisedAfterAuthorization()
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Payment Intent "pi_12345678" authorized 1600, but the order now amounts to 17600');
+
+        $payment = new Payment();
+        $payment->setState(PaymentInterface::STATE_CART);
+
+        $paymentIntent = Stripe\PaymentIntent::constructFrom([
+            'id' => 'pi_12345678',
+            'status' => 'requires_capture',
+            'amount' => 1600,
+            'next_action' => null,
+            'client_secret' => ''
+        ]);
+        $payment->setPaymentIntent($paymentIntent);
+
+        // The cart grew after the card was authorized
+        $payment->setAmount(17600);
+
+        $order = new Order();
+        $order->addPayment($payment);
+
+        // The hold is released, nothing will ever capture this intent
+        $this->stripeManager
+            ->cancelIntent($payment)
+            ->shouldBeCalled();
+
+        $this->stripeManager
+            ->confirmIntent($payment)
+            ->shouldNotBeCalled();
+
+        $this->gateway->authorize($payment, ['token' => 'pi_12345678']);
+    }
+
+    public function testAuthorizeWithCartLoweredAfterAuthorization()
+    {
+        $payment = new Payment();
+        $payment->setState(PaymentInterface::STATE_CART);
+
+        $paymentIntent = Stripe\PaymentIntent::constructFrom([
+            'id' => 'pi_12345678',
+            'status' => 'requires_capture',
+            'amount' => 1600,
+            'next_action' => null,
+            'client_secret' => ''
+        ]);
+        $payment->setPaymentIntent($paymentIntent);
+
+        // A gift card took part of the total after the intent was created:
+        // capturing less than was authorized is legitimate
+        $payment->setAmount(900);
+
+        $order = new Order();
+        $order->addPayment($payment);
+
+        $this->stripeManager
+            ->cancelIntent($payment)
+            ->shouldNotBeCalled();
+
+        $this->gateway->authorize($payment, ['token' => 'pi_12345678']);
+
+        $this->assertEquals(1600, $payment->getPaymentIntentAmount());
+    }
+
+    public function testAuthorizeWithPaymentIntentPredatingAmountTracking()
+    {
+        $payment = new Payment();
+        $payment->setState(PaymentInterface::STATE_CART);
+
+        // A payment created before the intent amount was recorded
+        $payment->setDetails([
+            'payment_intent' => 'pi_12345678',
+            'payment_intent_status' => 'requires_capture',
+        ]);
+        $payment->setAmount(17600);
+
+        $order = new Order();
+        $order->addPayment($payment);
+
+        $this->stripeManager
+            ->cancelIntent($payment)
+            ->shouldNotBeCalled();
+
+        $this->gateway->authorize($payment, ['token' => 'pi_12345678']);
+
+        $this->assertNull($payment->getPaymentIntentAmount());
+    }
+
+    public function testAuthorizePaygreenWithPaymentOrderOfAnotherOrder()
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Payment Order mismatch');
+
+        $payment = new Payment();
+        $payment->setState(PaymentInterface::STATE_CART);
+        $payment->setAmount(17600);
+        $payment->setPaygreenPaymentOrderId('po_mine');
+
+        $order = new Order();
+        $order->addPayment($payment);
+
+        $this->gatewayResolver->resolveForPayment($payment)->willReturn('paygreen');
+
+        // The Payment Order of an earlier order is never even looked up
+        $this->paygreenManager->getPaymentOrder('po_theirs')->shouldNotBeCalled();
+
+        $this->gateway->authorize($payment, ['token' => 'po_theirs']);
+    }
+
+    public function testAuthorizePaygreenWithCartRaisedAfterAuthorization()
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Payment Order "po_mine" authorized 1600, but the order now amounts to 17600');
+
+        $payment = new Payment();
+        $payment->setState(PaymentInterface::STATE_CART);
+        $payment->setAmount(17600);
+        $payment->setPaygreenPaymentOrderId('po_mine');
+
+        $order = new Order();
+        $order->addPayment($payment);
+
+        $this->gatewayResolver->resolveForPayment($payment)->willReturn('paygreen');
+
+        $this->paygreenManager->getPaymentOrder('po_mine')->willReturn([
+            'id' => 'po_mine',
+            'amount' => 1600,
+            'status' => 'payment_order.authorized',
+        ]);
+
+        $this->paygreenManager->getPaymentsFromPaymentOrder('po_mine')->shouldNotBeCalled();
+
+        $this->gateway->authorize($payment, ['token' => 'po_mine']);
     }
 
     public function testRefund()

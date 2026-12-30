@@ -98,6 +98,12 @@ trait SelectPaymentMethodTrait
 
         // For Paygreen
         foreach ($order->getPayments() as $payment) {
+            // A failed attempt keeps its own Payment Order. Handing that one
+            // back to the page would let an order be paid with a Payment Order
+            // that was never created for the payment being made.
+            if (!in_array($payment->getState(), $paymentStates)) {
+                continue;
+            }
             $details = $payment->getDetails();
             foreach ($details as $key => $value) {
                 if (str_starts_with($key, 'paygreen')) {

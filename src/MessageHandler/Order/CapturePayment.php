@@ -8,7 +8,9 @@ use AppBundle\Domain\Order\Event\OrderFulfilled;
 use AppBundle\Payment\Gateway;
 use AppBundle\Sylius\Order\OrderInterface;
 use Psr\Log\LoggerInterface;
+use SM\Factory\FactoryInterface as StateMachineFactoryInterface;
 use Sylius\Component\Payment\Model\PaymentInterface;
+use Sylius\Component\Payment\PaymentTransitions;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Webmozart\Assert\Assert;
 
@@ -18,7 +20,10 @@ class CapturePayment
     private $gateway;
     private $logger;
 
-    public function __construct(Gateway $gateway, LoggerInterface $logger)
+    public function __construct(
+        Gateway $gateway,
+        private readonly StateMachineFactoryInterface $stateMachineFactory,
+        LoggerInterface $logger)
     {
         $this->gateway = $gateway;
         $this->logger = $logger;
@@ -52,10 +57,25 @@ class CapturePayment
             try {
                 $this->gateway->capture($payment);
             } catch (\Exception $e) {
-                // FIXME
-                // If we land here, there is a severe problem
-                // Maybe schedule a retry?
-                $this->logger->error($e->getMessage());
+                // We asked the gateway for money and did not get it. The
+                // order has been fulfilled by then, so there is nothing to
+                // undo -- but the payment must not go on to be completed:
+                // UpdateState completes every payment it can on the same
+                // event, and a payment that says "completed" with nothing
+                // behind it hides the loss until someone reconciles the
+                // gateway's account by hand.
+                $this->logger->error(
+                    sprintf('Order #%d | CapturePayment | capture of payment #%s failed: %s',
+                        $order->getId(), $payment->getId(), $e->getMessage()),
+                    ['exception' => $e]
+                );
+
+                $payment->setLastError($e->getMessage());
+
+                $stateMachine = $this->stateMachineFactory->get($payment, PaymentTransitions::GRAPH);
+                if ($stateMachine->can(PaymentTransitions::TRANSITION_FAIL)) {
+                    $stateMachine->apply(PaymentTransitions::TRANSITION_FAIL);
+                }
             }
         }
     }

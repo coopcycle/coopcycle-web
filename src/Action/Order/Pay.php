@@ -169,6 +169,30 @@ class Pay
             throw new BadRequestHttpException(sprintf('Mercadopago payment with id %s is not approved. Status: %s', $body['paymentId'], $mpPayment->status));
         }
 
+        // The payment the client names is only ever read back, never created
+        // here: on its own, "approved" says nothing about *what* was paid, for
+        // *which* order, or whether it has already paid for another one.
+        $expectedAmount = $payment->getAmount();
+        $actualAmount = (int) round(((float) $mpPayment->transaction_amount) * 100);
+
+        if ($actualAmount !== $expectedAmount) {
+            throw new BadRequestHttpException(
+                sprintf('Mercadopago payment with id %s is for %d, expected %d', $body['paymentId'], $actualAmount, $expectedAmount)
+            );
+        }
+
+        if (strtoupper((string) $mpPayment->currency_id) !== strtoupper((string) $payment->getCurrencyCode())) {
+            throw new BadRequestHttpException(
+                sprintf('Mercadopago payment with id %s is in %s, expected %s', $body['paymentId'], $mpPayment->currency_id, $payment->getCurrencyCode())
+            );
+        }
+
+        if ($this->isMercadopagoPaymentUsed($payment, $body['paymentId'])) {
+            throw new BadRequestHttpException(
+                sprintf('Mercadopago payment with id %s has already been used', $body['paymentId'])
+            );
+        }
+
         $payment->setMercadopagoPaymentStatus($mpPayment->status);
         $payment->setMercadopagoPaymentMethod($mpPayment->payment_method_id);
         $payment->setMercadopagoInstallments($mpPayment->installments);
@@ -184,6 +208,30 @@ class Pay
         }
 
         return $data;
+    }
+
+    /**
+     * Has this Mercado Pago payment already paid for something else?
+     *
+     * The unique index on the payment id is what actually makes this safe --
+     * two requests can both pass this check at the same moment. This is here
+     * so the customer gets a readable error rather than a 500 from the
+     * database.
+     */
+    private function isMercadopagoPaymentUsed(PaymentInterface $payment, $mercadopagoPaymentId): bool
+    {
+        $qb = $this->entityManager
+            ->getRepository(PaymentInterface::class)
+            ->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('JSON_GET_FIELD_AS_TEXT(p.details, \'mercadopago_payment_id\') = :mercadopago_payment_id')
+            ->setParameter('mercadopago_payment_id', (string) $mercadopagoPaymentId);
+
+        if (null !== $payment->getId()) {
+            $qb->andWhere('p.id != :id')->setParameter('id', $payment->getId());
+        }
+
+        return ((int) $qb->getQuery()->getSingleScalarResult()) > 0;
     }
 
     private function handleCashOnDelivery(OrderInterface $data, PaymentInterface $payment): OrderInterface
