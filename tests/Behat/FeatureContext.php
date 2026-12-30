@@ -60,6 +60,7 @@ use PHPUnit\Framework\Assert;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 use Redis;
+use Stripe\PaymentIntent;
 use Stripe\Stripe;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -909,6 +910,18 @@ class FeatureContext implements Context, SnippetAcceptingContext
         foreach ($order->getPayments() as $payment) {
             // Make sure payment is in a state that allows transition to "completed"
             $payment->setState(PaymentInterface::STATE_AUTHORIZED);
+
+            // A payment only ever reaches "authorized" by going through the
+            // gateway, which means it has a Payment Intent. Without one the
+            // capture that follows fulfillment throws, and the payment is
+            // then left authorized instead of being completed.
+            $payment->setPaymentIntent(PaymentIntent::constructFrom([
+                'id' => sprintf('pi_behat_%s', $payment->getOrder()->getNumber() ?? uniqid()),
+                'status' => 'requires_capture',
+                'amount' => $payment->getAmount(),
+                'client_secret' => 'pi_behat_secret',
+                'next_action' => null,
+            ]));
         }
 
         $this->getContainer()->get('sylius.manager.order')->persist($order);

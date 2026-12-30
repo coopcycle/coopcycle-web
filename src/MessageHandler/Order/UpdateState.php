@@ -81,6 +81,13 @@ use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 
         if ($event instanceof OrderFulfilled && $event->shouldCompletePayment()) {
             foreach ($order->getPayments() as $payment) {
+                // CapturePayment handles the same event, just before this one,
+                // and leaves this behind when the gateway refused to hand the
+                // money over. Completing it here would say the order was paid
+                // when nothing was captured.
+                if ($payment->hasCaptureFailed()) {
+                    continue;
+                }
                 $stateMachine = $this->stateMachineFactory->get($payment, PaymentTransitions::GRAPH);
                 if ($stateMachine->can(PaymentTransitions::TRANSITION_COMPLETE)) {
                     $stateMachine->apply(PaymentTransitions::TRANSITION_COMPLETE);

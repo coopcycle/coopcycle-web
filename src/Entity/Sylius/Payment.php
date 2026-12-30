@@ -65,6 +65,32 @@ class Payment extends BasePayment implements OrderAwareInterface
     }
 
     /**
+     * Record that the gateway would not hand over the money.
+     *
+     * The payment stays authorized: with most gateways the authorization is
+     * still live for days afterwards, so a capture that failed because the
+     * gateway was unreachable can still be made good. What must not happen is
+     * the payment going on to say "completed" with nothing behind it.
+     */
+    public function setCaptureFailed(string $message): void
+    {
+        $this->details = array_merge($this->details, [
+            'capture_failed' => true,
+            'last_error' => $message,
+        ]);
+    }
+
+    public function hasCaptureFailed(): bool
+    {
+        return (bool) ($this->details['capture_failed'] ?? false);
+    }
+
+    public function clearCaptureFailed(): void
+    {
+        unset($this->details['capture_failed']);
+    }
+
+    /**
      * @deprecated
      */
     public function isCashOnDelivery(): bool

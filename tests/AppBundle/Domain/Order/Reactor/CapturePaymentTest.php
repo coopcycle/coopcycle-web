@@ -15,9 +15,6 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Argument;
 use Psr\Log\NullLogger;
-use SM\Factory\FactoryInterface as StateMachineFactoryInterface;
-use SM\StateMachine\StateMachineInterface;
-use Sylius\Component\Payment\PaymentTransitions;
 use Sylius\Component\Payment\Model\PaymentInterface;
 use Stripe;
 
@@ -40,11 +37,8 @@ class CapturePaymentTest extends TestCase
             ['stripe' => $this->stripeGateway]
         );
 
-        $this->stateMachineFactory = $this->prophesize(StateMachineFactoryInterface::class);
-
         $this->capturePayment = new CapturePayment(
             $this->gateway,
-            $this->stateMachineFactory->reveal(),
             new NullLogger()
         );
     }
@@ -117,7 +111,7 @@ class CapturePaymentTest extends TestCase
         call_user_func_array($this->capturePayment, [ new OrderFulfilled($order->reveal()) ]);
     }
 
-    public function testFailsPaymentWhenCaptureIsRefused()
+    public function testMarksCaptureAsFailedWhenGatewayRefuses()
     {
         $payment = new Payment();
         $payment->setAmount(17600);
@@ -141,23 +135,42 @@ class CapturePaymentTest extends TestCase
             ->capture($payment)
             ->willThrow(new \Exception('amount_too_large'));
 
-        $stateMachine = $this->prophesize(StateMachineInterface::class);
-        $stateMachine
-            ->can(PaymentTransitions::TRANSITION_FAIL)
-            ->willReturn(true);
+        call_user_func_array($this->capturePayment, [ new OrderFulfilled($order->reveal()) ]);
 
-        // The payment must not go on to be completed by UpdateState
-        $stateMachine
-            ->apply(PaymentTransitions::TRANSITION_FAIL)
+        // The authorization is still live at the gateway, so the payment stays
+        // authorized -- but UpdateState must not complete it
+        $this->assertEquals(PaymentInterface::STATE_AUTHORIZED, $payment->getState());
+        $this->assertTrue($payment->hasCaptureFailed());
+        $this->assertEquals('amount_too_large', $payment->getLastError());
+    }
+
+    public function testClearsCaptureFailedWhenCaptureSucceeds()
+    {
+        $payment = new Payment();
+        $payment->setAmount(3350);
+        $payment->setCurrencyCode('EUR');
+        $payment->setState(PaymentInterface::STATE_AUTHORIZED);
+        $payment->setCaptureFailed('Connection timed out');
+
+        $order = $this->prophesize(OrderInterface::class);
+
+        $order->hasVendor()->willReturn(true);
+        $order->isEmpty()->willReturn(false);
+        $order->getId()->willReturn(1);
+        $order->getItemsTotal()->willReturn(3000);
+        $order->getTotal()->willReturn(3350);
+        $order->getPayments()->willReturn(new ArrayCollection([$payment]));
+        $order->getNumber()->willReturn('ABC123');
+
+        $payment->setOrder($order->reveal());
+
+        $this->stripeManager
+            ->capture($payment)
             ->shouldBeCalled();
-
-        $this->stateMachineFactory
-            ->get($payment, PaymentTransitions::GRAPH)
-            ->willReturn($stateMachine->reveal());
 
         call_user_func_array($this->capturePayment, [ new OrderFulfilled($order->reveal()) ]);
 
-        $this->assertEquals('amount_too_large', $payment->getLastError());
+        $this->assertFalse($payment->hasCaptureFailed());
     }
 
     public function testDoesNothingForCancelledOrders()
